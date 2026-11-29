@@ -11,7 +11,7 @@ const TITLE = "Busy at work, empty on GitHub: show your work commits on your con
 const DESCRIPTION = "You code all day, but your GitHub graph is nearly blank because your work lives somewhere GitHub can't see. A small CLI mirrors your real commits there as timestamps only.";
 const PUBLISHED = '2026-11-25';
 const MEDIUM_URL =
-  'https://medium.com/@soros21febriano/busy-at-work-empty-on-github-show-your-work-commits-on-your-contribution-graph-ccd32fc7581c';
+  'https://medium.com/@soros21febriano/busy-at-work-empty-on-github-show-your-work-commits-on-your-contribution-graph-7878e8b29625';
 
 export const metadata: Metadata = {
   title: TITLE,

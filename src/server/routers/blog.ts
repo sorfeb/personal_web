@@ -9,7 +9,7 @@ const parser = new Parser();
  * links to the local page instead of Medium.
  */
 const LOCAL_ARTICLES: Record<string, string> = {
-  ccd32fc7581c: '/blog/busy-at-work-empty-on-github',
+  '7878e8b29625': '/blog/busy-at-work-empty-on-github',
 };
 
 const localLink = (link: string | undefined) => {
