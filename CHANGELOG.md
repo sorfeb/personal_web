@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.10.0](https://github.com/sorfeb/personal_web/compare/v1.9.1...v1.10.0) (2026-11-29)
+
+
+### Features
+
+* **blog:** host the greenbridge article on the site ([#79](https://github.com/sorfeb/personal_web/issues/79)) ([334a3c6](https://github.com/sorfeb/personal_web/commit/334a3c66acb60305fd2da09c4157ce38b93d224c))
+
+
+### Bug Fixes
+
+* **blog:** add alt text to the article's eight section illustrations ([a214eee](https://github.com/sorfeb/personal_web/commit/a214eee1a05661f9a1557994cddf31838b518384))
+* **blog:** article page prerender failure ([9743d9e](https://github.com/sorfeb/personal_web/commit/9743d9e2189d58d7ded52a216a59294a16c45237))
+* **blog:** import PageLayout parts by name on the server article page ([b93fbad](https://github.com/sorfeb/personal_web/commit/b93fbad282fa2b6a5cfdea86eb6eccad6593ab7b))
+
 ## [1.9.1](https://github.com/sorfeb/personal_web/compare/v1.9.0...v1.9.1) (2026-08-29)
 
 
