@@ -45,7 +45,7 @@ intervals, timeouts, event listeners). If your effect is one of those, a hook al
 
 ```bash
 # CI check
-npm run lint:useeffect
+pnpm lint:useeffect
 ```
 
 Every `useEffect` in `src/components/**` and `src/app/**` must be either refactored or tagged:

@@ -1,0 +1,3 @@
+# Gitignored files auto-copied into new worktrees (Claude Code), so a parallel
+# agent's worktree can build without copying local secrets by hand.
+.env.local

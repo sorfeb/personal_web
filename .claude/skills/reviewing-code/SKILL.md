@@ -16,10 +16,10 @@ how to run the review, not what the rules are.
 Do not eyeball what a command can decide. Run these before reading a line:
 
 ```bash
-npm run compile          # or typecheck (tsgo, same result, faster)
-npm run lint
-npm run lint:css
-npm run lint:useeffect
+pnpm typecheck
+pnpm lint
+pnpm lint:css
+pnpm lint:useeffect
 ```
 
 **`lint:css` reports warnings, not errors, so it exits 0 even when it finds hundreds.** Compare
@@ -34,7 +34,7 @@ These fail review regardless of anything else:
 
 | Violation | How to spot it |
 |---|---|
-| Dev server started or committed as a step | `npm run dev` invoked outside the user's own terminal |
+| Dev server started or committed as a step | `pnpm dev` invoked outside the user's own terminal |
 | New dependency without approval | Any addition to `package.json` |
 | `console.log` left in | Grep the diff, not the tree |
 | tRPC procedure with unvalidated input | `.query`/`.mutation` with no `.input()` |

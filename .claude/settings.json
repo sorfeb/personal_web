@@ -5,7 +5,16 @@
       "Bash(python:*)",
       "mcp__playwright",
       "mcp__context7",
-      "WebSearch"
+      "WebSearch",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm lint:css)",
+      "Bash(pnpm lint:useeffect)",
+      "Bash(pnpm format)",
+      "Bash(pnpm format:check)",
+      "Bash(pnpm deps:check)",
+      "Bash(pnpm build)",
+      "Bash(pnpm test:e2e)"
     ],
     "deny": [
       "Read(**/*.env)",
@@ -22,5 +31,23 @@
   },
   "enabledPlugins": {
     "claude-blog@agricidaniel-blog": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/format.mjs"
+            ],
+            "timeout": 30,
+            "statusMessage": "oxfmt + oxlint"
+          }
+        ]
+      }
+    ]
   }
 }

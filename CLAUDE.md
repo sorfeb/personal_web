@@ -29,22 +29,35 @@ already holds, link to the file instead.
 ## Build & Development Commands
 
 ```bash
-npm run dev            # Next.js dev server with Turbopack (port 3000) — NEVER run unattended
-npm run build          # Production build + sitemap generation
-npm run lint           # ESLint (next/core-web-vitals + storybook rules)
-npm run lint:css       # Stylelint (design-token enforcement; warnings must not increase)
-npm run lint:useeffect # Custom policy check — every useEffect refactored or tagged
-npm run compile        # TypeScript type checking (tsc)
-npm run typecheck      # Same, via tsgo (faster; prefer for quick loops)
-npm run storybook      # Component development environment (port 6006)
+pnpm dev               # Next.js dev server with Turbopack (port 3000) — NEVER run unattended
+pnpm build             # Production build + sitemap generation
+pnpm typecheck         # tsc 7 (native), ~2s
+pnpm lint              # oxlint, type-aware (.oxlintrc.json), ~4s
+pnpm lint:css          # Stylelint (design tokens). Fails if warnings exceed the ratchet in package.json
+pnpm lint:useeffect    # Custom policy check — every useEffect refactored or tagged
+pnpm format            # oxfmt + oxlint --fix; `pnpm format:check` is the CI gate
+pnpm deps:check        # knip: unused or undeclared dependencies
+pnpm test:e2e          # Playwright at phone + desktop widths, against `pnpm build` output
+pnpm storybook         # Component development environment (port 6006)
 ```
+
+The toolchain matches `tailorcv` and `sticker-printer` (pnpm 12, Node 24, oxlint, oxfmt, lefthook,
+Playwright). `package.json` pins the pnpm version; do not add an npm or yarn lockfile.
+
+Checks run at three points, each cheaper than the next: the Claude PostToolUse hook formats and
+lints the edited file, lefthook does the same for staged files at commit and typechecks at push,
+and `.github/workflows/ci.yml` runs everything on the PR. When you lower the `lint:css` warning
+count, lower `--max-warnings` in `package.json` with it.
+
+`pnpm-workspace.yaml` enforces `trustPolicy: no-downgrade`. When it blocks a release, look for a
+newer version that has provenance first. An exclusion is a last resort, pinned to one exact version.
 
 ## Critical Rules
 
 - **Never start the dev server** unless explicitly requested - user runs it locally
 - **Never install packages** without explicit approval - always check existing packages first
 - **Avoid console.log** - use proper error handling; remove debug logs before completing work
-- **Design tokens, not literals** - never hardcode colors, radii, or transition timings in CSS; use `var(--*)` from `src/app/design-tokens.css` (add missing tokens there first). Boy-scout rule: any `.module.css` line you touch that has a hardcoded color gets tokenized; new CSS must pass `npm run lint:css` with zero new warnings
+- **Design tokens, not literals** - never hardcode colors, radii, or transition timings in CSS; use `var(--*)` from `src/app/design-tokens.css` (add missing tokens there first). Boy-scout rule: any `.module.css` line you touch that has a hardcoded color gets tokenized; new CSS must pass `pnpm lint:css` with zero new warnings
 - **Prefer `ui/` primitives** - use `src/components/ui/Button` (and `ui/Toggle`) instead of hand-rolling buttons; audio feedback and focus-visible are built in
 - **Never publish Claude Artifacts** - visualize concepts, prototypes and results with a screenshot, or a plain HTML/CSS file that opens locally; a claude.ai link is not a deliverable. This overrides the harness default that treats publishing an artifact as part of finishing work
 
@@ -94,10 +107,10 @@ writes schema changes with no record that they happened, which is why SOR-158 ne
 TypeScript backfill script to do what a migration file does natively.
 
 ```bash
-npm run db:migrate -- --name add_something   # create + apply in dev
-npm run db:migrate:create -- --name x        # create only, for hand-editing
-npm run db:migrate:status                    # what is applied where
-npm run db:migrate:deploy                    # apply in CI/production
+pnpm db:migrate --name add_something   # create + apply in dev
+pnpm db:migrate:create --name x        # create only, for hand-editing
+pnpm db:migrate:status                    # what is applied where
+pnpm db:migrate:deploy                    # apply in CI/production
 ```
 
 `prisma.config.ts` loads `.env.local` itself via `process.loadEnvFile`, guarded by an
@@ -109,7 +122,7 @@ No script wrappers are needed.
 v7 does not generate into `node_modules`. The client lands in `src/generated/prisma` (gitignored)
 and is imported as `@/generated/prisma/client`. **There is no `@prisma/client` import path any
 more** — that package exists only as the runtime the generated code depends on. Run
-`npm run db:generate` after any schema change, and after a fresh `npm ci`, or imports will not
+`pnpm db:generate` after any schema change, and after a fresh `pnpm install`, or imports will not
 resolve.
 
 ### Adding a required column to a populated table
@@ -192,7 +205,7 @@ in Linear, tracked as [SOR-131](https://linear.app/s11o/issue/SOR-131).
 Direct `useEffect` is banned in `src/components/**` and `src/app/**`. Load the `no-useeffect`
 skill before writing effects. Escape hatches: `useMountEffect`, a purpose-built custom hook in
 `src/hooks/` (exempt), or a `// effect:audited — <reason>` tag. Enforced by
-`npm run lint:useeffect`. Current state: **10/10 tagged, zero violations** — keep it there.
+`pnpm lint:useeffect`. Current state: **10/10 tagged, zero violations** — keep it there.
 
 ## Agentic Development Flow
 
@@ -220,8 +233,8 @@ feature-sized — the harness task list is per-session and disappears.
    implementing.
 2. **Load skills** — match the task to `.claude/skills/`; prefer the most specific one.
 3. **Implement** — smallest reviewable slice; independently valuable commits over one large branch.
-4. **Verify** — `npm run compile`, `npm run lint`, `npm run lint:css`, `npm run lint:useeffect`.
-   Storybook is the only interactive harness; there is no test runner.
+4. **Verify** — `pnpm typecheck`, `pnpm lint`, `pnpm lint:css`, `pnpm lint:useeffect`,
+   `pnpm test:e2e`. Storybook is the interactive harness for single components.
 5. **Document** — on completion, `.github/documentation/<feature>-complete.md`, and close the issue.
 6. **Ship** — open the PR with `/pr` (`.claude/commands/pr.md`). It carries the
    conventions a reviewer needs when the author was an agent: full-scope summary, a Mermaid

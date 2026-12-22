@@ -42,8 +42,8 @@ Stylelint enforces this. It reports warnings rather than errors, so it exits 0 e
 the count before and after your change, do not trust the exit code.
 
 ```bash
-npm run lint:css                     # full count, compare against pre-change count
-npx stylelint 'src/components/Foo/**'  # fast, just what you touched
+pnpm lint:css                     # full count, compare against pre-change count
+pnpm exec stylelint 'src/components/Foo/**'  # fast, just what you touched
 ```
 
 Boy-scout rule from `CLAUDE.md`: any line you touch that has a hardcoded color gets tokenized.
@@ -171,6 +171,6 @@ a `tabIndex={0}` div.
 - [ ] New tokens added to design-tokens.css with a comment on why
 - [ ] Interactive elements have audio feedback and a visible focus style
 - [ ] Animations honor prefers-reduced-motion
-- [ ] npm run lint:css warning count did not increase
-- [ ] npm run compile and npm run lint pass
+- [ ] pnpm lint:css warning count did not increase
+- [ ] pnpm typecheck and pnpm lint pass
 ```

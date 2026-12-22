@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/*.{ts,mjs}",
+    ".storybook/*.{ts,js}",
+    "src/**/*.stories.tsx",
+    "next-sitemap.config.js"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["js-dos", "react-grab", "@react-grab/mcp", "lefthook"]
+}

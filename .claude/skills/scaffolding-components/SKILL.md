@@ -88,6 +88,6 @@ contribute to **one** scope id, not two.
 - [ ] CSS uses design tokens; no literals, no var(--token, #fallback)
 - [ ] Responsive at 768px using (width <= 768px) range syntax
 - [ ] prefers-reduced-motion block if anything animates
-- [ ] npm run lint:css warning count did not increase
-- [ ] npm run compile and npm run lint pass
+- [ ] pnpm lint:css warning count did not increase
+- [ ] pnpm typecheck and pnpm lint pass
 ```
