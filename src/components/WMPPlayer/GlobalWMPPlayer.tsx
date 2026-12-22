@@ -32,7 +32,7 @@ import styles from './GlobalWMPPlayer.module.css';
  * - Portal rendering for global availability
  * - Keyboard shortcuts (Esc to close)
  */
-export const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
+const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   const {
     isVisible,
     isMinimized,
@@ -223,7 +223,9 @@ export const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
           {!isMinimized && (
             <div
               className={styles.skinPickerDock}
-              style={{ transform: `translate(${position.x}px, ${position.y - 36}px)` }}
+              style={{
+                transform: `translate(${Math.max(position.x, 8)}px, ${Math.max(position.y - 36, 8)}px)`,
+              }}
             >
               <WMPSkinPicker />
             </div>
@@ -269,3 +271,5 @@ export const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
   return createPortal(content, portalContainer);
 });
+
+export default GlobalWMPPlayer;

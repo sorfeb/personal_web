@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import styles from './Book.module.css';
 import { Article } from '../BookRack/BookRack';
 import Image from 'next/image';
@@ -84,7 +83,7 @@ export const Book: React.FC<BookProps> = ({
   onMouseEnter,
 }) => {
   return (
-    <motion.div
+    <div
       className={styles.book}
       style={
         {
@@ -92,13 +91,6 @@ export const Book: React.FC<BookProps> = ({
           '--book-delay': animationDelay,
         } as React.CSSProperties
       }
-      initial={{ opacity: 0, y: 30, rotateX: -15 }}
-      animate={{ opacity: 1, y: 0, rotateX: 0 }}
-      transition={{
-        duration: 0.6,
-        delay: parseFloat(animationDelay.replace('s', '')),
-        ease: 'easeOut',
-      }}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
       role="button"
@@ -155,7 +147,7 @@ export const Book: React.FC<BookProps> = ({
       </div>
       {/* Book shadow on shelf */}
       <div className={styles.bookShadow}></div>
-    </motion.div>
+    </div>
   );
 };
 

@@ -3,6 +3,9 @@
 .overlay {
   position: fixed;
   inset: 0;
+
+  /* The skin canvas is wider than a phone; without this it widens the page. */
+  overflow: clip;
   pointer-events: none; /* Allow clicks through to page */
 }
 
@@ -139,32 +142,36 @@
   }
 }
 
-/* Mobile Responsiveness (< 768px) */
+/* Phones: centred, not dragged. `!important` beats the inline drag position. */
 @media (width <= 768px) {
-  .playerWindow {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
+  .playerWindow,
+  .emptyWindow {
+    top: 50%;
+    left: 50%;
     transform: translate(-50%, -50%) !important;
-    cursor: default;
-    max-width: 95vw;
-    max-height: 95vh;
+    animation: none;
   }
 
-  .playerWindow.dragging {
+  /* The skin's full canvas, even though it is wider than the screen: the artwork
+     is in the middle of it. Capping the width centred the box, not the art. */
+  .playerWindow {
+    width: max-content;
     cursor: default;
   }
 
   .emptyWindow {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    width: 90%;
-    max-width: 400px;
+    box-sizing: border-box;
+    width: min(90%, 400px);
   }
 
   .emptyState {
     padding: 30px;
+  }
+
+  .skinPickerDock {
+    top: var(--spacing-10);
+    left: 50%;
+    transform: translateX(-50%) !important;
+    animation: none;
   }
 }

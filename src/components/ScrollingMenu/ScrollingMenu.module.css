@@ -20,7 +20,7 @@
   transition: transform var(--duration-normal) var(--ease-sharp);
   pointer-events: none;
   z-index: var(--z-dropdown);
-  margin-top: 15.5px;
+  margin-top: calc((var(--menu-item-height) - var(--menu-dot-size)) / 2);
 }
 
 .menuItem {

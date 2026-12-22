@@ -1,16 +1,19 @@
 /* Individual Book - Based on low-fidelity design */
 .book {
   position: relative;
-  width: 140px;
-  height: 200px;
+
+  /* BookRack sets the width so shelves and books scale together. */
+  width: var(--book-width, 140px);
+  aspect-ratio: 0.7;
   cursor: pointer;
+  animation: book-in 0.6s var(--ease-out) backwards;
+  animation-delay: var(--book-delay, 0s);
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   transform-style: preserve-3d;
   perspective: 1000px;
   margin-bottom: 25px;
   display: block;
   flex-shrink: 0;
-  place-self: end center;
 }
 
 .book:hover {
@@ -260,60 +263,53 @@
 }
 
 /* Responsive Design */
-@media (width <= 1200px) {
-  .book {
-    width: 130px;
-    height: 185px;
-    margin-bottom: 22px;
+@keyframes book-in {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+}
+
+/* Loading placeholder: a blank book, so the shelf is full from the start. */
+.bookSkeleton {
+  box-sizing: border-box;
+  width: var(--book-width, 140px);
+  aspect-ratio: 0.7;
+  margin-bottom: 25px;
+  border-radius: var(--radius-base);
+  background: var(--color-text-tertiary);
+  animation: skeleton-pulse 1.4s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.35;
   }
 
+  to {
+    opacity: 0.7;
+  }
+}
+
+@media (width <= 768px) {
   .username {
-    font-size: 9px;
+    padding: 3px 0;
   }
 
   .title {
     font-size: 11px;
   }
 
-  .logoText {
-    font-size: 7px;
-  }
-}
-
-@media (width <= 768px) {
-  .book {
-    width: 120px;
-    height: 170px;
-    margin-bottom: 20px;
-  }
-
-  .username {
-    font-size: 8px;
-    padding: 3px 0;
-  }
-
-  .title {
-    font-size: 10px;
-  }
-
   .mediumIcon {
     width: 14px;
     height: 14px;
   }
-
-  .logoText {
-    font-size: 6px;
-  }
 }
 
-@media (width <= 480px) {
-  .book {
-    width: 110px;
-    height: 155px;
-    margin-bottom: 18px;
-  }
-
-  .title {
-    font-size: 9px;
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .bookSkeleton {
+    animation: none;
+    transition: none;
   }
 }

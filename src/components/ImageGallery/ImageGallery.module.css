@@ -1,0 +1,135 @@
+.caption {
+  margin: var(--spacing-4) 0;
+  font-style: italic;
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-3);
+  width: min(100%, 28rem);
+  margin: 0 auto;
+}
+
+.item {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.thumbnail {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  transition:
+    transform var(--duration-slow) var(--ease-out),
+    box-shadow var(--duration-slow) var(--ease-out);
+}
+
+.thumbnail img {
+  object-fit: cover;
+}
+
+.item:hover .thumbnail,
+.item:focus-visible .thumbnail {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-glow-green);
+}
+
+.item:focus-visible {
+  outline: none;
+}
+
+.item:focus-visible .thumbnail {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.title {
+  display: block;
+  margin-top: var(--spacing-1);
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-xs);
+  text-transform: capitalize;
+}
+
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  perspective: 1200px;
+  transition:
+    overlay var(--duration-normal) allow-discrete,
+    display var(--duration-normal) allow-discrete;
+}
+
+.lightbox::backdrop {
+  background: var(--color-black);
+  opacity: 0;
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    overlay var(--duration-normal) allow-discrete,
+    display var(--duration-normal) allow-discrete;
+}
+
+.lightbox[open]::backdrop {
+  opacity: 0.9;
+}
+
+.closeArea {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.closeArea:focus-visible {
+  outline: none;
+}
+
+/* The disc-flip entrance: spins in from nothing, and back out. */
+.picture {
+  max-width: 92vw;
+  max-height: 88dvh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  transform: scale(0) rotateY(-180deg);
+  transition: transform var(--duration-normal) var(--ease-in-out);
+}
+
+.lightbox[open] .picture {
+  transform: none;
+  transition-duration: var(--duration-slow);
+}
+
+@starting-style {
+  .lightbox[open]::backdrop {
+    opacity: 0;
+  }
+
+  .lightbox[open] .picture {
+    transform: scale(0) rotateY(-180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail,
+  .picture,
+  .lightbox[open] .picture {
+    transition: none;
+  }
+}

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { usePageLayout } from './PageLayout.context';
 import { WindowContainer } from './WindowContainer';
 import { LayoutSize, LayoutDimensions } from './PageLayout.types';
@@ -152,7 +151,7 @@ PageLayoutCloseButton.displayName = 'PageLayout.CloseButton';
  *
  * @description
  * Renders the main content area with appropriate variant-specific styling.
- * Wraps content in WindowContainer for windowed variant, or motion.div for others.
+ * Wraps content in WindowContainer for windowed variant, or a plain div for others.
  *
  * @example
  * ```tsx
@@ -203,30 +202,10 @@ export function PageLayoutBody({
       );
 
     case 'fullscreen':
-      return (
-        <motion.div
-          className={`${styles.fullscreenContent} ${className}`}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.5 }}
-        >
-          {children}
-        </motion.div>
-      );
+      return <div className={`${styles.fullscreenContent} ${className}`}>{children}</div>;
 
     case 'minimal':
-      return (
-        <motion.div
-          className={`${styles.minimalContent} ${className}`}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          transition={{ duration: 0.3 }}
-        >
-          {children}
-        </motion.div>
-      );
+      return <div className={`${styles.minimalContent} ${className}`}>{children}</div>;
 
     default:
       return <div className={className}>{children}</div>;

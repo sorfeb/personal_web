@@ -45,7 +45,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   // Ref for ThemePage imperative handle
   const themePageRef = useRef<ThemePageRef>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  const isMobile = useIsMobile(768);
+  const isMobile = useIsMobile();
 
   const utils = trpc.useUtils();
 
@@ -289,7 +289,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   const activeExternalHeader = activePage?.externalHeader || null;
   const activeExternalFooter = activePage?.externalFooter || null;
 
-  if (!mounted || !isOpen || !profile) {
+  // `bladePages` is empty until both the profile and the avatar list arrive.
+  if (!mounted || !isOpen || bladePages.length === 0) {
     return null;
   }
 

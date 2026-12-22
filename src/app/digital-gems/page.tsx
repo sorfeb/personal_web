@@ -1,59 +1,45 @@
-'use client';
-
-import React from 'react';
-import PageLayout from '../../components/PageLayout/PageLayout';
+import PageLayout from '@/components/PageLayout/PageLayout';
+import { PageLayoutBody, PageLayoutHeader } from '@/components/PageLayout/PageLayout.parts';
+import coolSites from '@/data/coolSites.json';
 import styles from './DigitalGems.module.css';
-import linksData from '../../data/coolSites.json'; // Import JSON file
-import { motion } from 'framer-motion';
 
-const getRandomPosition = () => ({
-  top: `${Math.random() * 90}%`,
-  left: `${Math.random() * 90}%`,
-});
+/** `https://www.example.com/tools/x/` reads better floating past as `example.com/tools/x`. */
+const label = (link: string) => link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-const getRandomDuration = () => Math.random() * 5 + 3; // Between 3s - 8s
+/** Evenly spread 0..1 by index: looks scattered, but the server and browser agree on it. */
+const spread = (index: number, step: number) => (index * step) % 1;
 
-const DigitalGemsPage = () => {
+/** Each link's own resting offset, drift and tempo. */
+const drift = (index: number) =>
+  ({
+    '--nudge': `${(spread(index, 0.618) - 0.5) * 24}px`,
+    '--drift-x': `${(spread(index, 0.755) - 0.5) * 44}px`,
+    '--drift-y': `${(spread(index, 0.569) - 0.5) * 30}px`,
+    '--drift-time': `${4 + spread(index, 0.367) * 5}s`,
+  }) as React.CSSProperties;
+
+export default function DigitalGemsPage() {
   return (
     <PageLayout title="Digital Gems">
-      <PageLayout.Header />
-      <PageLayout.Body>
-        <div className={styles.textContainer}>
-          <p>
-            <i>Check these websites out!</i>
-          </p>
+      <PageLayoutHeader />
+      <PageLayoutBody>
+        <p className={styles.caption}>Check these websites out!</p>
+        <div className={styles.field}>
+          {coolSites.links.map((link, index) => (
+            <a
+              key={link}
+              href={link}
+              title={link}
+              className={styles.gem}
+              style={drift(index)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {label(link)}
+            </a>
+          ))}
         </div>
-        <div className={styles.scatteredContainer}>
-          {linksData.links.map((link, index) => {
-            const initialPos = getRandomPosition();
-
-            return (
-              <motion.a
-                key={index}
-                href={link}
-                className={styles.scatteredItem}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={initialPos}
-                animate={{
-                  top: `${Math.random() * 90}%`,
-                  left: `${Math.random() * 90}%`,
-                }}
-                transition={{
-                  duration: getRandomDuration(),
-                  repeat: Infinity,
-                  repeatType: 'reverse',
-                  ease: 'easeInOut',
-                }}
-              >
-                {link}
-              </motion.a>
-            );
-          })}
-        </div>
-      </PageLayout.Body>
+      </PageLayoutBody>
     </PageLayout>
   );
-};
-
-export default DigitalGemsPage;
+}

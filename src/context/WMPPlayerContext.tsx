@@ -10,6 +10,7 @@ import React, {
   ReactNode,
 } from 'react';
 import type { Track } from '@/types/wmp';
+import { constrainPosition } from '@/utils/windowUtils';
 import { DEFAULT_SKIN_ID, getSkin, type SkinManifest } from '@/lib/wmp/skinRegistry';
 import { useMountEffect } from '@/hooks';
 
@@ -111,7 +112,8 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
       const savedPosition = localStorage.getItem(STORAGE_KEYS.POSITION);
       if (savedPosition) {
         const parsed = JSON.parse(savedPosition);
-        setPositionState(parsed);
+        // Saved in a window that may have been larger than this one.
+        setPositionState(constrainPosition(parsed));
       } else {
         setPositionState(getDefaultPosition());
       }

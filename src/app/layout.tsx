@@ -16,8 +16,9 @@ import ImageDragGuard from '../components/ImageDragGuard';
 import TRPCProvider from '../components/Providers/TRPCProvider';
 import CRTOverlay from '../components/CRTOverlay/CRTOverlay';
 import ToastContainer from '../components/ToastNotification/ToastContainer';
-import { GlobalWMPPlayer } from '../components/WMPPlayer/GlobalWMPPlayer';
+import WMPPlayerHost from '../components/WMPPlayer/WMPPlayerHost';
 import GamepadDebugOverlay from '../components/GamepadDebugOverlay/GamepadDebugOverlay';
+import { getDefaultBackground } from '../data/backgrounds';
 import './globals.css';
 
 const siteUrl = 'https://www.sorosfebria.co';
@@ -78,6 +79,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Script src="//unpkg.com/@react-grab/mcp/dist/client.global.js" strategy="lazyOnload" />
         )}
         {/* Title, description, OG, Twitter, favicon & viewport now handled by the Metadata API above. */}
+        {/* A CSS background is found late; this is the largest thing on every page. */}
+        <link
+          rel="preload"
+          as="image"
+          href={getDefaultBackground().baseImage}
+          fetchPriority="high"
+        />
         <link rel="preconnect" href="https://mosaic.scdn.co" />
         <link rel="preconnect" href="https://i.scdn.co" />
         <link rel="dns-prefetch" href="https://img.shields.io" />
@@ -131,7 +139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                           <ConsoleEasterEgg />
                           <ImageDragGuard />
                           {children}
-                          <GlobalWMPPlayer />
+                          <WMPPlayerHost />
                           <ToastContainer />
                           <GamepadDebugOverlay />
                         </AchievementProvider>

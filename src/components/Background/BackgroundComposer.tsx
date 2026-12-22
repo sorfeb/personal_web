@@ -20,15 +20,10 @@ import type { AnimationLayerId } from './types';
  * - Rendering layers in correct z-order
  */
 const BackgroundComposer: React.FC = () => {
-  const { currentBackground, animationLayers, isLoading } = useBackground();
+  const { currentBackground, animationLayers } = useBackground();
   const pathname = usePathname();
 
   const isHomePage = pathname === '/';
-
-  // Don't render while loading to prevent flash
-  if (isLoading) {
-    return null;
-  }
 
   return (
     <>
@@ -49,7 +44,9 @@ const BackgroundComposer: React.FC = () => {
 
         // Check if user has this layer enabled
         const layerState = animationLayers.find((l) => l.id === animConfig.id);
-        const isEnabled = layerState?.enabled ?? animConfig.enabled;
+        // No saved state yet (server render, first paint): wait for it rather than
+        // starting an animation the visitor may have turned off.
+        const isEnabled = layerState?.enabled ?? false;
 
         return (
           <AnimationComponent key={animConfig.id} enabled={isEnabled} isHomePage={isHomePage} />

@@ -1,144 +1,147 @@
-.dashboardContainer {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 350px;
-  padding: 0 10%;
-  margin: 4% auto;
-}
+/* Sizes everything from the box it is given, so the stack fits whatever space
+   the page leaves between the blades and the footer. */
+.dashboard {
+  --pager-height: 2.5rem;
 
-.positionContainer {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-left: 25px;
-}
+  /* Headroom for hover lift above, and the reflection below. */
+  --stack-air: 2.5rem;
+  --card-height: min(100cqh - var(--pager-height) - var(--stack-air), 40vh, var(--card-cap, 25vw));
+  --card-width: calc(var(--card-height) * 1.25);
 
-.navArrow {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.5rem;
-  font-weight: bold;
-  cursor: pointer;
-  padding: 0 1rem;
-  opacity: 0.8;
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-}
-
-.navArrow:hover:not(.disabled) {
-  opacity: 1;
-  transform: scale(1.2);
-}
-
-.navArrow.disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.sectionContainer {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: center;
   width: 100%;
   height: 100%;
 }
 
-.section {
+.cards {
   position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  z-index: 0;
-  height: 50vh;
-  width: auto;
-  padding: 3.1rem 0 5rem;
-  min-height: 220px;
-}
-
-.position {
-  font-size: 14px;
-  color: white;
+  height: calc(var(--card-height) + var(--stack-air));
+  padding-top: calc(var(--stack-air) / 4);
 }
 
 .card {
-  height: 40vh;
   position: absolute;
   left: 0;
-  right: 0;
-  transform-origin: center;
+  z-index: var(--stack-order);
+  width: var(--card-width);
+  height: var(--card-height);
+  transform: translateX(calc(var(--stack-offset) * var(--card-width) / 2)) scale(var(--stack-scale));
+
+  /* Depth shrinks a card towards the edge that peeks out from the stack. */
+  transform-origin: right center;
   transition:
-    transform 0.3s ease,
-    z-index 0.3s ease;
+    transform var(--duration-slow) var(--ease-out),
+    opacity var(--duration-slow) var(--ease-out),
+    visibility 0s;
+
+  /* The deal: runs from first paint, without waiting for hydration. */
+  animation: unfold var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--card-index) * 80ms);
 }
 
-.card:first-child {
-  z-index: 1;
-  transform: scale(1.1);
+/* `visibility` takes a passed card out of the tab order and accessibility tree. */
+.card[data-passed] {
+  transform: translateX(-100vw);
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, var(--duration-slow);
 }
 
-.card.selected {
-  border: 2px solid rgb(255 255 255 / 50%);
-  box-shadow:
-    0 0 20px 10px rgb(255 255 255 / 70%),
-    0 0 40px 20px rgb(255 255 255 / 50%),
-    0 0 60px 30px rgb(255 255 255 / 30%);
-  animation: pulse 1.5s infinite ease-in-out;
-}
-
-@keyframes jiggle {
-  0%,
-  100% {
-    transform: scale(1.2) rotate(0deg); /* Normal hover size */
-  }
-
-  25% {
-    transform: scale(1.2) rotate(-10deg); /* Rotate left */
-  }
-
-  50% {
-    transform: scale(1.2) rotate(10deg); /* Rotate right */
-  }
-
-  75% {
-    transform: scale(1.2) rotate(-5deg); /* Subtle adjustment */
+/* `translate`, not `transform`, so it composes with the card's place in the stack. */
+@keyframes unfold {
+  from {
+    opacity: 0;
+    translate: -100px 0;
   }
 }
 
-@keyframes pulse {
-  0% {
-    box-shadow:
-      0 0 10px 5px rgb(255 255 255 / 60%),
-      0 0 20px 10px rgb(255 255 255 / 40%),
-      0 0 30px 15px rgb(255 255 255 / 20%);
-  }
-
-  50% {
-    box-shadow:
-      0 0 20px 10px rgb(255 255 255 / 80%),
-      0 0 40px 20px rgb(255 255 255 / 60%),
-      0 0 60px 30px rgb(255 255 255 / 40%);
-  }
-
-  100% {
-    box-shadow:
-      0 0 10px 5px rgb(255 255 255 / 60%),
-      0 0 20px 10px rgb(255 255 255 / 40%),
-      0 0 30px 15px rgb(255 255 255 / 20%);
-  }
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  height: var(--pager-height);
 }
 
-@media (width <= 768px) {
-  .section {
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    z-index: 0;
-    height: 100%;
+.navArrow {
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-text-primary);
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  opacity: 0.8;
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out);
+}
+
+.navArrow:hover:not(:disabled) {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.navArrow:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+}
+
+.navArrow:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.position {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+}
+
+/* Portrait phones: the same cards as a scrolling grid. Keep in step with
+   CARD_GRID_QUERY in constants/dashboardNavigation.ts. */
+@media (width <= 768px) and (height > 500px) {
+  .dashboard {
+    align-content: start;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 40%), 1fr));
+    gap: var(--spacing-3);
+    height: auto;
+
+    /* Room for the hover lift and focus ring inside the scroll clip. */
+    padding: var(--spacing-2);
+  }
+
+  .card,
+  .card[data-passed] {
+    position: static;
     width: auto;
-    padding-top: 50px;
-    padding-bottom: 100px;
+    height: auto;
+    aspect-ratio: 1.1;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  .pager {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+    transition: none;
+  }
+
+  .navArrow {
+    transition: none;
   }
 }

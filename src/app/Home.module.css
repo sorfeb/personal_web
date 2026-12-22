@@ -1,145 +1,111 @@
-.backgroundWrapper {
-  width: 100%;
-  height: 100%;
-}
-
+/* The dashboard is a grid, not fixed layers with guessed margins, so the blades,
+   cards and volume pill can never land on top of each other. */
 .screen {
-  width: 100%;
-  height: 100vh;
+  display: grid;
+  grid-template:
+    'blades profile' auto
+    'stack  stack' minmax(0, 1fr)
+    'volume volume' auto / 1fr auto;
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: clamp(1rem, 6.5dvh, 5rem) 9vw clamp(0.75rem, 5dvh, 3.5rem);
   filter: contrast(120%) saturate(110%);
-  display: flex;
-  flex-direction: column;
 }
 
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: transparent;
+.blades {
+  grid-area: blades;
+
+  /* Snug to the menu: its 3D perspective vanishes at the middle of this box. */
+  width: 11rem;
+  margin-left: 5vw;
 }
 
-.topContainer {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-top: 4%;
-  margin-left: 8%;
-  margin-right: 8%;
-  height: 30vh;
-}
-
-.ScrollingMenuContainer {
-  margin-left: 4%;
-  margin-top: 2%;
-  width: 20%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.rightHeaderSection {
-  display: flex;
-  flex-direction: row;
-}
-
-.ProfileCardRow {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 24px;
-}
-
-.HelpButtonContainer {
+.profile {
+  grid-area: profile;
   display: flex;
   align-items: center;
+  align-self: start;
+  gap: var(--spacing-5);
 }
 
-.ProfileCardContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.stack {
+  grid-area: stack;
+  container-type: size;
+  margin-left: 10vw;
 }
 
-.main {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 30vh;
-  margin-bottom: 15vh;
+.volume {
+  grid-area: volume;
+  justify-self: end;
+  padding-right: 3vw;
 }
 
-.DashboardContainer {
-  width: 80%;
-  justify-content: center;
-  align-items: center;
+/* Portrait tablets: tall, so the cards can take more of the width. */
+@media (width > 768px) and (orientation: portrait) {
+  .stack {
+    --card-cap: 28vw;
+
+    margin-left: 3vw;
+  }
 }
 
-.footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  margin-bottom: 30px;
-  background: transparent;
-}
-
-.VolumeControlContainer {
-  transform: translateY(-10%);
-  margin-right: 150px;
-  display: flex;
-  justify-content: flex-end;
-  padding: 20px 0;
-  gap: 1.1rem;
-}
-
-/* Responsive adjustments */
+/* Portrait phones. */
 @media (width <= 768px) {
-  .topContainer {
-    margin-top: 15%;
-    margin-left: 4%;
-    margin-right: 10%;
-    flex-direction: row;
-    height: auto;
-    gap: 20px;
+  .screen {
+    padding: max(1rem, env(safe-area-inset-top)) 1rem max(0.75rem, env(safe-area-inset-bottom));
+    row-gap: var(--spacing-3);
   }
 
-  .ScrollingMenuContainer,
-  .ProfileCardContainer {
-    width: 100%;
+  .blades {
+    width: 9rem;
+    margin-left: var(--spacing-3);
   }
 
-  .DashboardContainer {
-    width: 100%;
-    margin-left: 0%;
+  .profile {
+    gap: var(--spacing-2);
   }
 
-  .VolumeControlContainer {
-    margin-right: 20px;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 5px;
+  .stack {
+    margin-left: 0;
   }
 
-  .footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    margin-bottom: 10px;
-    background: transparent;
+  .volume {
+    justify-self: center;
+    padding-right: 0;
+  }
+}
+
+/* Landscape phones and very short windows: blades beside the cards, because
+   there is no height to stack them. */
+@media (height <= 500px) {
+  .screen {
+    --menu-item-height: clamp(26px, 9dvh, 40px);
+    --font-size-2xl: clamp(1.1rem, 6dvh, 1.75rem);
+
+    grid-template:
+      'blades profile' auto
+      'blades stack' minmax(0, 1fr)
+      'volume stack' auto / minmax(9.5rem, 26%) 1fr;
+    gap: 0 var(--spacing-4);
+    padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem
+      max(1rem, env(safe-area-inset-left));
   }
 
-  .main {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 25vh;
-    margin-bottom: 15vh;
+  .blades {
+    width: 9rem;
+    margin-left: var(--spacing-3);
+  }
+
+  .profile {
+    justify-self: end;
+  }
+
+  .stack {
+    margin-left: 0;
+  }
+
+  .volume {
+    place-self: end start;
+    padding-right: 0;
   }
 }

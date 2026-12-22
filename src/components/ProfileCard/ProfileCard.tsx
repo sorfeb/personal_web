@@ -1,7 +1,6 @@
 import styles from './ProfileCard.module.css';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useToast } from '../../hooks/useToast';
 import { useAchievements } from '../../hooks/useAchievements';
@@ -111,27 +110,18 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
       onMouseEnter={playHoverSound}
       onFocus={playHoverSound}
     >
-      {/* Animated text container - expands on load */}
-      <motion.div
-        className={styles.infoContainer}
-        initial={{ width: 0, opacity: 0 }}
-        animate={{
-          width: isContentLoaded ? 'auto' : 0,
-          opacity: isContentLoaded ? 1 : 0,
-        }}
-        transition={{
-          duration: 0.5,
-          ease: [0.25, 0.8, 0.25, 1],
-        }}
-      >
-        {/* span/em rather than h2/p: <button> only permits phrasing content, and
+      {/* Expands once the profile arrives */}
+      <div className={styles.infoContainer} data-loaded={isContentLoaded ? '' : undefined}>
+        <div className={styles.info}>
+          {/* span/em rather than h2/p: <button> only permits phrasing content, and
             this is a nav widget rather than a section heading. */}
-        <span className={styles.name}>{displayName}</span>
-        <span className={styles.gamerscore}>
-          {displayGamerscore?.toLocaleString()}
-          <Image src="/assets/icons/Gamerscore.gif" alt="Gamerscore" width={20} height={20} />
-        </span>
-      </motion.div>
+          <span className={styles.name}>{displayName}</span>
+          <span className={styles.gamerscore}>
+            {displayGamerscore?.toLocaleString('en-US')}
+            <Image src="/assets/icons/Gamerscore.gif" alt="Gamerscore" width={20} height={20} />
+          </span>
+        </div>
+      </div>
 
       {/* Fixed avatar container - always visible */}
       <div className={styles.avatarContainer}>
@@ -153,12 +143,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
                 }}
               />
               {/* Actual user avatar */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: avatarLoaded ? 1 : 0 }}
-                transition={{ duration: 0.3 }}
-                style={{ position: 'absolute' }}
-              >
+              <div className={styles.avatar} data-loaded={avatarLoaded ? '' : undefined}>
                 <Image
                   src={avatarPath}
                   alt="Profile Icon"
@@ -169,7 +154,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
                   onLoad={() => setAvatarLoaded(true)}
                   priority
                 />
-              </motion.div>
+              </div>
             </>
           ) : (
             <Image

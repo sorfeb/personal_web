@@ -2,7 +2,6 @@
 
 import React from 'react';
 import PageLayout from '../../components/PageLayout/PageLayout';
-import { useMountEffect } from '@/hooks';
 import styles from './Projects.module.css';
 import projects from '../../data/projects.json';
 
@@ -26,14 +25,6 @@ const ProjectsPage = () => {
     },
   ];
 
-  useMountEffect(() => {
-    const carousel = document.querySelector(`.${styles.carousel}`);
-    if (carousel) {
-      const clone = carousel.innerHTML;
-      carousel.innerHTML += clone; // Duplicate elements for seamless scrolling
-    }
-  });
-
   return (
     <PageLayout title="Projects">
       <PageLayout.Header />
@@ -42,8 +33,13 @@ const ProjectsPage = () => {
           {/* Technology Carousel */}
           <div className={styles.carouselWrapper}>
             <div className={styles.carousel}>
-              {technologies.map((tech, index) => (
-                <div key={index} className={styles.techItem}>
+              {/* Twice over, so the loop has no seam. */}
+              {[...technologies, ...technologies].map((tech, index) => (
+                <div
+                  key={index}
+                  className={styles.techItem}
+                  aria-hidden={index >= technologies.length}
+                >
                   <img src={tech.logo} alt={tech.name} className={styles.techLogo} />
                 </div>
               ))}

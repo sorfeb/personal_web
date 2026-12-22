@@ -74,136 +74,6 @@
   }
 }
 
-/* Text shadow glitch animation */
-@keyframes textShadow {
-  0% {
-    text-shadow:
-      0.4389px 0 1px rgb(0 30 255 / 50%),
-      -0.439px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  5% {
-    text-shadow:
-      2.7929px 0 1px rgb(0 30 255 / 50%),
-      -2.7929px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  10% {
-    text-shadow:
-      0.0296px 0 1px rgb(0 30 255 / 50%),
-      -0.0296px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  15% {
-    text-shadow:
-      0.4022px 0 1px rgb(0 30 255 / 50%),
-      -0.4022px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  20% {
-    text-shadow:
-      3.4794px 0 1px rgb(0 30 255 / 50%),
-      -3.4794px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  25% {
-    text-shadow:
-      1.6126px 0 1px rgb(0 30 255 / 50%),
-      -1.6126px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  30% {
-    text-shadow:
-      0.7016px 0 1px rgb(0 30 255 / 50%),
-      -0.7016px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  35% {
-    text-shadow:
-      3.8969px 0 1px rgb(0 30 255 / 50%),
-      -3.8969px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  40% {
-    text-shadow:
-      3.8709px 0 1px rgb(0 30 255 / 50%),
-      -3.8709px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  45% {
-    text-shadow:
-      2.2311px 0 1px rgb(0 30 255 / 50%),
-      -2.2311px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  50% {
-    text-shadow:
-      0.0808px 0 1px rgb(0 30 255 / 50%),
-      -0.0808px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  55% {
-    text-shadow:
-      2.3758px 0 1px rgb(0 30 255 / 50%),
-      -2.3758px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  60% {
-    text-shadow:
-      2.2022px 0 1px rgb(0 30 255 / 50%),
-      -2.2022px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  65% {
-    text-shadow:
-      2.8639px 0 1px rgb(0 30 255 / 50%),
-      -2.8639px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  70% {
-    text-shadow:
-      0.4887px 0 1px rgb(0 30 255 / 50%),
-      -0.4887px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  75% {
-    text-shadow:
-      1.8948px 0 1px rgb(0 30 255 / 50%),
-      -1.8948px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  80% {
-    text-shadow:
-      0.0833px 0 1px rgb(0 30 255 / 50%),
-      -0.0833px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  85% {
-    text-shadow:
-      0.0977px 0 1px rgb(0 30 255 / 50%),
-      -0.0977px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  90% {
-    text-shadow:
-      3.4433px 0 1px rgb(0 30 255 / 50%),
-      -3.4433px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  95% {
-    text-shadow:
-      2.1842px 0 1px rgb(0 30 255 / 50%),
-      -2.1842px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-  100% {
-    text-shadow:
-      2.6209px 0 1px rgb(0 30 255 / 50%),
-      -2.6209px 0 1px rgb(255 0 80 / 30%),
-      0 0 3px;
-  }
-}
-
 /* Subtle flicker overlay */
 .flickerOverlay {
   content: ' ';
@@ -233,11 +103,8 @@
   pointer-events: none;
 }
 
-/* Text shadow glitch effect (applied to body via global animation) */
-.textShadowEffect {
-  position: fixed;
-  inset: 0;
-  z-index: -999;
-  pointer-events: none;
-  animation: textShadow 1.6s infinite;
+@media (prefers-reduced-motion: reduce) {
+  .flickerOverlay {
+    animation: none;
+  }
 }

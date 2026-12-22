@@ -20,3 +20,9 @@ export const DASHBOARD_PANEL_ID = 'dashboard-panel';
  * instead of pushing two and competing for the top of the stack.
  */
 export const DASHBOARD_SCOPE_ID = 'dashboard';
+
+/**
+ * When the cards are a grid instead of a stack. The media query in
+ * XboxDashboard.module.css draws it; this copy only switches off left/right input.
+ */
+export const CARD_GRID_QUERY = '(width <= 768px) and (height > 500px)';
