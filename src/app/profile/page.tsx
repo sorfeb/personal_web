@@ -69,7 +69,7 @@ const ProfilePage: React.FC = () => {
               className={styles.profileImage}
               width={669}
               height={1615}
-              sizes="20vw"
+              sizes="(width <= 768px) 20vw, 190px"
             />
           </div>
         </div>

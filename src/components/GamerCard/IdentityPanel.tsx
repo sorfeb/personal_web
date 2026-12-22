@@ -44,7 +44,7 @@ const IdentityPanel = memo<IdentityPanelProps>(({ onSaveContact, onHoverSound })
           <div className={styles.statRow}>
             <dt className={styles.statLabel}>Gamerscore</dt>
             <dd className={styles.statValue}>
-              {stats.gamerscore.toLocaleString()}
+              {stats.gamerscore.toLocaleString('en-US')}
               <Image
                 src="/assets/icons/Gamerscore.gif"
                 alt=""

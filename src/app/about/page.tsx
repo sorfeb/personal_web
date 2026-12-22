@@ -24,7 +24,7 @@ const STACK: readonly StackEntry[] = [
   {
     label: 'Framer Motion',
     version: stripRange(pkg.dependencies['framer-motion']),
-    note: 'page and card transitions',
+    note: 'the Guide and the media player',
   },
   { label: 'tRPC', version: stripRange(pkg.dependencies['@trpc/server']), note: 'typed API' },
   {

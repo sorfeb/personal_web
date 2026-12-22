@@ -54,7 +54,7 @@ const DEFAULT_TAB: AboutTab = 'about';
 const AboutView = ({ system }: AboutViewProps) => {
   const [activeTab, setActiveTab] = useState<AboutTab>(DEFAULT_TAB);
   const tabsRef = useRef<TabsHandle>(null);
-  const isMobile = useIsMobile(768);
+  const isMobile = useIsMobile();
 
   /*
    * LB and RB switch tabs, matching the real Guide. The d-pad deliberately

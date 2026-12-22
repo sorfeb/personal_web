@@ -30,7 +30,7 @@ import { useIsMobile } from '../../utils/responsiveUtils';
 export default function ChatroomPage() {
   const [activeSlug, setActiveSlug] = useState<string>(DEFAULT_ROOM_SLUG);
   const tabsRef = useRef<TabsHandle>(null);
-  const isMobile = useIsMobile(768);
+  const isMobile = useIsMobile();
 
   const { data: rooms } = trpc.rooms.list.useQuery();
 

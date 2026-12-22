@@ -92,7 +92,7 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // `enabled: !isMobile` gate on keyboard navigation. The provider still mounts
   // on mobile so consumers can call `useGamepadScope` unconditionally — it just
   // never starts a poll loop, and registered scopes sit inert.
-  const isMobile = useIsMobile(768);
+  const isMobile = useIsMobile();
   const enabled = !isMobile;
 
   const scopesRef = useRef<RegisteredScope[]>([]);

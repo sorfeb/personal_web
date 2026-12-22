@@ -36,7 +36,7 @@ const AchievementsPage = memo(() => {
     <div className={styles.container}>
       <div className={styles.summary}>
         <span className={styles.summaryScore}>
-          {localGamerscore.toLocaleString()} / {TOTAL_GAMERSCORE.toLocaleString()}
+          {localGamerscore.toLocaleString('en-US')} / {TOTAL_GAMERSCORE.toLocaleString('en-US')}
           <Image
             src="/assets/icons/Gamerscore.gif"
             alt="Gamerscore"

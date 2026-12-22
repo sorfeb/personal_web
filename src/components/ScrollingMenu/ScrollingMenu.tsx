@@ -124,7 +124,7 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
         {/* Animated dot indicator */}
         <div
           className={styles.dotIndicator}
-          style={{ transform: `translateY(${selectedIndex * 40}px)` }}
+          style={{ transform: `translateY(calc(${selectedIndex} * var(--menu-item-height)))` }}
           aria-hidden="true"
         />
 

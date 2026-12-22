@@ -3,9 +3,7 @@ import styles from './BookRack.module.css';
 import { useAudioManager } from '../../../hooks/useAudioManager';
 import { Book } from '../Book/Book';
 import { BookSkeleton } from '../Book/BookSkeleton';
-import { motion, AnimatePresence } from 'framer-motion';
 import { generateBookColor } from '../../../utils/colorUtils';
-import { groupItemsIntoRows, useResponsiveItemsPerRow } from '../../../utils/responsiveUtils';
 
 /**
  * Article data structure matching Medium RSS feed format
@@ -40,6 +38,9 @@ export interface BookRackProps {
   loading?: boolean;
 }
 
+/** Enough to fill a few shelves at any width; extras are clipped by the window. */
+const SKELETON_COUNT = 8;
+
 /**
  * BookRack component for displaying Medium articles as books on a wooden bookshelf
  *
@@ -55,13 +56,8 @@ export interface BookRackProps {
  * - **Smooth Animations**: Staggered book appearances and shelf transitions
  * - **Color Generation**: Dynamic book colors based on article title hashing
  *
- * The component follows responsive design principles:
- * - Desktop (≥1400px): 6 books per row
- * - Large (≥1200px): 5 books per row  
- * - Medium (≥992px): 4 books per row
- * - Tablet (≥768px): 3 books per row
- * - Mobile (<768px): 2 books per row
- *
+ * Books sit in one CSS grid with fixed-height rows, and the grid paints a plank
+ * under every row. However many fit per row, the shelves follow.
  *
  * @param props - The component props
  * @returns JSX element representing a wooden bookshelf with article books
@@ -80,7 +76,6 @@ export const BookRack: React.FC<BookRackProps> = ({
 }) => {
   const { playSound } = useAudioManager();
   const [searchTerm, setSearchTerm] = useState('');
-  const itemsPerRow = useResponsiveItemsPerRow();
 
   const playHoverSound = () => playSound('owawa');
   const playClickSound = () => playSound('click');
@@ -96,18 +91,6 @@ export const BookRack: React.FC<BookRackProps> = ({
   };
 
   if (loading) {
-    const skeletonRows = Array.from({ length: 3 }, (_, rowIndex) => (
-      <div key={`skeleton-row-${rowIndex}`} className={styles.bookshelf}>
-        <div className={styles.booksRow}>
-          {Array.from({ length: itemsPerRow }, (_, bookIndex) => (
-            <BookSkeleton key={`skeleton-${rowIndex}-${bookIndex}`} />
-          ))}
-        </div>
-        <div className={styles.shelfPlank}></div>
-        <div className={styles.shelfFront}></div>
-      </div>
-    ));
-
     return (
       <div className={styles.bookRack}>
         {showSearch && (
@@ -123,14 +106,16 @@ export const BookRack: React.FC<BookRackProps> = ({
         )}
 
         <div className={styles.bookshelfContainer}>
-          {skeletonRows}
+          <div className={styles.shelves}>
+            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+              <BookSkeleton key={index} />
+            ))}
+          </div>
           <div className={styles.rightPanel}></div>
         </div>
       </div>
     );
   }
-
-  const bookRows = groupItemsIntoRows(filteredArticles);
 
   return (
     <div className={styles.bookRack}>
@@ -160,42 +145,19 @@ export const BookRack: React.FC<BookRackProps> = ({
             </div>
           </div>
         ) : (
-          <AnimatePresence mode="wait">
-            {bookRows.map((row, rowIndex) => (
-              <motion.div
-                key={`shelf-${rowIndex}-${row.length}`}
-                className={styles.bookshelf}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.5,
-                  delay: rowIndex * 0.1,
-                }}
-              >
-                {/* Books on this shelf */}
-                <div className={styles.booksRow}>
-                  {row.map((article, bookIndex) => {
-                    const globalIndex = rowIndex * itemsPerRow + bookIndex;
-                    return (
-                      <Book
-                        key={`${article.link}-${globalIndex}`}
-                        article={article}
-                        username="soros21febriano"
-                        bookColor={generateBookColor(article.title)}
-                        animationDelay={`${globalIndex * 0.1}s`}
-                        onClick={() => handleBookClick(article)}
-                        onMouseEnter={playHoverSound}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Horizontal shelf plank - where books rest */}
-                <div className={styles.shelfPlank}></div>
-                <div className={styles.shelfFront}></div>
-              </motion.div>
+          <div className={styles.shelves}>
+            {filteredArticles.map((article, index) => (
+              <Book
+                key={article.link}
+                article={article}
+                username="soros21febriano"
+                bookColor={generateBookColor(article.title)}
+                animationDelay={`${index * 0.05}s`}
+                onClick={() => handleBookClick(article)}
+                onMouseEnter={playHoverSound}
+              />
             ))}
-          </AnimatePresence>
+          </div>
         )}
 
         {/* Right side panel */}

@@ -1,16 +1,23 @@
 .stage {
+  /* Above the site's floor curve, which otherwise greys out the set's controls. */
+  position: relative;
+
+  /* A 4:3 screen in what is left after the bezel, help strip and padding. */
+  --tv-width: min(88vw, (100dvh - 12rem) * 4 / 3);
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1rem;
+  box-sizing: border-box;
   min-height: 100dvh;
   padding: 1.5rem;
   background: var(--color-black);
 }
 
 .tvWrap {
-  width: min(88vw, 112vh);
+  width: var(--tv-width);
 }
 
 .emulator {
@@ -40,7 +47,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  width: min(88vw, 112vh);
+  width: var(--tv-width);
 }
 
 .controls {
@@ -63,7 +70,7 @@
 /* --- Mobile notice --------------------------------------------------------- */
 
 .mobileNotice {
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -92,4 +99,17 @@
 
 .mobileLink:hover {
   color: var(--color-brand-primary-lighter);
+}
+
+@media (width <= 768px) {
+  .stage {
+    /* A 4:3 screen in what is left after the bezel, help strip and padding. */
+    --tv-width: min(88vw, (100dvh - 12rem) * 4 / 3);
+
+    display: none;
+  }
+
+  .mobileNotice {
+    display: flex;
+  }
 }

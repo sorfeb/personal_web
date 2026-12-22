@@ -26,16 +26,10 @@ export interface XboxCardProps {
    * still reads as one grid instead of a mix of two treatments.
    */
   artUrl?: string;
-  /**
-   * Card has been scrolled out of the stack (`useCardNavigation` parks it
-   * off-screen at zero opacity). Invisible elements are still tabbable, so it
-   * must be pulled out of the tab order and the accessibility tree.
-   */
-  offscreen?: boolean;
 }
 
 const XboxCard: React.FC<XboxCardProps> = memo(
-  ({ title, iconUrl, route, images, variant = 'icon', artUrl, offscreen = false }) => {
+  ({ title, iconUrl, route, images, variant = 'icon', artUrl }) => {
     const cardRef = useRef<HTMLAnchorElement>(null);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     /**
@@ -80,8 +74,6 @@ const XboxCard: React.FC<XboxCardProps> = memo(
         onClick={playNavigationSound}
         onMouseEnter={playHoverSound}
         onFocus={playHoverSound}
-        tabIndex={offscreen ? -1 : undefined}
-        aria-hidden={offscreen || undefined}
         style={
           images
             ? { backgroundImage: `url(${images[currentImageIndex]})`, backgroundSize: 'cover' }
@@ -107,7 +99,7 @@ const XboxCard: React.FC<XboxCardProps> = memo(
                     fill
                     sizes="(max-width: 768px) 45vw, 30vw"
                     className={styles.artBackdrop}
-                    priority={!offscreen}
+                    priority
                   />
                   <Image
                     src={artUrl}
@@ -115,9 +107,7 @@ const XboxCard: React.FC<XboxCardProps> = memo(
                     fill
                     sizes="(max-width: 768px) 45vw, 30vw"
                     className={styles.art}
-                    // Cover art is heavy; only the cards actually on screen are worth
-                    // pre-loading. The parked ones lazy-load as they scroll in.
-                    priority={!offscreen}
+                    priority
                     onError={() => setArtFailed(true)}
                   />
                 </>

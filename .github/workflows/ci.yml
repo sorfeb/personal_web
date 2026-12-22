@@ -18,8 +18,8 @@ env:
   # `pnpm install` would wire git hooks; CI commits nothing.
   LEFTHOOK: 0
   NEXT_TELEMETRY_DISABLED: 1
-  # No secrets in CI. Nothing connects at build time; Prisma and next-cloudinary
-  # only need the variables to exist.
+  # No secrets in CI. Nothing connects at build time; Prisma only needs the
+  # variables to exist.
   SKIP_ENV_VALIDATION: 1
   DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
   DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
@@ -27,7 +27,6 @@ env:
   BETTER_AUTH_URL: http://localhost:3210
   GITHUB_CLIENT_ID: ci-dummy
   GITHUB_CLIENT_SECRET: ci-dummy
-  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: demo
 
 jobs:
   check:

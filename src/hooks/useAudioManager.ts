@@ -1,10 +1,6 @@
 import { useRef, useCallback, useEffect } from 'react';
 import { useVolume } from '@/context/VolumeContext';
 
-interface AudioPool {
-  [key: string]: HTMLAudioElement[];
-}
-
 const AUDIO_FILES = {
   hover: '/assets/audio/ps2_ding.wav',
   click: '/assets/audio/ps2_zing.wav',
@@ -25,47 +21,60 @@ const AUDIO_FILES = {
 /** Union of every pooled sound name, for components that take sound props */
 export type SoundType = keyof typeof AUDIO_FILES;
 
-// Global audio pool - only initialize on client
-let globalAudioPool: AudioPool = {};
-let isInitialized = false;
+/** Enough to overlap a sound with itself without cutting it off. */
+const VOICES_PER_SOUND = 3;
 
-const initializeAudioPool = () => {
-  if (typeof window === 'undefined' || isInitialized) {
-    return globalAudioPool;
-  }
+const pool = new Map<SoundType, HTMLAudioElement[]>();
+let isWarmed = false;
 
-  Object.entries(AUDIO_FILES).forEach(([key, src]) => {
-    globalAudioPool[key] = Array.from({ length: 3 }, () => {
-      const audio = new Audio(src);
+/**
+ * One element per sound, fetched once the page is idle. It used to be three of
+ * every sound during the first render: 42 downloads ahead of the page itself.
+ */
+const warmPool = () => {
+  if (isWarmed) return;
+  isWarmed = true;
+
+  const load = () => {
+    for (const sound of Object.keys(AUDIO_FILES) as SoundType[]) {
+      if (pool.has(sound)) continue;
+      const audio = new Audio(AUDIO_FILES[sound]);
       audio.preload = 'auto';
-      return audio;
-    });
-  });
+      pool.set(sound, [audio]);
+    }
+  };
 
-  isInitialized = true;
-  return globalAudioPool;
+  if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 5000 });
+  else setTimeout(load, 2000);
+};
+
+/** A free voice for the sound, adding one while under the limit. */
+const takeVoice = (sound: SoundType): HTMLAudioElement => {
+  const voices = pool.get(sound) ?? [];
+  const free = voices.find((audio) => audio.paused);
+  if (free) return free;
+  if (voices.length >= VOICES_PER_SOUND) return voices[0];
+
+  const voice = new Audio(AUDIO_FILES[sound]);
+  pool.set(sound, [...voices, voice]);
+  return voice;
 };
 
 export const useAudioManager = () => {
   const { volume } = useVolume();
-  const audioPoolRef = useRef<AudioPool>(initializeAudioPool());
+  const volumeRef = useRef(volume);
 
-  // Only update volume, don't recreate audio
   useEffect(() => {
-    Object.values(audioPoolRef.current)
-      .flat()
-      .forEach((audio) => {
-        audio.volume = volume;
-      });
+    volumeRef.current = volume;
   }, [volume]);
 
-  const playSound = useCallback((soundType: keyof typeof AUDIO_FILES) => {
-    const pool = audioPoolRef.current[soundType];
-    if (!pool) return;
+  useEffect(warmPool, []);
 
-    const availableAudio = pool.find((audio) => audio.paused) || pool[0];
-    availableAudio.currentTime = 0;
-    availableAudio.play().catch(() => {});
+  const playSound = useCallback((sound: SoundType) => {
+    const voice = takeVoice(sound);
+    voice.volume = volumeRef.current;
+    voice.currentTime = 0;
+    voice.play().catch(() => {});
   }, []);
 
   return { playSound };

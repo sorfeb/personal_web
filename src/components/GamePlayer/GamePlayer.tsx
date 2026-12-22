@@ -33,7 +33,12 @@ const POWER_OFF_MS = 200;
  */
 const GamePlayer = memo<GamePlayerProps>(({ game }) => {
   const router = useRouter();
-  const isMobile = useIsMobile(768);
+  // Assume a phone until the browser says otherwise: the emulator is megabytes of
+  // WebAssembly, so it must not start before the viewport is known.
+  const isMobile = useIsMobile(true);
+  // Once running it stays, so narrowing the window does not end a game.
+  const [isTunedIn, setIsTunedIn] = useState(false);
+  if (!isMobile && !isTunedIn) setIsTunedIn(true);
   const { playSound } = useAudioManager();
   const { isVisible: wmpVisible, hidePlayer: hideWmp } = useWMPPlayerContext();
   const { volume: siteVolume } = useVolume();
@@ -74,8 +79,8 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     handlers: { confirm: () => {} },
   });
 
-  if (isMobile) {
-    return (
+  return (
+    <>
       <div className={styles.mobileNotice}>
         <h1 className={styles.mobileTitle}>{game.title}</h1>
         <p className={styles.mobileText}>
@@ -86,52 +91,50 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
           Back to the dashboard
         </Link>
       </div>
-    );
-  }
 
-  return (
-    <div className={styles.stage}>
-      <div className={styles.tvWrap}>
-        <TVFrame powered={powered} label={`${game.title} · ${game.year}`}>
-          {status === 'exited' ? (
-            <div className={styles.offAir}>
-              <p className={styles.offAirText}>OFF AIR</p>
-              <Button variant="ghost" onClick={quit}>
-                Back to games
-              </Button>
-            </div>
-          ) : (
-            <iframe
-              ref={iframeRef}
-              src={embedSrc}
-              title={`${game.title} — DOS emulator`}
-              className={styles.emulator}
-              allow="autoplay; fullscreen"
-            />
-          )}
-        </TVFrame>
-      </div>
-
-      <footer className={styles.helpStrip}>
-        <p className={styles.controls}>
-          {status === 'booting' ? 'Tuning channel…' : game.controls}
-        </p>
-        <VolumeControl
-          value={gameVolume}
-          onChange={setGameVolume}
-          icon={game.iconUrl}
-          label={`${game.title} volume`}
-        />
-        <div className={styles.actions}>
-          <span className={styles.hint}>
-            Hold <b>B</b> to power off
-          </span>
-          <Button variant="ghost" badge="B" onClick={quit}>
-            Power off
-          </Button>
+      <div className={styles.stage}>
+        <div className={styles.tvWrap}>
+          <TVFrame powered={powered} label={`${game.title} · ${game.year}`}>
+            {status === 'exited' ? (
+              <div className={styles.offAir}>
+                <p className={styles.offAirText}>OFF AIR</p>
+                <Button variant="ghost" onClick={quit}>
+                  Back to games
+                </Button>
+              </div>
+            ) : isTunedIn ? (
+              <iframe
+                ref={iframeRef}
+                src={embedSrc}
+                title={`${game.title} — DOS emulator`}
+                className={styles.emulator}
+                allow="autoplay; fullscreen"
+              />
+            ) : null}
+          </TVFrame>
         </div>
-      </footer>
-    </div>
+
+        <footer className={styles.helpStrip}>
+          <p className={styles.controls}>
+            {status === 'booting' ? 'Tuning channel…' : game.controls}
+          </p>
+          <VolumeControl
+            value={gameVolume}
+            onChange={setGameVolume}
+            icon={game.iconUrl}
+            label={`${game.title} volume`}
+          />
+          <div className={styles.actions}>
+            <span className={styles.hint}>
+              Hold <b>B</b> to power off
+            </span>
+            <Button variant="ghost" badge="B" onClick={quit}>
+              Power off
+            </Button>
+          </div>
+        </footer>
+      </div>
+    </>
   );
 });
 

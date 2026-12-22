@@ -1,17 +1,18 @@
 'use client';
 
-import React, { memo, useMemo, useRef } from 'react';
-import ResponsiveCardGrid from './ResponsiveCardGrid/ResponsiveCardGrid';
+import React, { memo } from 'react';
 import XboxCard from '../XboxCard/card/XboxCard';
 import styles from './XboxDashboard.module.css';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useCardNavigation } from '../../hooks/useCardNavigation';
-import { useInitialCardAnimation } from '../../hooks/useInitialCardAnimation';
+import { useUnfoldSound } from '../../hooks/useUnfoldSound';
 import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useGamepadScope } from '../../hooks/useGamepadScope';
-import { useIsMobile } from '../../utils/responsiveUtils';
+import { useMediaQuery } from '../../utils/responsiveUtils';
+import { stackPlacement } from '../../constants/cardAnimationConfig';
 import {
   bladeTabId,
+  CARD_GRID_QUERY,
   DASHBOARD_PANEL_ID,
   DASHBOARD_SCOPE_ID,
 } from '../../constants/dashboardNavigation';
@@ -22,35 +23,25 @@ interface XboxDashboardProps {
   data: DashboardData;
 }
 
+/**
+ * The active blade's cards: a receding stack, or a scrolling grid on phones.
+ *
+ * Both are the same elements. This component only says how deep each card sits;
+ * the stylesheet picks the arrangement. Rendering two trees and choosing in
+ * JavaScript is what used to flash the desktop stack on phones.
+ */
 const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data }) => {
   const { playSound } = useAudioManager();
-  const isMobile = useIsMobile(768);
+  // Input only: in the grid every card is visible, so there is nothing to step through.
+  const isGrid = useMediaQuery(CARD_GRID_QUERY);
 
-  const sectionNames = useMemo(() => Object.keys(data) as Array<keyof typeof data>, [data]);
-  const sectionsData = useMemo(() => Object.values(data), [data]);
-
-  const cardsData = useMemo(() => sectionsData[activeIndex], [sectionsData, activeIndex]);
-
-  /**
-   * The card elements themselves. Both animation hooks read this array rather
-   * than running `document.querySelector` on a CSS-module class, so they are
-   * guaranteed to be moving the same nodes this component rendered.
-   */
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
-
-  useInitialCardAnimation({
-    activeIndex,
-    isMobile,
-    cardRefs,
-    cardCount: cardsData.length,
-  });
+  const sectionName = Object.keys(data)[activeIndex];
+  const cards = Object.values(data)[activeIndex];
 
   const { currentCardIndex, navigateLeft, navigateRight, canNavigateLeft, canNavigateRight } =
-    useCardNavigation({
-      totalCards: cardsData.length,
-      activeIndex,
-      cardRefs,
-    });
+    useCardNavigation({ totalCards: cards.length, activeIndex });
+
+  useUnfoldSound(activeIndex, !isGrid);
 
   const playHoverSound = () => playSound('ting');
 
@@ -61,18 +52,14 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
     onRight: navigateRight,
     canGoLeft: canNavigateLeft,
     canGoRight: canNavigateRight,
-    enabled: !isMobile,
+    enabled: !isGrid,
   });
 
-  // The card stack's half of the dashboard scope. `useCardNavigation` already
-  // refuses moves at the ends and mid-transition, so no boundary check here.
-  //
-  // No modal gate: an open modal now pushes its own scope on top of this one,
-  // which silences it without being told. The `disabled` prop Phase 2 threaded
-  // down from the page to fake that is gone.
+  // The card stack's half of the dashboard scope. No modal gate: an open modal
+  // pushes its own scope on top of this one, which silences it without being told.
   useGamepadScope({
     id: DASHBOARD_SCOPE_ID,
-    enabled: !isMobile,
+    enabled: !isGrid,
     handlers: {
       left: navigateLeft,
       right: navigateRight,
@@ -81,66 +68,61 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
     },
   });
 
-  const renderDesktopDashboard = () => (
+  return (
     <section
-      className={styles.dashboardContainer}
+      className={styles.dashboard}
       id={DASHBOARD_PANEL_ID}
       role="tabpanel"
       aria-labelledby={bladeTabId(activeIndex)}
     >
-      {/* Cards Section */}
-      <div className={styles.sectionContainer}>
-        <div className={styles.section}>
-          {cardsData.map((card, index) => (
+      <div className={styles.cards}>
+        {cards.map((card, index) => {
+          const { offset, scale } = stackPlacement(index - currentCardIndex);
+          return (
             <div
+              key={`${sectionName}-${index}-${card.title}`}
               className={styles.card}
-              key={`${sectionNames[activeIndex]}-${index}-${card.title}`}
-              ref={(node) => {
-                cardRefs.current[index] = node;
-              }}
+              data-passed={index < currentCardIndex || undefined}
+              style={
+                {
+                  '--card-index': index,
+                  '--stack-offset': offset,
+                  '--stack-scale': scale,
+                  '--stack-order': cards.length - index,
+                } as React.CSSProperties
+              }
             >
-              <XboxCard {...card} offscreen={index < currentCardIndex} />
+              <XboxCard {...card} />
             </div>
-          ))}
-        </div>
-        <div className={styles.positionContainer}>
-          <button
-            className={`${styles.navArrow} ${canNavigateLeft ? '' : styles.disabled}`}
-            onClick={navigateLeft}
-            disabled={!canNavigateLeft}
-            onMouseEnter={playHoverSound}
-            aria-label="Navigate left"
-          >
-            &lt;
-          </button>
-          <span className={styles.position}>
-            {`${currentCardIndex + 1} of ${cardsData.length}`}
-          </span>
-          <button
-            className={`${styles.navArrow} ${canNavigateRight ? '' : styles.disabled}`}
-            onClick={navigateRight}
-            disabled={!canNavigateRight}
-            onMouseEnter={playHoverSound}
-            aria-label="Navigate right"
-          >
-            &gt;
-          </button>
-        </div>
+          );
+        })}
+      </div>
+
+      <div className={styles.pager}>
+        <button
+          type="button"
+          className={styles.navArrow}
+          onClick={navigateLeft}
+          disabled={!canNavigateLeft}
+          onMouseEnter={playHoverSound}
+          aria-label="Navigate left"
+        >
+          &lt;
+        </button>
+        <span className={styles.position}>{`${currentCardIndex + 1} of ${cards.length}`}</span>
+        <button
+          type="button"
+          className={styles.navArrow}
+          onClick={navigateRight}
+          disabled={!canNavigateRight}
+          onMouseEnter={playHoverSound}
+          aria-label="Navigate right"
+        >
+          &gt;
+        </button>
       </div>
     </section>
   );
-
-  if (isMobile) {
-    return (
-      <ResponsiveCardGrid
-        cards={cardsData}
-        sectionName={String(sectionNames[activeIndex])}
-        labelledBy={bladeTabId(activeIndex)}
-      />
-    );
-  }
-
-  return renderDesktopDashboard();
 });
 
 XboxDashboard.displayName = 'XboxDashboard';

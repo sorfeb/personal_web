@@ -1,20 +1,19 @@
-import type { CardAnimationConfig } from '@/types/cardAnimation';
+/** Each card behind the active one steps this much less than the one before it. */
+const STEP_DECAY = 0.78;
+/** Size lost per card of depth. */
+const SCALE_PER_CARD = 0.11;
 
 /**
- * Default animation configuration for Xbox Dashboard cards
+ * Where a card sits in the stack, as unitless factors for the stylesheet.
+ * `offset` is measured in steps (half a card width, see XboxDashboard.module.css),
+ * so the stack keeps its proportions at every card size.
  *
- * Usage:
- * ```tsx
- * import { ANIMATION_CONFIG } from '@/constants/cardAnimationConfig';
- *
- * // In your component
- * card.style.transform = `translateX(${offset}px) scale(${1 - position * ANIMATION_CONFIG.SCALE_DECREMENT_PER_POSITION})`;
- * ```
+ * @param depth - Cards between this one and the active one. Negative once passed.
  */
-export const ANIMATION_CONFIG: CardAnimationConfig = {
-  STACK_OFFSET_INITIAL: 200,
-  STACK_OFFSET_DECREMENT_FACTOR: 0.78,
-  SCALE_DECREMENT_PER_POSITION: 0.11,
-  ANIMATION_DURATION: 400,
-  STATE_UPDATE_DELAY: 100,
-} as const;
+export const stackPlacement = (depth: number) => {
+  const behind = Math.max(depth, 0);
+  return {
+    offset: Number(((1 - STEP_DECAY ** behind) / (1 - STEP_DECAY)).toFixed(4)),
+    scale: Number(Math.max(1 - behind * SCALE_PER_CARD, 0).toFixed(2)),
+  };
+};

@@ -1,38 +1,50 @@
+'use client';
+
 import React, { useState } from 'react';
-import { useMountEffect } from '@/hooks';
+import { useNavigationSound } from '@/hooks/useNavigationSound';
 import styles from './RollingCredits.module.css';
 
-interface CreditsData {
-  assets: string[];
-  technologies: string[];
-}
-
 interface RollingCreditsProps {
-  displayType: number;
+  title: string;
+  items: string[];
 }
 
-const RollingCredits: React.FC<RollingCreditsProps> = ({ displayType }) => {
-  const [credits, setCredits] = useState<CreditsData | null>(null);
+/** Mirrors --duration-fast, which times the fade in the stylesheet. */
+const EXIT_MS = 200;
 
-  useMountEffect(() => {
-    import('@/data/credits.json')
-      .then((data) => setCredits(data.default))
-      .catch((error) => console.error('Error loading credits:', error));
-  });
+/** Full-screen film credits. Shared by /credits-assets and /credits-tech. */
+const RollingCredits: React.FC<RollingCreditsProps> = ({ title, items }) => {
+  const { navigateWithSound } = useNavigationSound();
+  const [isExiting, setIsExiting] = useState(false);
 
-  if (!credits) {
-    return <div>Loading...</div>;
-  }
-
-  const itemsToDisplay = displayType === 0 ? credits.assets : credits.technologies;
+  const handleClose = () => {
+    setIsExiting(true);
+    setTimeout(() => navigateWithSound('/', 'back'), EXIT_MS);
+  };
 
   return (
-    <div className={styles.creditsContainer}>
-      <div className={styles.creditsContent}>
-        <h2>{displayType === 0 ? 'Assets' : 'Technologies'}</h2>
-        {itemsToDisplay.map((item, index) => (
-          <p key={index}>
-            {item.startsWith('http://') || item.startsWith('https://') ? (
+    <div className={styles.screen} data-exiting={isExiting || undefined}>
+      <button
+        type="button"
+        className={styles.closeButton}
+        onClick={handleClose}
+        aria-label="Close credits"
+      >
+        <svg viewBox="0 0 24 24" className={styles.closeIcon} aria-hidden="true">
+          <path
+            d="M6 6L18 18M6 18L18 6"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+
+      <div className={styles.roll}>
+        <h2>{title}</h2>
+        {items.map((item) => (
+          <p key={item}>
+            {/^https?:\/\//.test(item) ? (
               <a href={item} target="_blank" rel="noopener noreferrer">
                 {item}
               </a>

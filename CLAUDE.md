@@ -67,9 +67,8 @@ Personal portfolio styled as an Xbox 360 dashboard replica. Next.js 15, tRPC, Pr
 
 ### Audio System
 `useAudioManager` implements global audio pooling:
-- Pre-creates 3 `HTMLAudioElement` instances per sound type to prevent latency
-- Module-level variables with client-side initialization guard (`typeof window`)
-- Volume controlled via `VolumeContext` - updates all pool instances simultaneously
+- One `HTMLAudioElement` per sound, fetched when the page is idle; up to 3 when a sound overlaps itself
+- Volume comes from `VolumeContext` and is applied when a sound plays
 - Sound names are the keys of `AUDIO_FILES`; read it rather than assuming a name exists
 
 Use `useNavigationSound` to couple audio with Next.js router navigation:
@@ -89,7 +88,26 @@ navigateWithSound('/path', 'navigation');
 - `'use client'` directive for interactive components
 - `React.memo` for performance-critical components
 - Always destructure `{ playSound }` from `useAudioManager` for audio feedback
-- Mobile breakpoint: `window.innerWidth <= 768`
+
+### Responsive layout
+
+**One DOM tree per screen; CSS arranges it.** The server cannot know the viewport, so markup chosen
+from `useIsMobile` or `innerWidth` ships the desktop version to phones and swaps it after hydration.
+Lint rejects this (`personal-web/no-viewport-layout`, `lint/plugin.mjs`).
+
+- React says what state something is in; the stylesheet decides where that puts it. The model is
+  `XboxDashboard`: it sets how deep each card sits, and CSS draws a stack or a grid.
+- `useIsMobile` and `useMediaQuery` are for behaviour only: whether to take keyboard or gamepad
+  input, whether to start something heavy.
+- Size from the space available (`cqh`, `dvh`, `minmax(0, 1fr)`), not fixed offsets. Think about
+  short windows, not only narrow ones: a landscape phone is 844x390.
+- The document is `overflow: hidden`, so content that does not fit disappears without a scrollbar.
+  `e2e/responsive.spec.ts` checks every route for it; add new pages to `e2e/routes.ts`.
+- **A provider returns the same root element on every render.** Returning a fragment while loading
+  and a `Provider` afterwards remounts the whole app.
+- Entrances are CSS animations, so they start at first paint. Framer Motion waits for hydration and
+  hides server-rendered content until then; keep it to surfaces opened by a click.
+- Anything that loops forever animates only `transform` or `opacity`, and stops when nobody can see it.
 
 ### Animation Timing
 Use tokens, never literals: `--duration-instant|fast|normal|slow|slower`,
@@ -254,6 +272,9 @@ decision across sessions, it is missing from here; add it.
 
 - `src/context/VolumeContext.tsx` - Global volume state provider
 - `src/hooks/useAudioManager.ts` - Audio pooling system
+- `src/components/PageLayout/PageLayout.module.css` - Page shell: header row, then the window
+- `lint/plugin.mjs` - Project lint rules
+- `e2e/` - Browser suite: smoke, responsive layout, hydration
 - `src/hooks/useKeyboardNavigation.ts` - Directional intent handling (migrating to scope stack)
 - `src/context/GamepadContext.tsx` - Input router: scope stack, intent dispatch, `data-input`
 - `src/hooks/useGamepad.ts` - Gamepad API poll loop (refs only, rAF, DAS auto-repeat)

@@ -31,5 +31,14 @@ export default defineConfig({
         url: `http://localhost:${PORT}`,
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
+        // Nothing real: the suite must pass with no database and no secrets.
+        env: {
+          SKIP_ENV_VALIDATION: '1',
+          DATABASE_URL: 'postgresql://e2e:e2e@localhost:5432/e2e',
+          BETTER_AUTH_SECRET: 'e2e-only-dummy-secret-0123456789abcdef',
+          BETTER_AUTH_URL: `http://localhost:${PORT}`,
+          GITHUB_CLIENT_ID: 'e2e',
+          GITHUB_CLIENT_SECRET: 'e2e',
+        },
       },
 });

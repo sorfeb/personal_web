@@ -33,7 +33,6 @@ interface CRTFilterProviderProps {
  */
 export const CRTFilterProvider: React.FC<CRTFilterProviderProps> = ({ children }) => {
   const [isEnabled, setIsEnabled] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
 
   /**
    * Load saved CRT filter preference from localStorage on mount
@@ -47,8 +46,6 @@ export const CRTFilterProvider: React.FC<CRTFilterProviderProps> = ({ children }
       }
     } catch (error) {
       console.error('Failed to load CRT filter preference:', error);
-    } finally {
-      setIsLoading(false);
     }
   });
 
@@ -91,10 +88,8 @@ export const CRTFilterProvider: React.FC<CRTFilterProviderProps> = ({ children }
     [isEnabled],
   );
 
-  if (isLoading) {
-    return <>{children}</>;
-  }
-
+  // Always the same root element. Returning a bare fragment while preferences
+  // load, then the Provider, makes React unmount the whole app after hydration.
   return <CRTFilterContext.Provider value={value}>{children}</CRTFilterContext.Provider>;
 };
 

@@ -4,6 +4,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "import", "jsx-a11y"],
+  "jsPlugins": ["./lint/plugin.mjs"],
   "categories": { "correctness": "error" },
   "env": { "browser": true, "node": true, "es2024": true },
   "ignorePatterns": [
@@ -16,6 +17,9 @@
     "next-env.d.ts"
   ],
   "rules": {
+    // One tree per screen; CSS arranges it. Rationale in lint/plugin.mjs.
+    "personal-web/no-viewport-layout": "error",
+
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "nextjs/no-img-element": "warn",

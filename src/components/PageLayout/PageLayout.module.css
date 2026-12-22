@@ -1,19 +1,29 @@
+/* Header, then a window that takes the rest. The header is a grid row, not an
+   overlay, so a title cannot land on the content at any viewport height. */
 .pageContainer {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  background-color: rgb(30 30 30 / 30%);
+  --page-gutter: clamp(0.75rem, 5vw, 4rem);
+
+  /* Floor space under the window, where its reflection falls. */
+  --page-floor: clamp(1.5rem, 14.5dvh, 8rem);
+
   position: relative;
-  transition: background-color 0.5s ease-in-out;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  box-sizing: border-box;
+  height: 100dvh;
+  padding-bottom: var(--page-floor);
+  background-color: var(--color-page-scrim);
+  transition: opacity var(--duration-fast) var(--ease-in);
+
+  /* From first paint, not after hydration. */
+  animation: page-in var(--duration-normal) var(--ease-out) backwards;
 }
 
-.pageContainer.exiting {
-  background-color: rgb(30 30 30 / 0%);
+.pageContainer[data-exiting] {
+  opacity: 0;
 }
 
-/* Variant-specific container styles */
 .pageContainer--fullscreen {
   padding: 0;
 }
@@ -22,189 +32,168 @@
   background-color: transparent;
 }
 
-.animationContainer {
-  align-items: center;
-  display: flex;
-  justify-content: center;
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Declared on both, so a window given its own size resolves its own width. */
+.pageContainer,
+.window {
+  --window-width: min(
+    var(--layout-width, 100%),
+    var(--layout-max-width, 946px),
+    100% - 2 * var(--page-gutter)
+  );
 }
 
 .headerContainer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  grid-row: 1;
+  z-index: var(--z-dropdown);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 3rem 8rem;
-  margin-bottom: 2rem;
-  z-index: 10;
+  width: var(--window-width);
+  padding-block: clamp(0.25rem, 4.4dvh, 3rem);
 }
 
 .titleContainer {
-  padding: 10px 20px;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  font-size: 16px;
-  transition: background-color 0.3s ease;
+  min-width: 0;
+  color: var(--color-text-primary);
 }
 
 .title {
   margin: 0;
-  font-size: 2.1rem;
-  font-weight: 600;
+  overflow: hidden;
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 2.1rem);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Base window styles using CSS custom properties */
 .window {
+  grid-row: 2;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: stretch;
-  width: var(--layout-width, 70%);
-  max-width: var(--layout-max-width, 900px);
-  height: var(--layout-height, 65%);
-  background: linear-gradient(135deg, #222c33, rgb(70 83 88));
-  border-radius: 10px;
-  border: 3px solid rgb(255 255 255 / 10%);
-  box-shadow: 0 0 15px rgb(0 0 0 / 20%);
-  padding: var(--layout-padding, 20px);
-  color: white;
+  box-sizing: border-box;
+  width: var(--window-width);
+  height: var(--layout-height, 100%);
+  padding: var(--layout-padding, clamp(0.75rem, 2vw, 1.25rem));
   overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--gradient-window);
+  border: 3px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
+  animation: window-in var(--duration-normal) var(--ease-out) backwards;
 }
 
-/* Size-specific window variants */
-.window--compact {
-  /* Optimized for forms, dialogs */
+/* A flex item refuses to go narrower than its widest word, table or code block
+   unless told. Without this one long line pushes a whole page out of its window. */
+.window > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
-.window--default {
-  /* Standard content pages */
-}
-
-.window--wide {
-  /* Content-heavy pages like BookRack */
-}
-
-.window--full {
-  /* Dashboards, data displays */
-  border-radius: 5px;
-}
-
-.window--custom {
-  /* Custom dimensions handled via CSS properties */
+@keyframes window-in {
+  from {
+    transform: scale(0.96);
+  }
 }
 
 .windowReflection {
   -webkit-box-reflect: below 15px
-    -webkit-gradient(
-      linear,
-      left top,
-      left bottom,
-      from(transparent),
-      color-stop(85%, transparent),
-      to(rgb(250 250 250 / 20%))
-    );
+    linear-gradient(transparent, transparent 85%, var(--color-window-reflection));
 }
 
-/* Fullscreen content variant */
 .fullscreenContent {
-  width: 100vw;
-  height: 100vh;
-  padding: 0;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
+  grid-row: 1 / -1;
+  width: 100%;
+  height: 100dvh;
 }
 
-/* Minimal content variant */
 .minimalContent {
-  width: 90%;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 1200px;
-  padding: 20px;
+  padding: var(--spacing-4);
 }
 
 .closeButtonWrapper {
-  background: rgb(0 0 0 / 0%);
+  flex-shrink: 0;
 }
 
 .closeButton {
-  background: rgb(0 0 0 / 0%);
-  border: none;
-  cursor: pointer;
-  height: 50px;
-  width: 50px;
   display: flex;
   justify-content: center;
   align-items: center;
-  transition: box-shadow 0.3s ease;
+  width: 50px;
+  height: 50px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.closeButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
 }
 
 .closeIcon {
-  fill: rgb(255 255 255 / 50%);
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 8px rgb(255 255 255 / 50%));
-  transition:
-    stroke-width 0.3s ease-in-out,
-    filter 0.3s ease-in-out,
-    fill 0.3s ease-in-out;
+  fill: var(--color-text-tertiary);
   stroke-width: 1.5;
+  filter: drop-shadow(0 0 8px var(--color-text-tertiary));
+  transition:
+    stroke-width var(--duration-normal) var(--ease-in-out),
+    filter var(--duration-normal) var(--ease-in-out);
 }
 
 .closeButton:hover .closeIcon {
-  filter: drop-shadow(0 0 15px rgb(255 255 255 / 100%));
   stroke-width: 3;
+  filter: drop-shadow(0 0 15px var(--color-white));
 }
 
-/* Footer section for compound component */
 .footer {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem 0 0;
+  gap: var(--spacing-4);
   margin-top: auto;
-  border-top: 1px solid rgb(255 255 255 / 10%);
+  padding-top: var(--spacing-4);
+  border-top: var(--border-width-thin) solid var(--color-border-primary);
 }
 
-@media (width <= 1400px) {
-  .window {
-    width: var(--layout-width-xl, calc(var(--layout-width, 70%) + 5%));
-  }
-}
-
-@media (width <= 1200px) {
-  .window {
-    width: var(--layout-width-lg, calc(var(--layout-width, 70%) + 10%));
-  }
-}
-
-@media (width <= 768px) {
-  .window {
-    width: var(--layout-width-md, 98%);
-    padding: calc(var(--layout-padding, 20px) * 0.75);
+/* Phones and short windows: the content gets the space, not the reflection.
+   Mirroring the window also costs a second paint of it on every scroll frame. */
+@media (width <= 768px), (height <= 500px) {
+  .pageContainer {
+    --page-floor: max(0.75rem, env(safe-area-inset-bottom));
   }
 
   .headerContainer {
-    padding: 1.5rem 2rem;
+    padding-block: max(0.25rem, env(safe-area-inset-top)) 0.25rem;
   }
 
-  .titleContainer {
-    font-size: 14px;
+  .window {
+    border-width: 2px;
   }
 
-  .title {
-    font-size: 1.25rem;
+  .windowReflection {
+    -webkit-box-reflect: unset;
   }
 }
 
-@media (width <= 480px) {
+@media (prefers-reduced-motion: reduce) {
+  .pageContainer,
   .window {
-    width: var(--layout-width-sm, 80%);
-    padding: calc(var(--layout-padding, 20px) * 0.5);
-    border-radius: 5px;
+    animation: none;
+  }
+
+  .pageContainer,
+  .closeIcon {
+    transition: none;
   }
 }

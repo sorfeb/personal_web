@@ -228,6 +228,7 @@
   }
 
   .previewPanel {
+    box-sizing: border-box;
     width: 100%;
     min-width: unset;
     max-width: unset;

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useId, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigationSound } from '../../hooks/useNavigationSound';
 import { useGamepadScope } from '../../hooks/useGamepadScope';
 import { useSpatialNavigation } from '../../hooks/useSpatialNavigation';
@@ -9,6 +8,7 @@ import { useIsMobile } from '../../utils/responsiveUtils';
 import { PAGE_SCOPE_ID } from '../../constants/pageNavigation';
 import { PageLayoutProps } from './PageLayout.types';
 import { PageLayoutProvider } from './PageLayout.context';
+import { getLayoutStyle } from './PageLayout.config';
 import {
   PageLayoutHeader,
   PageLayoutCloseButton,
@@ -16,6 +16,9 @@ import {
   PageLayoutFooter,
 } from './PageLayout.parts';
 import styles from './PageLayout.module.css';
+
+/** Mirrors --duration-fast, which times the exit in the stylesheet. */
+const EXIT_MS = 200;
 
 /**
  * PageLayout component - Modular layout system using Composition pattern
@@ -29,12 +32,8 @@ import styles from './PageLayout.module.css';
  * - `fullscreen`: Full viewport coverage for immersive content
  * - `minimal`: Lightweight layout with minimal styling
  *
- * **Size Options:**
- * - `compact`: Small forms and dialogs (50% width, 600px max)
- * - `default`: Standard content pages (70% width, 900px max)
- * - `wide`: Content-heavy pages (90% width, 1400px max)
- * - `full`: Dashboards and data displays (98% width, no max)
- * - `custom`: Custom dimensions via customDimensions prop
+ * **Sizes** (compact, default, wide, full, custom) cap the window's width; see
+ * PageLayout.config.ts. Below its cap a window fills the viewport minus a gutter.
  *
  * @example
  * ```tsx
@@ -95,7 +94,7 @@ const PageLayoutRoot: React.FC<PageLayoutProps> = ({
   const { navigateWithSound } = useNavigationSound();
   const [isExiting, setIsExiting] = useState(false);
   const titleId = useId();
-  const isMobile = useIsMobile(768);
+  const isMobile = useIsMobile();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   /**
@@ -107,9 +106,7 @@ const PageLayoutRoot: React.FC<PageLayoutProps> = ({
     if (onClose) {
       onClose();
     } else {
-      setTimeout(() => {
-        navigateWithSound('/', 'back');
-      }, 500);
+      setTimeout(() => navigateWithSound('/', 'back'), EXIT_MS);
     }
   };
 
@@ -155,24 +152,17 @@ const PageLayoutRoot: React.FC<PageLayoutProps> = ({
 
   return (
     <PageLayoutProvider value={contextValue}>
-      <AnimatePresence>
-        {!isExiting && (
-          <motion.div
-            ref={dialogRef}
-            key={title}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className={`${styles.pageContainer} ${styles[`pageContainer--${variant}`]}`}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        ref={dialogRef}
+        className={`${styles.pageContainer} ${styles[`pageContainer--${variant}`] ?? ''}`}
+        data-exiting={isExiting || undefined}
+        style={getLayoutStyle(size, customDimensions)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        {children}
+      </div>
     </PageLayoutProvider>
   );
 };

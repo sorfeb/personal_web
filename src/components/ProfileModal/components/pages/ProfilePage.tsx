@@ -64,7 +64,7 @@ const ProfilePage = memo<ProfilePageProps>(
                 <div className={styles.stat}>
                   <span className={styles.statLabel}>Gamerscore</span>
                   <span className={styles.statValue}>
-                    {profile.gamerscore?.toLocaleString()}
+                    {profile.gamerscore?.toLocaleString('en-US')}
                     <Image
                       src="/assets/icons/Gamerscore.gif"
                       alt="Gamerscore"
