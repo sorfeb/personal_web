@@ -45,7 +45,9 @@
   padding: 3px 8px;
   cursor: pointer;
   border-left: 2px solid transparent;
-  transition: background var(--duration-fast) var(--ease-in-out), border-color var(--duration-fast) var(--ease-in-out);
+  transition:
+    background var(--duration-fast) var(--ease-in-out),
+    border-color var(--duration-fast) var(--ease-in-out);
 }
 
 .row:hover,

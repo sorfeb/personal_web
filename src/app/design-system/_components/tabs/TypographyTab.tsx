@@ -28,7 +28,8 @@ export default function TypographyTab({ isActive }: TypographyTabProps) {
                 Roboto - The quick brown fox jumps over the lazy dog
               </div>
               <code className={styles.fontValue}>
-                &apos;Roboto&apos;, -apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, sans-serif
+                &apos;Roboto&apos;, -apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;,
+                sans-serif
               </code>
             </div>
 
@@ -37,9 +38,7 @@ export default function TypographyTab({ isActive }: TypographyTabProps) {
               <div className={styles.fontMono}>
                 Monospace - The quick brown fox jumps over the lazy dog
               </div>
-              <code className={styles.fontValue}>
-                &apos;Courier New&apos;, Courier, monospace
-              </code>
+              <code className={styles.fontValue}>&apos;Courier New&apos;, Courier, monospace</code>
             </div>
           </div>
         }
@@ -153,15 +152,15 @@ export default function TypographyTab({ isActive }: TypographyTabProps) {
             <div className={styles.lineHeightExample}>
               <span className={styles.lineHeightLabel}>--line-height-relaxed (1.6)</span>
               <p className={styles.lineHeightRelaxed}>
-                Relaxed line height provides extra breathing room between lines. This is great
-                for longer form content where comfort and readability are prioritized.
+                Relaxed line height provides extra breathing room between lines. This is great for
+                longer form content where comfort and readability are prioritized.
               </p>
             </div>
             <div className={styles.lineHeightExample}>
               <span className={styles.lineHeightLabel}>--line-height-loose (2.0)</span>
               <p className={styles.lineHeightLoose}>
-                Loose line height creates maximum space between lines. Use sparingly for
-                special emphasis or when extra white space enhances the design.
+                Loose line height creates maximum space between lines. Use sparingly for special
+                emphasis or when extra white space enhances the design.
               </p>
             </div>
           </div>

@@ -1,14 +1,17 @@
 @keyframes card-glow {
-  0%, 100% {
+  0%,
+  100% {
     filter: brightness(100%);
-    text-shadow: 0 0 5px rgb(255 255 255 / 30%), 
-                 0 0 10px rgb(255 255 255 / 20%);
+    text-shadow:
+      0 0 5px rgb(255 255 255 / 30%),
+      0 0 10px rgb(255 255 255 / 20%);
   }
 
   50% {
     filter: brightness(130%);
-    text-shadow: 0 0 10px rgb(255 255 255 / 80%), 
-                 0 0 20px rgb(255 255 255 / 60%);
+    text-shadow:
+      0 0 10px rgb(255 255 255 / 80%),
+      0 0 20px rgb(255 255 255 / 60%);
   }
 }
 
@@ -23,7 +26,7 @@
   border-radius: 10px;
   padding: 15px;
   color: var(--color-text-primary);
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
   transition: all var(--duration-slower) var(--ease-smooth);
   overflow: hidden;
   width: fit-content;
@@ -100,7 +103,6 @@
   margin: 0 0 4px;
 }
 
-
 .gamerscore {
   display: flex;
   font-size: 20px;
@@ -111,7 +113,3 @@
 .gamerscore img {
   margin: 4px;
 }
-
-
-
-

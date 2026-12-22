@@ -16,7 +16,7 @@ import { getPixelColor } from './assetLoader';
 export function parseButtonGroup(
   buttongroupElement: SkinElement,
   mappingImageData: ImageData,
-  onClickHandlers: Map<string, () => void>
+  onClickHandlers: Map<string, () => void>,
 ): ClickableRegion[] {
   const regions: ClickableRegion[] = [];
 
@@ -54,10 +54,7 @@ export function parseButtonGroup(
     }
 
     // Calculate bounds by scanning the mapping image
-    const bounds = calculateColorBounds(
-      mappingImageData,
-      region.color
-    );
+    const bounds = calculateColorBounds(mappingImageData, region.color);
     if (bounds) {
       region.bounds = bounds;
     }
@@ -76,7 +73,7 @@ export function parseButtonGroup(
  */
 function calculateColorBounds(
   imageData: ImageData,
-  targetColor: string
+  targetColor: string,
 ): { x: number; y: number; width: number; height: number } | null {
   let minX = imageData.width;
   let minY = imageData.height;
@@ -122,7 +119,7 @@ export function getRegionAtPoint(
   regions: ClickableRegion[],
   x: number,
   y: number,
-  mappingImageData: ImageData
+  mappingImageData: ImageData,
 ): ClickableRegion | null {
   // Get the color at this pixel
   const pixelColor = getPixelColor(mappingImageData, Math.floor(x), Math.floor(y));
@@ -143,11 +140,7 @@ export function getRegionAtPoint(
  * @param y - Y coordinate
  * @returns True if point is inside region
  */
-export function isPointInRegion(
-  region: ClickableRegion,
-  x: number,
-  y: number
-): boolean {
+export function isPointInRegion(region: ClickableRegion, x: number, y: number): boolean {
   if (!region.bounds) {
     return false;
   }
@@ -183,7 +176,7 @@ function normalizeColor(color: string): string {
 export function debugDrawRegions(
   canvas: HTMLCanvasElement,
   regions: ClickableRegion[],
-  mappingImageData?: ImageData
+  mappingImageData?: ImageData,
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -205,18 +198,8 @@ export function debugDrawRegions(
     ctx.strokeStyle = `hsla(${hue}, 100%, 50%, 0.8)`;
     ctx.fillStyle = `hsla(${hue}, 100%, 50%, 0.2)`;
 
-    ctx.fillRect(
-      region.bounds.x,
-      region.bounds.y,
-      region.bounds.width,
-      region.bounds.height
-    );
-    ctx.strokeRect(
-      region.bounds.x,
-      region.bounds.y,
-      region.bounds.width,
-      region.bounds.height
-    );
+    ctx.fillRect(region.bounds.x, region.bounds.y, region.bounds.width, region.bounds.height);
+    ctx.strokeRect(region.bounds.x, region.bounds.y, region.bounds.width, region.bounds.height);
 
     // Draw label
     ctx.fillStyle = 'white';
@@ -239,7 +222,7 @@ export function debugDrawRegions(
 export function parseAllButtonGroups(
   elements: SkinElement[],
   mappingImages: Map<string, ImageData>,
-  onClickHandlers: Map<string, () => void>
+  onClickHandlers: Map<string, () => void>,
 ): Map<string, ClickableRegion[]> {
   const regionMaps = new Map<string, ClickableRegion[]>();
 
@@ -248,11 +231,7 @@ export function parseAllButtonGroups(
       if (element.type === 'buttongroup' && element.images?.mapping) {
         const mappingImage = mappingImages.get(element.images.mapping);
         if (mappingImage) {
-          const regions = parseButtonGroup(
-            element,
-            mappingImage,
-            onClickHandlers
-          );
+          const regions = parseButtonGroup(element, mappingImage, onClickHandlers);
           const id = element.id || `buttongroup_${regionMaps.size}`;
           regionMaps.set(id, regions);
         }

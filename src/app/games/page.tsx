@@ -13,8 +13,7 @@ const GamesPage = () => (
       <div className={styles.intro}>
         <p>
           <i>
-            The DOS corner — original shareware episodes, emulated in your
-            browser. Pick a channel.
+            The DOS corner — original shareware episodes, emulated in your browser. Pick a channel.
           </i>
         </p>
       </div>
@@ -24,8 +23,8 @@ const GamesPage = () => (
         ))}
       </div>
       <p className={styles.licenseNote}>
-        Each game is its freely distributable shareware episode, shipped
-        complete and unmodified with its original license. Emulation by{' '}
+        Each game is its freely distributable shareware episode, shipped complete and unmodified
+        with its original license. Emulation by{' '}
         <a href="https://js-dos.com" target="_blank" rel="noopener noreferrer">
           js-dos
         </a>{' '}

@@ -45,17 +45,12 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
     cardCount: cardsData.length,
   });
 
-  const {
-    currentCardIndex,
-    navigateLeft,
-    navigateRight,
-    canNavigateLeft,
-    canNavigateRight,
-  } = useCardNavigation({
-    totalCards: cardsData.length,
-    activeIndex,
-    cardRefs,
-  });
+  const { currentCardIndex, navigateLeft, navigateRight, canNavigateLeft, canNavigateRight } =
+    useCardNavigation({
+      totalCards: cardsData.length,
+      activeIndex,
+      cardRefs,
+    });
 
   const playHoverSound = () => playSound('ting');
 
@@ -104,10 +99,7 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
                 cardRefs.current[index] = node;
               }}
             >
-              <XboxCard
-                {...card}
-                offscreen={index < currentCardIndex}
-              />
+              <XboxCard {...card} offscreen={index < currentCardIndex} />
             </div>
           ))}
         </div>

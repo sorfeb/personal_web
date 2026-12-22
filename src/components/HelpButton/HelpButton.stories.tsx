@@ -15,7 +15,8 @@ const meta: Meta<typeof HelpButton> = {
     layout: 'centered',
     docs: {
       description: {
-        component: 'A circular help button with blue Xbox-themed styling that triggers the application tour when clicked.',
+        component:
+          'A circular help button with blue Xbox-themed styling that triggers the application tour when clicked.',
       },
     },
   },

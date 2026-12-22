@@ -59,7 +59,7 @@ export const getDefaultBackground = (): BackgroundConfig => {
  * Get all backgrounds by category
  */
 export const getBackgroundsByCategory = (
-  category: BackgroundConfig['category']
+  category: BackgroundConfig['category'],
 ): BackgroundConfig[] => {
   return backgrounds.filter((bg) => bg.category === category);
 };

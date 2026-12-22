@@ -56,71 +56,177 @@
 }
 
 /* Group-specific delays for visual variety */
-[data-delay="0"] .animatedCircle { animation-delay: 0s; }
-[data-delay="0.5"] .animatedCircle.ring0 { animation-delay: 0.5s; }
-[data-delay="0.5"] .animatedCircle.ring1 { animation-delay: 0.8s; }
-[data-delay="0.5"] .animatedCircle.ring2 { animation-delay: 1.1s; }
-[data-delay="0.5"] .animatedCircle.ring3 { animation-delay: 1.4s; }
+[data-delay='0'] .animatedCircle {
+  animation-delay: 0s;
+}
+[data-delay='0.5'] .animatedCircle.ring0 {
+  animation-delay: 0.5s;
+}
+[data-delay='0.5'] .animatedCircle.ring1 {
+  animation-delay: 0.8s;
+}
+[data-delay='0.5'] .animatedCircle.ring2 {
+  animation-delay: 1.1s;
+}
+[data-delay='0.5'] .animatedCircle.ring3 {
+  animation-delay: 1.4s;
+}
 
-[data-delay="1"] .animatedCircle.ring0 { animation-delay: 1s; }
-[data-delay="1"] .animatedCircle.ring1 { animation-delay: 1.3s; }
-[data-delay="1"] .animatedCircle.ring2 { animation-delay: 1.6s; }
-[data-delay="1"] .animatedCircle.ring3 { animation-delay: 1.9s; }
+[data-delay='1'] .animatedCircle.ring0 {
+  animation-delay: 1s;
+}
+[data-delay='1'] .animatedCircle.ring1 {
+  animation-delay: 1.3s;
+}
+[data-delay='1'] .animatedCircle.ring2 {
+  animation-delay: 1.6s;
+}
+[data-delay='1'] .animatedCircle.ring3 {
+  animation-delay: 1.9s;
+}
 
-[data-delay="1.5"] .animatedCircle.ring0 { animation-delay: 1.5s; }
-[data-delay="1.5"] .animatedCircle.ring1 { animation-delay: 1.8s; }
-[data-delay="1.5"] .animatedCircle.ring2 { animation-delay: 2.1s; }
-[data-delay="1.5"] .animatedCircle.ring3 { animation-delay: 2.4s; }
+[data-delay='1.5'] .animatedCircle.ring0 {
+  animation-delay: 1.5s;
+}
+[data-delay='1.5'] .animatedCircle.ring1 {
+  animation-delay: 1.8s;
+}
+[data-delay='1.5'] .animatedCircle.ring2 {
+  animation-delay: 2.1s;
+}
+[data-delay='1.5'] .animatedCircle.ring3 {
+  animation-delay: 2.4s;
+}
 
-[data-delay="2"] .animatedCircle.ring0 { animation-delay: 2s; }
-[data-delay="2"] .animatedCircle.ring1 { animation-delay: 2.3s; }
-[data-delay="2"] .animatedCircle.ring2 { animation-delay: 2.6s; }
-[data-delay="2"] .animatedCircle.ring3 { animation-delay: 2.9s; }
+[data-delay='2'] .animatedCircle.ring0 {
+  animation-delay: 2s;
+}
+[data-delay='2'] .animatedCircle.ring1 {
+  animation-delay: 2.3s;
+}
+[data-delay='2'] .animatedCircle.ring2 {
+  animation-delay: 2.6s;
+}
+[data-delay='2'] .animatedCircle.ring3 {
+  animation-delay: 2.9s;
+}
 
-[data-delay="1.2"] .animatedCircle.ring0 { animation-delay: 1.2s; }
-[data-delay="1.2"] .animatedCircle.ring1 { animation-delay: 1.5s; }
-[data-delay="1.2"] .animatedCircle.ring2 { animation-delay: 1.8s; }
-[data-delay="1.2"] .animatedCircle.ring3 { animation-delay: 2.1s; }
+[data-delay='1.2'] .animatedCircle.ring0 {
+  animation-delay: 1.2s;
+}
+[data-delay='1.2'] .animatedCircle.ring1 {
+  animation-delay: 1.5s;
+}
+[data-delay='1.2'] .animatedCircle.ring2 {
+  animation-delay: 1.8s;
+}
+[data-delay='1.2'] .animatedCircle.ring3 {
+  animation-delay: 2.1s;
+}
 
-[data-delay="1.8"] .animatedCircle.ring0 { animation-delay: 1.8s; }
-[data-delay="1.8"] .animatedCircle.ring1 { animation-delay: 2.1s; }
-[data-delay="1.8"] .animatedCircle.ring2 { animation-delay: 2.4s; }
-[data-delay="1.8"] .animatedCircle.ring3 { animation-delay: 2.7s; }
+[data-delay='1.8'] .animatedCircle.ring0 {
+  animation-delay: 1.8s;
+}
+[data-delay='1.8'] .animatedCircle.ring1 {
+  animation-delay: 2.1s;
+}
+[data-delay='1.8'] .animatedCircle.ring2 {
+  animation-delay: 2.4s;
+}
+[data-delay='1.8'] .animatedCircle.ring3 {
+  animation-delay: 2.7s;
+}
 
-[data-delay="2.2"] .animatedCircle.ring0 { animation-delay: 2.2s; }
-[data-delay="2.2"] .animatedCircle.ring1 { animation-delay: 2.5s; }
-[data-delay="2.2"] .animatedCircle.ring2 { animation-delay: 2.8s; }
-[data-delay="2.2"] .animatedCircle.ring3 { animation-delay: 3.1s; }
+[data-delay='2.2'] .animatedCircle.ring0 {
+  animation-delay: 2.2s;
+}
+[data-delay='2.2'] .animatedCircle.ring1 {
+  animation-delay: 2.5s;
+}
+[data-delay='2.2'] .animatedCircle.ring2 {
+  animation-delay: 2.8s;
+}
+[data-delay='2.2'] .animatedCircle.ring3 {
+  animation-delay: 3.1s;
+}
 
-[data-delay="2.7"] .animatedCircle.ring0 { animation-delay: 2.7s; }
-[data-delay="2.7"] .animatedCircle.ring1 { animation-delay: 3s; }
-[data-delay="2.7"] .animatedCircle.ring2 { animation-delay: 3.3s; }
-[data-delay="2.7"] .animatedCircle.ring3 { animation-delay: 3.6s; }
+[data-delay='2.7'] .animatedCircle.ring0 {
+  animation-delay: 2.7s;
+}
+[data-delay='2.7'] .animatedCircle.ring1 {
+  animation-delay: 3s;
+}
+[data-delay='2.7'] .animatedCircle.ring2 {
+  animation-delay: 3.3s;
+}
+[data-delay='2.7'] .animatedCircle.ring3 {
+  animation-delay: 3.6s;
+}
 
-[data-delay="3.1"] .animatedCircle.ring0 { animation-delay: 3.1s; }
-[data-delay="3.1"] .animatedCircle.ring1 { animation-delay: 3.4s; }
-[data-delay="3.1"] .animatedCircle.ring2 { animation-delay: 3.7s; }
-[data-delay="3.1"] .animatedCircle.ring3 { animation-delay: 4s; }
+[data-delay='3.1'] .animatedCircle.ring0 {
+  animation-delay: 3.1s;
+}
+[data-delay='3.1'] .animatedCircle.ring1 {
+  animation-delay: 3.4s;
+}
+[data-delay='3.1'] .animatedCircle.ring2 {
+  animation-delay: 3.7s;
+}
+[data-delay='3.1'] .animatedCircle.ring3 {
+  animation-delay: 4s;
+}
 
-[data-delay="2.5"] .animatedCircle.ring0 { animation-delay: 2.5s; }
-[data-delay="2.5"] .animatedCircle.ring1 { animation-delay: 2.8s; }
-[data-delay="2.5"] .animatedCircle.ring2 { animation-delay: 3.1s; }
-[data-delay="2.5"] .animatedCircle.ring3 { animation-delay: 3.4s; }
+[data-delay='2.5'] .animatedCircle.ring0 {
+  animation-delay: 2.5s;
+}
+[data-delay='2.5'] .animatedCircle.ring1 {
+  animation-delay: 2.8s;
+}
+[data-delay='2.5'] .animatedCircle.ring2 {
+  animation-delay: 3.1s;
+}
+[data-delay='2.5'] .animatedCircle.ring3 {
+  animation-delay: 3.4s;
+}
 
-[data-delay="3.3"] .animatedCircle.ring0 { animation-delay: 3.3s; }
-[data-delay="3.3"] .animatedCircle.ring1 { animation-delay: 3.6s; }
-[data-delay="3.3"] .animatedCircle.ring2 { animation-delay: 3.9s; }
-[data-delay="3.3"] .animatedCircle.ring3 { animation-delay: 4.2s; }
+[data-delay='3.3'] .animatedCircle.ring0 {
+  animation-delay: 3.3s;
+}
+[data-delay='3.3'] .animatedCircle.ring1 {
+  animation-delay: 3.6s;
+}
+[data-delay='3.3'] .animatedCircle.ring2 {
+  animation-delay: 3.9s;
+}
+[data-delay='3.3'] .animatedCircle.ring3 {
+  animation-delay: 4.2s;
+}
 
-[data-delay="1.6"] .animatedCircle.ring0 { animation-delay: 1.6s; }
-[data-delay="1.6"] .animatedCircle.ring1 { animation-delay: 1.9s; }
-[data-delay="1.6"] .animatedCircle.ring2 { animation-delay: 2.2s; }
-[data-delay="1.6"] .animatedCircle.ring3 { animation-delay: 2.5s; }
+[data-delay='1.6'] .animatedCircle.ring0 {
+  animation-delay: 1.6s;
+}
+[data-delay='1.6'] .animatedCircle.ring1 {
+  animation-delay: 1.9s;
+}
+[data-delay='1.6'] .animatedCircle.ring2 {
+  animation-delay: 2.2s;
+}
+[data-delay='1.6'] .animatedCircle.ring3 {
+  animation-delay: 2.5s;
+}
 
-[data-delay="2.9"] .animatedCircle.ring0 { animation-delay: 2.9s; }
-[data-delay="2.9"] .animatedCircle.ring1 { animation-delay: 3.2s; }
-[data-delay="2.9"] .animatedCircle.ring2 { animation-delay: 3.5s; }
-[data-delay="2.9"] .animatedCircle.ring3 { animation-delay: 3.8s; }
+[data-delay='2.9'] .animatedCircle.ring0 {
+  animation-delay: 2.9s;
+}
+[data-delay='2.9'] .animatedCircle.ring1 {
+  animation-delay: 3.2s;
+}
+[data-delay='2.9'] .animatedCircle.ring2 {
+  animation-delay: 3.5s;
+}
+[data-delay='2.9'] .animatedCircle.ring3 {
+  animation-delay: 3.8s;
+}
 
 /**
  * Ripple Animation

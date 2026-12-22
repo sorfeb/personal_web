@@ -6,10 +6,8 @@ import { httpBatchLink } from '@trpc/client';
 import { trpc } from '../../utils/trpc';
 
 function getBaseUrl() {
-  if (typeof window !== 'undefined')
-    return '';
-  if (process.env.VERCEL_URL)
-    return `https://${process.env.VERCEL_URL}`;
+  if (typeof window !== 'undefined') return '';
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return `http://localhost:${process.env.PORT ?? 3000}`;
 }
 
@@ -22,14 +20,12 @@ export default function TRPCProvider({ children }: { children: React.ReactNode }
           url: `${getBaseUrl()}/api/trpc`,
         }),
       ],
-    })
+    }),
   );
 
   return (
     <trpc.Provider client={trpcClient} queryClient={queryClient}>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </trpc.Provider>
   );
 }

@@ -13,7 +13,8 @@ const meta: Meta<typeof RollingCredits> = {
     layout: 'centered',
     docs: {
       description: {
-        component: 'A scrolling credits component that displays either assets or technologies with rolling animation effect.',
+        component:
+          'A scrolling credits component that displays either assets or technologies with rolling animation effect.',
       },
     },
   },

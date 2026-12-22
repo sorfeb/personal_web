@@ -67,7 +67,7 @@ export function sanitizeMessageText(input: string): string {
 export async function assertWithinRateLimit(
   db: PrismaClient,
   authorId: string,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): Promise<void> {
   const windowStart = new Date(now.getTime() - CHAT_LIMITS.LONG_WINDOW_MS);
 
@@ -90,9 +90,7 @@ export async function assertWithinRateLimit(
   }
 
   const shortCutoff = now.getTime() - CHAT_LIMITS.SHORT_WINDOW_MS;
-  const inShortWindow = recent.filter(
-    (m) => m.createdAt.getTime() >= shortCutoff
-  ).length;
+  const inShortWindow = recent.filter((m) => m.createdAt.getTime() >= shortCutoff).length;
 
   if (inShortWindow >= CHAT_LIMITS.SHORT_BURST_MAX) {
     throw new TRPCError({

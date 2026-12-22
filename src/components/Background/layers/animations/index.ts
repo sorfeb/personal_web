@@ -19,10 +19,7 @@ export const ANIMATION_REGISTRY: Record<AnimationLayerId, AnimationLayerComponen
 };
 
 /** Animation layer metadata for UI display */
-export const ANIMATION_METADATA: Record<
-  AnimationLayerId,
-  { name: string; description: string }
-> = {
+export const ANIMATION_METADATA: Record<AnimationLayerId, { name: string; description: string }> = {
   'circle-ripples': {
     name: 'Circle Ripples',
     description: 'Xbox 360-style expanding circle animations',
@@ -40,7 +37,7 @@ export const getAnimationIds = (): AnimationLayerId[] => {
 
 /** Get animation component by ID */
 export const getAnimationComponent = (
-  id: AnimationLayerId
+  id: AnimationLayerId,
 ): AnimationLayerComponent | undefined => {
   return ANIMATION_REGISTRY[id];
 };

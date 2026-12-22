@@ -1,30 +1,27 @@
 'use client';
 
-import "./globals.css";
-import styles from "./Home.module.css";
+import './globals.css';
+import styles from './Home.module.css';
 import dashboardDataList from '../data/cardsList';
 
-import React, {useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import XboxDashboard from "../components/XboxDashboard/XboxDashboard";
-import ScrollingMenu from "../components/ScrollingMenu/ScrollingMenu";
-import ProfileCard from "../components/ProfileCard/ProfileCard";
-import VolumeControl from "../components/VolumeControl/VolumeControl";
+import XboxDashboard from '../components/XboxDashboard/XboxDashboard';
+import ScrollingMenu from '../components/ScrollingMenu/ScrollingMenu';
+import ProfileCard from '../components/ProfileCard/ProfileCard';
+import VolumeControl from '../components/VolumeControl/VolumeControl';
 // TODO: Re-enable when tour feature is reimplemented (shepherd.js requires commercial license)
 // import HelpButton from "../components/HelpButton";
-import { ShepherdTourProvider } from "../context/ShepherdTourContext";
-import ProfileModal from "../components/ProfileModal/ProfileModal";
-import { WMPGuideButton } from "../components/WMPPlayer/WMPGuideButton";
-import { useAchievements } from "../hooks/useAchievements";
+import { ShepherdTourProvider } from '../context/ShepherdTourContext';
+import ProfileModal from '../components/ProfileModal/ProfileModal';
+import { WMPGuideButton } from '../components/WMPPlayer/WMPGuideButton';
+import { useAchievements } from '../hooks/useAchievements';
 
 export default function Home() {
-
-  const menuItems = useMemo(() => 
-    Object.keys(dashboardDataList).map(key => 
-      key.charAt(0).toUpperCase() + key.slice(1)
-    ), 
-    []
+  const menuItems = useMemo(
+    () => Object.keys(dashboardDataList).map((key) => key.charAt(0).toUpperCase() + key.slice(1)),
+    [],
   );
   const [activeIndex, setActiveIndex] = useState(0);
   const [isProfileModalOpen, setProfileModalOpen] = useState(false);
@@ -87,20 +84,20 @@ export default function Home() {
               {/* Footer */}
               <footer className={styles.footer}>
                 <div className={styles.VolumeControlContainer}>
-{/* TODO: Re-enable when tour feature is reimplemented
+                  {/* TODO: Re-enable when tour feature is reimplemented
                   <div className={styles.HelpButtonContainer}>
                     <HelpButton />
                   </div>
 */}
-                  <div id="volume-control-container"className={styles.VolumeControlWrapper}>
-                    <VolumeControl/>
+                  <div id="volume-control-container" className={styles.VolumeControlWrapper}>
+                    <VolumeControl />
                   </div>
                 </div>
               </footer>
             </div>
           </motion.div>
         </AnimatePresence>
-        
+
         <ProfileModal isOpen={isProfileModalOpen} onClose={handleCloseProfileModal} />
       </div>
     </ShepherdTourProvider>

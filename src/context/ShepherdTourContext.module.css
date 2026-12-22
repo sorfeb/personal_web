@@ -3,25 +3,29 @@
   background: linear-gradient(to top, rgb(10 10 10 / 85%), rgb(80 80 80 / 65%));
   border-radius: 12px;
   backdrop-filter: blur(16px) saturate(120%);
-  box-shadow: 0 4px 16px 4px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  box-shadow:
+    0 4px 16px 4px rgb(0 0 0 / 25%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
   text-shadow: 1px 1px 2px rgb(0 0 0 / 18%);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .customShepherdStep:hover {
   transform: translateY(-5px) scale(1.03);
-  box-shadow: 0 8px 24px 8px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 16%);
+  box-shadow:
+    0 8px 24px 8px rgb(0 0 0 / 32%),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
   background: linear-gradient(to top, rgb(30 30 30 / 92%), rgb(120 120 120 / 75%));
 }
 
-.customShepherdStep p{
+.customShepherdStep p {
   color: white;
   font-size: 1rem;
   text-align: center;
 }
 
 .customShepherdStep h3 {
-    color: white;
-    font-size: 1.5rem;
-    text-align: center;
+  color: white;
+  font-size: 1.5rem;
+  text-align: center;
 }

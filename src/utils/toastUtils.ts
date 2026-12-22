@@ -3,7 +3,7 @@ import { TOAST_ICONS } from '@/constants/toastConfig';
 
 /**
  * Show an achievement unlock notification with crossfade animation
- * 
+ *
  * @param title - Achievement title
  * @param subtitle - Achievement subtitle (e.g., "15G – Village of Adanti")
  * @param icon - Icon URL for the achievement badge (optional, defaults to favicon)
@@ -13,7 +13,7 @@ export function createAchievementToast(
   title: string,
   subtitle: string,
   icon?: string,
-  duration = 5000
+  duration = 5000,
 ): ShowToastConfig {
   return {
     type: 'achievement',
@@ -31,7 +31,7 @@ export function createAchievementToast(
 
 /**
  * Show a system notification
- * 
+ *
  * @param message - Notification message
  * @param status - Notification status (success, error, info, warning)
  * @param icon - Optional custom icon URL
@@ -41,7 +41,7 @@ export function createSystemToast(
   message: string,
   status: Extract<RingColor, 'success' | 'error' | 'info' | 'warning'> = 'info',
   icon?: string,
-  duration = 4000
+  duration = 4000,
 ): ShowToastConfig {
   return {
     type: 'system',
@@ -58,19 +58,19 @@ export function createSystemToast(
 
 /**
  * Sanitize and truncate text to prevent UI overflow
- * 
+ *
  * @param text - Text to sanitize
  * @param maxLength - Maximum character length
  */
 export function sanitizeToastText(text: string, maxLength: number): string {
   // Basic XSS prevention: strip HTML tags
   const cleaned = text.replaceAll(/<[^>]*>/g, '');
-  
+
   // Truncate if necessary
   if (cleaned.length > maxLength) {
     return `${cleaned.substring(0, maxLength - 3)}...`;
   }
-  
+
   return cleaned;
 }
 
@@ -85,8 +85,6 @@ export function validateToastConfig(config: ShowToastConfig): ShowToastConfig {
   return {
     ...config,
     title: sanitizeToastText(config.title, MAX_TITLE_LENGTH),
-    subtitle: config.subtitle
-      ? sanitizeToastText(config.subtitle, MAX_SUBTITLE_LENGTH)
-      : undefined,
+    subtitle: config.subtitle ? sanitizeToastText(config.subtitle, MAX_SUBTITLE_LENGTH) : undefined,
   };
 }

@@ -2,7 +2,7 @@ import { create } from 'storybook/theming';
 
 export default create({
   base: 'dark',
-  
+
   // Branding only
   brandTitle: 'Soros Personal Web',
   brandUrl: 'https://www.sorosfebria.co',

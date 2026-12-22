@@ -30,12 +30,7 @@ export default function CodeBlock({ code, language = 'tsx', className = '' }: Co
     <div className={`${styles.container} ${className}`}>
       <div className={styles.header}>
         <span className={styles.language}>{language}</span>
-        <button
-          className={styles.copyButton}
-          onClick={handleCopy}
-          type="button"
-          title="Copy code"
-        >
+        <button className={styles.copyButton} onClick={handleCopy} type="button" title="Copy code">
           {copied ? (
             <>
               <span className={styles.copyIcon}>✓</span>

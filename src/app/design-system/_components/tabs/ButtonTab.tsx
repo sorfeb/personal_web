@@ -19,7 +19,7 @@ function ButtonTab({ isActive }: ButtonTabProps) {
         <p>Button interactive demo coming soon...</p>
       </div>
     ),
-    []
+    [],
   );
 
   const sections = useMemo(
@@ -45,7 +45,7 @@ function ButtonTab({ isActive }: ButtonTabProps) {
         ),
       },
     ],
-    []
+    [],
   );
 
   return (

@@ -114,8 +114,17 @@ export const LongLabels: Story = {
     <Harness
       initial="one"
       items={[
-        { value: 'one', label: 'A tab label long enough to need truncating', icon: <Info size={18} /> },
-        { value: 'two', label: 'Another fairly long label here', icon: <Settings size={18} />, badge: 42 },
+        {
+          value: 'one',
+          label: 'A tab label long enough to need truncating',
+          icon: <Info size={18} />,
+        },
+        {
+          value: 'two',
+          label: 'Another fairly long label here',
+          icon: <Settings size={18} />,
+          badge: 42,
+        },
       ]}
     />
   ),

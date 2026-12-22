@@ -10,7 +10,8 @@ const meta: Meta<typeof ProfileCard> = {
     layout: 'centered',
     docs: {
       description: {
-        component: 'An Xbox-themed profile card that displays authenticated user information with interactive sound effects and gamerscore display. Automatically fetches user data via tRPC with guest mode fallback.',
+        component:
+          'An Xbox-themed profile card that displays authenticated user information with interactive sound effects and gamerscore display. Automatically fetches user data via tRPC with guest mode fallback.',
       },
     },
   },

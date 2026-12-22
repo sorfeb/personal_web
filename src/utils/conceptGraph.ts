@@ -13,9 +13,7 @@ export interface ConceptBacklink {
   aboutConceptId?: string;
 }
 
-export function buildBacklinkIndex(
-  sources: ConceptSource[],
-): Map<string, ConceptBacklink[]> {
+export function buildBacklinkIndex(sources: ConceptSource[]): Map<string, ConceptBacklink[]> {
   const index = new Map<string, ConceptBacklink[]>();
 
   for (const source of sources) {

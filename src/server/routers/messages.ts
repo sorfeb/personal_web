@@ -1,17 +1,9 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import type { PrismaClient } from '@/generated/prisma/client';
-import {
-  createTRPCRouter,
-  publicProcedure,
-  protectedProcedure,
-  ownerProcedure,
-} from '../trpc';
+import { createTRPCRouter, publicProcedure, protectedProcedure, ownerProcedure } from '../trpc';
 import { CHAT_LIMITS } from '../../constants/chat';
-import {
-  sanitizeMessageText,
-  assertWithinRateLimit,
-} from '../services/chatService';
+import { sanitizeMessageText, assertWithinRateLimit } from '../services/chatService';
 import { env } from '../../env';
 
 /** Author fields the transcript renders. Nothing wider ever leaves the server. */
@@ -39,7 +31,7 @@ const messageSelect = {
 async function resolveRoomId(
   db: PrismaClient,
   userId: string | null,
-  slug: string
+  slug: string,
 ): Promise<string> {
   const room = await db.room.findUnique({
     where: { slug },
@@ -75,7 +67,7 @@ export const messagesRouter = createTRPCRouter({
           .min(1)
           .max(CHAT_LIMITS.MAX_PAGE_SIZE)
           .default(CHAT_LIMITS.DEFAULT_PAGE_SIZE),
-      })
+      }),
     )
     .query(async ({ ctx, input }) => {
       const roomId = await resolveRoomId(ctx.db, ctx.user?.id ?? null, input.roomSlug);
@@ -110,8 +102,11 @@ export const messagesRouter = createTRPCRouter({
     .input(
       z.object({
         roomSlug: z.string().min(1).max(48),
-        text: z.string().min(1).max(CHAT_LIMITS.MAX_MESSAGE_LENGTH * 4),
-      })
+        text: z
+          .string()
+          .min(1)
+          .max(CHAT_LIMITS.MAX_MESSAGE_LENGTH * 4),
+      }),
     )
     .mutation(async ({ ctx, input }) => {
       const roomId = await resolveRoomId(ctx.db, ctx.user?.id ?? null, input.roomSlug);
@@ -144,9 +139,7 @@ export const messagesRouter = createTRPCRouter({
       // Server-authoritative achievement: posting proves it. Never let a
       // failed grant fail the post.
       try {
-        await ctx.services.user.mergeAchievements(ctx.user.id, [
-          'leave-your-mark',
-        ]);
+        await ctx.services.user.mergeAchievements(ctx.user.id, ['leave-your-mark']);
       } catch {
         // Achievement grant is best-effort; the next merge retries it.
       }

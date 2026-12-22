@@ -39,7 +39,11 @@ const PhotosPage = () => {
       <PageLayout.Header />
       <PageLayout.Body>
         <div className={styles.textContainer}>
-          <p><i>Just several photos from my camera roll. Click on a thumbnail to view it in full size.</i></p>
+          <p>
+            <i>
+              Just several photos from my camera roll. Click on a thumbnail to view it in full size.
+            </i>
+          </p>
         </div>
         <div className={styles.imageGrid}>
           {imageList.map((src) => (

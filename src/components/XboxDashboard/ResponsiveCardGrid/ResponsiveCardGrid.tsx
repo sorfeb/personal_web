@@ -32,10 +32,7 @@ const ResponsiveCardGrid: React.FC<ResponsiveCardGridProps> = ({
     >
       <div className={styles.mobileGrid}>
         {cards.map((card, index) => (
-          <div
-            key={`${sectionName}-${index}-${card.title}`}
-            className={styles.mobileCard}
-          >
+          <div key={`${sectionName}-${index}-${card.title}`} className={styles.mobileCard}>
             <XboxCard {...card} />
           </div>
         ))}

@@ -33,12 +33,10 @@ export function WMPButton({
   left,
   top,
 }: WMPButtonProps) {
-  const [buttonState, setButtonState] = useState<
-    'default' | 'hover' | 'down' | 'disabled'
-  >('default');
-  const [hoveredRegion, setHoveredRegion] = useState<ClickableRegion | null>(
-    null
+  const [buttonState, setButtonState] = useState<'default' | 'hover' | 'down' | 'disabled'>(
+    'default',
   );
+  const [hoveredRegion, setHoveredRegion] = useState<ClickableRegion | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const { playSound } = useAudioManager();
 
@@ -90,9 +88,7 @@ export function WMPButton({
   }, [buttonState, element.enabled, element.images]);
 
   const currentImageFile = getCurrentImage();
-  const currentImageInfo = currentImageFile
-    ? assets.images.get(currentImageFile)
-    : undefined;
+  const currentImageInfo = currentImageFile ? assets.images.get(currentImageFile) : undefined;
 
   // Use image dimensions if element dimensions not specified
   const width = element.dimensions?.width ?? currentImageInfo?.width ?? 0;
@@ -121,7 +117,7 @@ export function WMPButton({
         }
       }
     },
-    [clickRegions, element.images?.mapping, assets.mappings, hoveredRegion, playSound]
+    [clickRegions, element.images?.mapping, assets.mappings, hoveredRegion, playSound],
   );
 
   const handleMouseEnter = useCallback(() => {
@@ -169,7 +165,7 @@ export function WMPButton({
         }
       }
     },
-    [clickRegions, element.images?.mapping, assets.mappings, playSound, topLevelHandler]
+    [clickRegions, element.images?.mapping, assets.mappings, playSound, topLevelHandler],
   );
 
   // effect:audited — buttonState is partially derived from hoveredRegion

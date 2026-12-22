@@ -14,7 +14,11 @@ interface UseCardNavigationProps {
   cardRefs: RefObject<(HTMLElement | null)[]>;
 }
 
-export const useCardNavigation = ({ totalCards, activeIndex, cardRefs }: UseCardNavigationProps) => {
+export const useCardNavigation = ({
+  totalCards,
+  activeIndex,
+  cardRefs,
+}: UseCardNavigationProps) => {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const { playSound } = useAudioManager();
 
@@ -51,19 +55,16 @@ export const useCardNavigation = ({ totalCards, activeIndex, cardRefs }: UseCard
    * Opens a transition: commits the new index part-way through, and holds the
    * guard closed for the full animation.
    */
-  const beginTransition = useCallback(
-    (commit: () => void) => {
-      isAnimatingRef.current = true;
+  const beginTransition = useCallback((commit: () => void) => {
+    isAnimatingRef.current = true;
 
-      timeoutsRef.current.push(
-        window.setTimeout(commit, ANIMATION_CONFIG.STATE_UPDATE_DELAY),
-        window.setTimeout(() => {
-          isAnimatingRef.current = false;
-        }, ANIMATION_CONFIG.ANIMATION_DURATION),
-      );
-    },
-    [],
-  );
+    timeoutsRef.current.push(
+      window.setTimeout(commit, ANIMATION_CONFIG.STATE_UPDATE_DELAY),
+      window.setTimeout(() => {
+        isAnimatingRef.current = false;
+      }, ANIMATION_CONFIG.ANIMATION_DURATION),
+    );
+  }, []);
 
   /**
    * Calculates the scale value for a card based on its position in the stack
@@ -88,7 +89,10 @@ export const useCardNavigation = ({ totalCards, activeIndex, cardRefs }: UseCard
       decrement *= ANIMATION_CONFIG.STACK_OFFSET_DECREMENT_FACTOR;
     }
 
-    return { translation, nextDecrement: decrement * ANIMATION_CONFIG.STACK_OFFSET_DECREMENT_FACTOR };
+    return {
+      translation,
+      nextDecrement: decrement * ANIMATION_CONFIG.STACK_OFFSET_DECREMENT_FACTOR,
+    };
   };
 
   /**
@@ -104,7 +108,7 @@ export const useCardNavigation = ({ totalCards, activeIndex, cardRefs }: UseCard
     translateX: number,
     scale: number,
     zIndex: number,
-    opacity: number = 1
+    opacity: number = 1,
   ): void => {
     card.style.transition = `transform ${ANIMATION_CONFIG.ANIMATION_DURATION}ms ease, opacity ${ANIMATION_CONFIG.ANIMATION_DURATION}ms ease`;
     card.style.transform = `translateX(${translateX}px) scale(${scale})`;
@@ -141,16 +145,27 @@ export const useCardNavigation = ({ totalCards, activeIndex, cardRefs }: UseCard
 
     // Position the old active card (now second in stack)
     const { translation: secondPosition } = calculateStackTranslation(1);
-    applyCardTransform(cards[currentCardIndex], secondPosition, calculateCardScale(1), cards.length - 1);
+    applyCardTransform(
+      cards[currentCardIndex],
+      secondPosition,
+      calculateCardScale(1),
+      cards.length - 1,
+    );
 
     // Reposition all following cards in the stack
-    let { translation: cumulativeTranslation, nextDecrement: decrement } = calculateStackTranslation(1);
+    let { translation: cumulativeTranslation, nextDecrement: decrement } =
+      calculateStackTranslation(1);
 
     for (let i = currentCardIndex + 1; i < cards.length; i++) {
       const stackPosition = i - newActiveIndex;
 
       cumulativeTranslation += decrement;
-      applyCardTransform(cards[i], cumulativeTranslation, calculateCardScale(stackPosition), cards.length - stackPosition);
+      applyCardTransform(
+        cards[i],
+        cumulativeTranslation,
+        calculateCardScale(stackPosition),
+        cards.length - stackPosition,
+      );
       decrement *= ANIMATION_CONFIG.STACK_OFFSET_DECREMENT_FACTOR;
     }
 
@@ -180,7 +195,12 @@ export const useCardNavigation = ({ totalCards, activeIndex, cardRefs }: UseCard
     for (let i = currentCardIndex + 1; i < cards.length; i++) {
       const newStackPosition = i - currentCardIndex - 1;
 
-      applyCardTransform(cards[i], cumulativeTranslation, calculateCardScale(newStackPosition), cards.length - newStackPosition);
+      applyCardTransform(
+        cards[i],
+        cumulativeTranslation,
+        calculateCardScale(newStackPosition),
+        cards.length - newStackPosition,
+      );
 
       cumulativeTranslation += decrement;
       decrement *= ANIMATION_CONFIG.STACK_OFFSET_DECREMENT_FACTOR;

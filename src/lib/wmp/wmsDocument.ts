@@ -33,8 +33,7 @@ export interface WmsNode {
 }
 
 /** Matches one `name="value"` / `name='value'` / `name=value` / bare `name` pair. */
-const ATTR_PATTERN =
-  /([A-Za-z_:][-A-Za-z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+const ATTR_PATTERN = /([A-Za-z_:][-A-Za-z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -54,12 +53,11 @@ function decodeEntities(value: string): string {
 
   return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, body: string) => {
     if (body.startsWith('#')) {
-      const codePoint = body[1] === 'x' || body[1] === 'X'
-        ? parseInt(body.slice(2), 16)
-        : parseInt(body.slice(1), 10);
-      return Number.isFinite(codePoint) && codePoint > 0
-        ? String.fromCodePoint(codePoint)
-        : match;
+      const codePoint =
+        body[1] === 'x' || body[1] === 'X'
+          ? parseInt(body.slice(2), 16)
+          : parseInt(body.slice(1), 10);
+      return Number.isFinite(codePoint) && codePoint > 0 ? String.fromCodePoint(codePoint) : match;
     }
     return NAMED_ENTITIES[body.toLowerCase()] ?? match;
   });

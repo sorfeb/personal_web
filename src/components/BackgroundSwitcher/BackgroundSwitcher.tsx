@@ -7,10 +7,10 @@ import styles from './BackgroundSwitcher.module.css';
 
 /**
  * BackgroundSwitcher Component
- * 
+ *
  * Button to open the BackgroundSelector modal.
  * Provides quick access to background customization.
- * 
+ *
  * Integrates with Xbox audio system for consistent UX.
  */
 

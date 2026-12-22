@@ -7,17 +7,17 @@ import styles from './CRTOverlay.module.css';
 
 /**
  * CRTOverlay Component
- * 
+ *
  * Renders the retro CRT (Cathode Ray Tube) screen effects on top of all content.
  * This includes:
  * - Scanline effect (horizontal lines)
  * - RGB chromatic aberration
  * - Flicker animation
  * - Text shadow glitch effect
- * 
+ *
  * The overlay sits above all content with pointer-events disabled,
  * ensuring it doesn't interfere with user interactions.
- * 
+ *
  * Can be toggled on/off via CRTFilterContext.
  */
 
@@ -35,10 +35,10 @@ const CRTOverlayContent: React.FC = () => {
     <>
       {/* Flicker overlay */}
       <div className={styles.flickerOverlay} aria-hidden="true" />
-      
+
       {/* Scanlines and RGB overlay */}
       <div className={styles.scanlinesOverlay} aria-hidden="true" />
-      
+
       {/* Text shadow effect container - wraps all content */}
       <div className={styles.textShadowEffect} />
     </>

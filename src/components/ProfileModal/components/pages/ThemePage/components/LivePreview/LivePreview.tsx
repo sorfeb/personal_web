@@ -19,10 +19,7 @@ interface LivePreviewProps {
  * Miniature preview of the combined background layers.
  * Shows base image with enabled animation overlays.
  */
-const LivePreview: React.FC<LivePreviewProps> = ({
-  baseImageId,
-  animationStates,
-}) => {
+const LivePreview: React.FC<LivePreviewProps> = ({ baseImageId, animationStates }) => {
   // Find the selected base image
   const baseImage = BASE_IMAGE_OPTIONS.find((img) => img.id === baseImageId);
   const imageSrc = baseImage?.fullImage || BASE_IMAGE_OPTIONS[0]?.fullImage || '';

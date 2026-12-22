@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GamepadIntent, GamepadSnapshot } from '@/types/gamepad';
-import {
-  BUTTON_INTENTS,
-  GAMEPAD_AXIS,
-  GAMEPAD_TIMING,
-} from '@/constants/gamepadMap';
+import { BUTTON_INTENTS, GAMEPAD_AXIS, GAMEPAD_TIMING } from '@/constants/gamepadMap';
 import { REPEATABLE_INTENTS } from '@/types/gamepad';
 
 interface UseGamepadProps {
@@ -22,8 +18,7 @@ interface UseGamepadProps {
   onFrame?: (snapshot: GamepadSnapshot) => void;
 }
 
-const isPressed = (button: GamepadButton): boolean =>
-  button.pressed || button.value > 0.5;
+const isPressed = (button: GamepadButton): boolean => button.pressed || button.value > 0.5;
 
 /**
  * Polls the Gamepad API and emits normalised intents.
@@ -41,12 +36,7 @@ const isPressed = (button: GamepadButton): boolean =>
  * `requestAnimationFrame` also self-suspends on hidden tabs, which a
  * `setInterval` poll would not.
  */
-export const useGamepad = ({
-  enabled = true,
-  onIntent,
-  onActivity,
-  onFrame,
-}: UseGamepadProps) => {
+export const useGamepad = ({ enabled = true, onIntent, onActivity, onFrame }: UseGamepadProps) => {
   const [connected, setConnected] = useState(false);
 
   const frameRef = useRef<number | null>(null);

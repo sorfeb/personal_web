@@ -97,9 +97,9 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const scopesRef = useRef<RegisteredScope[]>([]);
   const frameListenersRef = useRef<Set<(snapshot: GamepadSnapshot) => void>>(new Set());
-  const intentListenersRef = useRef<
-    Set<(intent: GamepadIntent, scopeId: string | null) => void>
-  >(new Set());
+  const intentListenersRef = useRef<Set<(intent: GamepadIntent, scopeId: string | null) => void>>(
+    new Set(),
+  );
   const inputModeRef = useRef<InputMode>('pointer');
 
   /**
@@ -138,9 +138,7 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
         contributions: [],
         restoreFocusOnPop: scope.restoreFocusOnPop ?? false,
         previousFocus:
-          typeof document === 'undefined'
-            ? null
-            : (document.activeElement as HTMLElement | null),
+          typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null),
       };
       scopesRef.current.push(entry);
     } else if (scope.restoreFocusOnPop) {
@@ -158,9 +156,7 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const owner = entry;
 
     return () => {
-      owner.contributions = owner.contributions.filter(
-        (candidate) => candidate !== contribution,
-      );
+      owner.contributions = owner.contributions.filter((candidate) => candidate !== contribution);
       if (owner.contributions.length > 0) return;
 
       scopesRef.current = scopesRef.current.filter((candidate) => candidate !== owner);

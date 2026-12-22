@@ -23,10 +23,10 @@ export const StoryProviders: React.FC<{ children: ReactNode }> = ({ children }) 
     () =>
       new QueryClient({
         defaultOptions: { queries: { retry: false, staleTime: Infinity } },
-      })
+      }),
   );
   const [trpcClient] = useState(() =>
-    trpc.createClient({ links: [httpBatchLink({ url: '/api/trpc' })] })
+    trpc.createClient({ links: [httpBatchLink({ url: '/api/trpc' })] }),
   );
 
   return (

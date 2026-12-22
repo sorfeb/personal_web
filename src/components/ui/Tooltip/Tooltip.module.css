@@ -114,23 +114,23 @@
     font-size: 11px;
     padding: 6px 10px;
   }
-  
+
   .tooltipArrow {
     border-width: 4px;
   }
-  
+
   .tooltip.top .tooltipArrow {
     border-width: 4px 4px 0;
   }
-  
+
   .tooltip.bottom .tooltipArrow {
     border-width: 0 4px 4px;
   }
-  
+
   .tooltip.left .tooltipArrow {
     border-width: 4px 0 4px 4px;
   }
-  
+
   .tooltip.right .tooltipArrow {
     border-width: 4px 4px 4px 0;
   }

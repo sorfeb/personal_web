@@ -61,7 +61,7 @@ function parseArgs(argv: string[]): CliArgs {
 
   if (positional.length !== 1) {
     throw new Error(
-      'Usage: tsx scripts/enrich-lastfm.ts <spotifyPlaylistId> [--force] [--limit N]'
+      'Usage: tsx scripts/enrich-lastfm.ts <spotifyPlaylistId> [--force] [--limit N]',
     );
   }
 
@@ -84,7 +84,7 @@ interface PlaylistTrack {
 
 async function fetchAllPlaylistTracks(
   client: SpotifyApi,
-  playlistId: string
+  playlistId: string,
 ): Promise<PlaylistTrack[]> {
   const tracks: PlaylistTrack[] = [];
   let offset = 0;
@@ -96,7 +96,7 @@ async function fetchAllPlaylistTracks(
       undefined,
       undefined,
       limit,
-      offset
+      offset,
     );
 
     for (const item of page.items) {
@@ -181,7 +181,9 @@ async function main(): Promise<void> {
   const spotify = getSpotifyClient();
   const allTracks = await fetchAllPlaylistTracks(spotify, args.playlistId);
   const tracks = args.limit ? allTracks.slice(0, args.limit) : allTracks;
-  console.log(`  found ${allTracks.length} tracks${args.limit ? ` (processing first ${tracks.length})` : ''}`);
+  console.log(
+    `  found ${allTracks.length} tracks${args.limit ? ` (processing first ${tracks.length})` : ''}`,
+  );
 
   let processed = 0;
   let skipped = 0;
@@ -232,14 +234,10 @@ async function main(): Promise<void> {
         },
       });
       processed++;
-      console.log(
-        `  ✓ ${track.artist} — ${track.track} (${result.tags.length} tags)`
-      );
+      console.log(`  ✓ ${track.artist} — ${track.track} (${result.tags.length} tags)`);
     } catch (err) {
       failed++;
-      console.error(
-        `  ✗ ${track.artist} — ${track.track}: ${(err as Error).message}`
-      );
+      console.error(`  ✗ ${track.artist} — ${track.track}: ${(err as Error).message}`);
     }
 
     await sleep(CALL_DELAY_MS);

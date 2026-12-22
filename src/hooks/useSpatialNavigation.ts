@@ -12,14 +12,9 @@ export type SpatialDirection = 'up' | 'down' | 'left' | 'right';
  * dashboard cards from the tab order. Spatial navigation inherits that for free
  * rather than re-deriving "is this really reachable" from scratch.
  */
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button',
-  'input',
-  'select',
-  'textarea',
-  '[tabindex]',
-].join(',');
+const FOCUSABLE_SELECTOR = ['a[href]', 'button', 'input', 'select', 'textarea', '[tabindex]'].join(
+  ',',
+);
 
 /**
  * How much a candidate is punished for sitting off to the side of the travel

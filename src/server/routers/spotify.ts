@@ -63,25 +63,26 @@ export const spotifyRouter = createTRPCRouter({
     .input(z.object({ playlistId: z.string().min(1) }))
     .query(async ({ input }): Promise<SpotifyEmbedTrack[]> => {
       try {
-        const page = await getSpotifyClient().playlists.getPlaylistItems(
-          input.playlistId
-        );
+        const page = await getSpotifyClient().playlists.getPlaylistItems(input.playlistId);
 
         return page.items.flatMap((item): SpotifyEmbedTrack[] => {
           const track = item.track;
           // Episodes (podcasts) and removed-from-Spotify tracks are filtered.
           if (!track || track.type !== 'track' || !track.id) return [];
 
-          return [{
-            source: 'spotify-embed',
-            id: track.id,
-            name: track.name,
-            artist: track.artists.map((a) => a.name).join(', '),
-            album: track.album?.name,
-            imageUrl: track.album?.images?.[0]?.url,
-            spotifyTrackId: track.id,
-            spotifyUrl: track.external_urls?.spotify ?? `https://open.spotify.com/track/${track.id}`,
-          }];
+          return [
+            {
+              source: 'spotify-embed',
+              id: track.id,
+              name: track.name,
+              artist: track.artists.map((a) => a.name).join(', '),
+              album: track.album?.name,
+              imageUrl: track.album?.images?.[0]?.url,
+              spotifyTrackId: track.id,
+              spotifyUrl:
+                track.external_urls?.spotify ?? `https://open.spotify.com/track/${track.id}`,
+            },
+          ];
         });
       } catch (err) {
         wrap('Failed to fetch playlist tracks', err);

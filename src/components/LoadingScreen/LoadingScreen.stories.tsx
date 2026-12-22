@@ -12,7 +12,8 @@ const meta: Meta<typeof LoadingScreen> = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'A loading screen component with animated spinner and glowing background effect. Used during page transitions or while content is loading.',
+        component:
+          'A loading screen component with animated spinner and glowing background effect. Used during page transitions or while content is loading.',
       },
     },
   },

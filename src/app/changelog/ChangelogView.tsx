@@ -54,9 +54,7 @@ const ChangelogView = ({ releases, currentVersion }: ChangelogViewProps) => {
                         aria-expanded={isExpanded}
                       >
                         <span className={styles.releaseVersion}>v{release.version}</span>
-                        {release.date && (
-                          <span className={styles.releaseDate}>{release.date}</span>
-                        )}
+                        {release.date && <span className={styles.releaseDate}>{release.date}</span>}
                         <span className={styles.releaseChevron} aria-hidden>
                           {isExpanded ? '▾' : '▸'}
                         </span>

@@ -38,7 +38,7 @@ interface Geometry {
  */
 function intrinsicSize(
   element: SkinElement,
-  assets: SkinAssets
+  assets: SkinAssets,
 ): { width: number | null; height: number | null } {
   const explicitWidth = element.dimensions?.width ?? null;
   const explicitHeight = element.dimensions?.height ?? null;

@@ -45,13 +45,8 @@ export default function ColorSwatch({ colors, columns = 3, className = '' }: Col
           type="button"
           title={`Copy ${color.value}`}
         >
-          <div
-            className={styles.colorPreview}
-            style={{ background: color.value }}
-          >
-            {copiedColor === color.value && (
-              <span className={styles.copiedIndicator}>✓</span>
-            )}
+          <div className={styles.colorPreview} style={{ background: color.value }}>
+            {copiedColor === color.value && <span className={styles.copiedIndicator}>✓</span>}
           </div>
           <div className={styles.colorInfo}>
             <span className={styles.colorName}>{color.name}</span>

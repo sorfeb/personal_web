@@ -9,17 +9,13 @@ import type { BladeNavigationProps } from '../../types';
 import styles from './BladeNavigation.module.css';
 import modalStyles from '../../ProfileModal.module.css';
 
-const BladeNavigation = memo<BladeNavigationProps>(({
-  pages,
-  initialPageId,
-  onPageChange,
-}) => {
+const BladeNavigation = memo<BladeNavigationProps>(({ pages, initialPageId, onPageChange }) => {
   const { playSound } = useAudioManager();
 
   // Find initial page index
   const initialIndex = useMemo(() => {
     if (!initialPageId) return Math.floor(pages.length / 2);
-    const idx = pages.findIndex(p => p.id === initialPageId);
+    const idx = pages.findIndex((p) => p.id === initialPageId);
     return idx >= 0 ? idx : Math.floor(pages.length / 2);
   }, [pages, initialPageId]);
 
@@ -32,15 +28,18 @@ const BladeNavigation = memo<BladeNavigationProps>(({
   const rightPages = useMemo(() => pages.slice(activeIndex + 1), [pages, activeIndex]);
 
   // Navigate to a specific page
-  const navigateToPage = useCallback((pageId: string) => {
-    const newIndex = pages.findIndex(p => p.id === pageId);
-    if (newIndex >= 0 && newIndex !== activeIndex) {
-      setDirection(newIndex < activeIndex ? 'left' : 'right');
-      playSound('navigation');
-      setActiveIndex(newIndex);
-      onPageChange?.(pageId);
-    }
-  }, [pages, activeIndex, playSound, onPageChange]);
+  const navigateToPage = useCallback(
+    (pageId: string) => {
+      const newIndex = pages.findIndex((p) => p.id === pageId);
+      if (newIndex >= 0 && newIndex !== activeIndex) {
+        setDirection(newIndex < activeIndex ? 'left' : 'right');
+        playSound('navigation');
+        setActiveIndex(newIndex);
+        onPageChange?.(pageId);
+      }
+    },
+    [pages, activeIndex, playSound, onPageChange],
+  );
 
   // Content animation variants
   const contentVariants = {
@@ -104,10 +103,7 @@ const BladeNavigation = memo<BladeNavigationProps>(({
                 ease: [0.25, 0.8, 0.25, 1],
               }}
             >
-              <PageLayout
-                header={activePage.header}
-                footer={activePage.footer}
-              >
+              <PageLayout header={activePage.header} footer={activePage.footer}>
                 {activePage.content}
               </PageLayout>
             </motion.div>

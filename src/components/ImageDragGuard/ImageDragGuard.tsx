@@ -12,15 +12,11 @@ import { useEventListener } from '@/hooks';
  * Renders nothing — mounted once in the root layout.
  */
 const ImageDragGuard = () => {
-  useEventListener(
-    typeof document === 'undefined' ? null : document,
-    'dragstart',
-    (event) => {
-      if (event.target instanceof HTMLImageElement) {
-        event.preventDefault();
-      }
+  useEventListener(typeof document === 'undefined' ? null : document, 'dragstart', (event) => {
+    if (event.target instanceof HTMLImageElement) {
+      event.preventDefault();
     }
-  );
+  });
 
   return null;
 };

@@ -26,7 +26,12 @@ interface ScrollingMenuProps {
  * would turn every blade into its own tab stop and make keyboard navigation
  * worse than none.
  */
-const ScrollingMenu: React.FC<ScrollingMenuProps> = ({ items, onSelectionChange, onItemClick, disabled = false }) => {
+const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
+  items,
+  onSelectionChange,
+  onItemClick,
+  disabled = false,
+}) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const { playSound } = useAudioManager();
   const listRef = useRef<HTMLDivElement>(null);

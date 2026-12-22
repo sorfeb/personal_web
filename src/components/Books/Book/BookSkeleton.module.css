@@ -31,12 +31,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 255 255 / 10%),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent);
   animation: shimmer 1.5s infinite;
 }
 
@@ -126,13 +121,14 @@
 
 /* Animations */
 @keyframes pulse {
-  0%, 100% { 
-    opacity: 0.6; 
+  0%,
+  100% {
+    opacity: 0.6;
     transform: scale(1);
   }
 
-  50% { 
-    opacity: 0.8; 
+  50% {
+    opacity: 0.8;
     transform: scale(1.02);
   }
 }
@@ -162,7 +158,7 @@
     height: 170px;
     margin-bottom: 20px;
   }
-  
+
   .skeletonImageSection::after {
     font-size: 20px;
   }
@@ -174,7 +170,7 @@
     height: 155px;
     margin-bottom: 18px;
   }
-  
+
   .skeletonImageSection::after {
     font-size: 18px;
   }

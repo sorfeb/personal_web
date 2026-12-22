@@ -5,12 +5,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import type {
-  SkinElement,
-  SkinAssets,
-  ClickableRegion,
-  WMPPlayerState,
-} from '@/types/wmp';
+import type { SkinElement, SkinAssets, ClickableRegion, WMPPlayerState } from '@/types/wmp';
 import { parseAttributeExpression, readModelPath } from '@/lib/wmp/expression';
 import { WMPButton } from './WMPButton';
 import { WMPSlider } from './WMPSlider';
@@ -53,8 +48,7 @@ export function WMPSubview({
     element.resolved?.left ??
     (typeof element.position.left === 'number' ? element.position.left : 0);
   const top =
-    element.resolved?.top ??
-    (typeof element.position.top === 'number' ? element.position.top : 0);
+    element.resolved?.top ?? (typeof element.position.top === 'number' ? element.position.top : 0);
 
   // Get background image if any
   const backgroundImageInfo = element.images?.background
@@ -95,9 +89,7 @@ export function WMPSubview({
         element={element}
         assets={assets}
         clickRegions={
-          element.type === 'buttongroup'
-            ? clickRegions.get(element.id || '')
-            : undefined
+          element.type === 'buttongroup' ? clickRegions.get(element.id || '') : undefined
         }
         topLevelHandlers={topLevelHandlers}
         left={left}

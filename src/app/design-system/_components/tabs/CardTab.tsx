@@ -19,7 +19,7 @@ function CardTab({ isActive }: CardTabProps) {
         <p>Card interactive demo coming soon...</p>
       </div>
     ),
-    []
+    [],
   );
 
   const sections = useMemo(
@@ -45,7 +45,7 @@ function CardTab({ isActive }: CardTabProps) {
         ),
       },
     ],
-    []
+    [],
   );
 
   return (

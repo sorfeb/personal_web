@@ -28,7 +28,13 @@ const CreditsTechPage = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.5 }}
-          style={{ backgroundColor: 'black', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          style={{
+            backgroundColor: 'black',
+            height: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
           <div className={styles.closeButtonWrapper}>
             <button className={styles.closeButton} onClick={handleClose}>

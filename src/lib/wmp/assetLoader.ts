@@ -23,7 +23,7 @@ const ALPHA_CAPABLE = /\.(png|gif)$/i;
  */
 export async function loadSkinAssets(
   skinPath: string,
-  skinDef: SkinDefinition
+  skinDef: SkinDefinition,
 ): Promise<SkinAssets> {
   const images = new Map<string, ImageInfo>();
   const mappings = new Map<string, ImageData>();
@@ -89,7 +89,7 @@ function collectImageFiles(
   elements: SkinElement[],
   imageKeys: Map<string, Set<string>>,
   mappingFiles: Set<string>,
-  inheritedKeys: string[]
+  inheritedKeys: string[],
 ): void {
   for (const element of elements) {
     const keys = [...inheritedKeys];
@@ -139,7 +139,7 @@ function collectImageFiles(
 export async function loadImage(
   skinPath: string,
   filename: string,
-  colorKeys: string[] = [DEFAULT_COLOR_KEY]
+  colorKeys: string[] = [DEFAULT_COLOR_KEY],
 ): Promise<{ url: string; width: number; height: number }> {
   const fullPath = `${skinPath}/${filename}`;
 
@@ -187,7 +187,7 @@ export async function loadImage(
             (target) =>
               Math.abs(r - target.r) <= 5 &&
               Math.abs(g - target.g) <= 5 &&
-              Math.abs(b - target.b) <= 5
+              Math.abs(b - target.b) <= 5,
           );
 
           if (keyed) {
@@ -219,10 +219,7 @@ export async function loadImage(
  * @param filename - Mapping image filename
  * @returns ImageData with pixel information
  */
-export async function loadMappingImage(
-  skinPath: string,
-  filename: string
-): Promise<ImageData> {
+export async function loadMappingImage(skinPath: string, filename: string): Promise<ImageData> {
   const fullPath = `${skinPath}/${filename}`;
 
   return new Promise((resolve, reject) => {
@@ -270,7 +267,7 @@ export async function loadMappingImage(
  */
 export async function applyTransparency(
   imageSrc: string,
-  transparencyColor: string
+  transparencyColor: string,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -308,11 +305,7 @@ export async function applyTransparency(
         const b = data[i + 2];
 
         // Check if pixel matches transparency color (with small tolerance)
-        if (
-          Math.abs(r - rgb.r) <= 5 &&
-          Math.abs(g - rgb.g) <= 5 &&
-          Math.abs(b - rgb.b) <= 5
-        ) {
+        if (Math.abs(r - rgb.r) <= 5 && Math.abs(g - rgb.g) <= 5 && Math.abs(b - rgb.b) <= 5) {
           data[i + 3] = 0; // Set alpha to 0 (transparent)
         }
       }
@@ -385,11 +378,7 @@ export async function preloadImages(sources: string[]): Promise<void> {
  * @param y - Y coordinate
  * @returns Hex color string or null if out of bounds
  */
-export function getPixelColor(
-  imageData: ImageData,
-  x: number,
-  y: number
-): string | null {
+export function getPixelColor(imageData: ImageData, x: number, y: number): string | null {
   if (x < 0 || x >= imageData.width || y < 0 || y >= imageData.height) {
     return null;
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMountEffect } from "@/hooks";
+import { useMountEffect } from '@/hooks';
 
 const asciiArt = `
 ++++++++++++============================+++++++++++++=

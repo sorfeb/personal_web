@@ -2,21 +2,22 @@
   /* ============================================
      TYPOGRAPHY
      ============================================ */
-  
+
   /* Font Families */
-  --font-primary: 'Roboto', -apple-system, blinkmacsystemfont, 'Segoe UI', 'Helvetica Neue', arial, sans-serif;
+  --font-primary:
+    'Roboto', -apple-system, blinkmacsystemfont, 'Segoe UI', 'Helvetica Neue', arial, sans-serif;
   --font-mono: 'Courier New', courier, monospace;
 
   /* Font Sizes - Type Scale (Major Third - 1.25 ratio) */
-  --font-size-xs: 0.64rem;      /* 10.24px */   
-  --font-size-sm: 0.8rem;       /* 12.8px */
-  --font-size-base: 1rem;       /* 16px - base */
-  --font-size-md: 1.25rem;      /* 20px */
-  --font-size-lg: 1.563rem;     /* 25px */
-  --font-size-xl: 1.953rem;     /* 31.25px */
-  --font-size-2xl: 2rem;        /* 32px */
-  --font-size-3xl: 2.441rem;    /* 39px */
-  --font-size-4xl: 3.052rem;    /* 48.8px */
+  --font-size-xs: 0.64rem; /* 10.24px */
+  --font-size-sm: 0.8rem; /* 12.8px */
+  --font-size-base: 1rem; /* 16px - base */
+  --font-size-md: 1.25rem; /* 20px */
+  --font-size-lg: 1.563rem; /* 25px */
+  --font-size-xl: 1.953rem; /* 31.25px */
+  --font-size-2xl: 2rem; /* 32px */
+  --font-size-3xl: 2.441rem; /* 39px */
+  --font-size-4xl: 3.052rem; /* 48.8px */
 
   /* Font Weights */
   --font-weight-light: 300;
@@ -40,40 +41,59 @@
   /* ============================================
      SEMANTIC TYPOGRAPHY
      ============================================ */
-  
+
   /* Display Text - Hero/Landing Sections */
-  --typography-display-1: var(--font-weight-bold) var(--font-size-4xl)/var(--line-height-tight) var(--font-primary);
-  --typography-display-2: var(--font-weight-bold) var(--font-size-3xl)/var(--line-height-tight) var(--font-primary);
-  
+  --typography-display-1: var(--font-weight-bold) var(--font-size-4xl)/var(--line-height-tight)
+    var(--font-primary);
+  --typography-display-2: var(--font-weight-bold) var(--font-size-3xl)/var(--line-height-tight)
+    var(--font-primary);
+
   /* Headings - Hierarchical Content Structure */
-  --typography-h1: var(--font-weight-bold) var(--font-size-3xl)/var(--line-height-tight) var(--font-primary);
-  --typography-h2: var(--font-weight-bold) var(--font-size-2xl)/var(--line-height-tight) var(--font-primary);
-  --typography-h3: var(--font-weight-semibold) var(--font-size-xl)/var(--line-height-normal) var(--font-primary);
-  --typography-h4: var(--font-weight-semibold) var(--font-size-lg)/var(--line-height-normal) var(--font-primary);
-  --typography-h5: var(--font-weight-medium) var(--font-size-md)/var(--line-height-normal) var(--font-primary);
-  --typography-h6: var(--font-weight-medium) var(--font-size-base)/var(--line-height-normal) var(--font-primary);
-  
+  --typography-h1: var(--font-weight-bold) var(--font-size-3xl)/var(--line-height-tight)
+    var(--font-primary);
+  --typography-h2: var(--font-weight-bold) var(--font-size-2xl)/var(--line-height-tight)
+    var(--font-primary);
+  --typography-h3: var(--font-weight-semibold) var(--font-size-xl)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-h4: var(--font-weight-semibold) var(--font-size-lg)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-h5: var(--font-weight-medium) var(--font-size-md)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-h6: var(--font-weight-medium) var(--font-size-base)/var(--line-height-normal)
+    var(--font-primary);
+
   /* Body Text - Main Content */
-  --typography-body-1: var(--font-weight-regular) var(--font-size-base)/var(--line-height-relaxed) var(--font-primary);
-  --typography-body-2: var(--font-weight-light) var(--font-size-base)/var(--line-height-relaxed) var(--font-primary);
-  --typography-body-large: var(--font-weight-regular) var(--font-size-md)/var(--line-height-relaxed) var(--font-primary);
-  
+  --typography-body-1: var(--font-weight-regular) var(--font-size-base)/var(--line-height-relaxed)
+    var(--font-primary);
+  --typography-body-2: var(--font-weight-light) var(--font-size-base)/var(--line-height-relaxed)
+    var(--font-primary);
+  --typography-body-large: var(--font-weight-regular) var(--font-size-md)/var(--line-height-relaxed)
+    var(--font-primary);
+
   /* UI Text - Interface Elements */
-  --typography-subtitle-1: var(--font-weight-medium) var(--font-size-md)/var(--line-height-normal) var(--font-primary);
-  --typography-subtitle-2: var(--font-weight-medium) var(--font-size-base)/var(--line-height-normal) var(--font-primary);
-  --typography-button: var(--font-weight-semibold) var(--font-size-base)/var(--line-height-normal) var(--font-primary);
-  --typography-caption: var(--font-weight-regular) var(--font-size-sm)/var(--line-height-normal) var(--font-primary);
-  --typography-overline: var(--font-weight-medium) var(--font-size-xs)/var(--line-height-normal) var(--font-primary);
-  --typography-label: var(--font-weight-medium) var(--font-size-sm)/var(--line-height-normal) var(--font-primary);
-  
+  --typography-subtitle-1: var(--font-weight-medium) var(--font-size-md)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-subtitle-2: var(--font-weight-medium) var(--font-size-base)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-button: var(--font-weight-semibold) var(--font-size-base)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-caption: var(--font-weight-regular) var(--font-size-sm)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-overline: var(--font-weight-medium) var(--font-size-xs)/var(--line-height-normal)
+    var(--font-primary);
+  --typography-label: var(--font-weight-medium) var(--font-size-sm)/var(--line-height-normal)
+    var(--font-primary);
+
   /* Code/Monospace */
-  --typography-code: var(--font-weight-regular) var(--font-size-sm)/var(--line-height-relaxed) var(--font-mono);
-  --typography-code-inline: var(--font-weight-regular) var(--font-size-base)/var(--line-height-normal) var(--font-mono);
+  --typography-code: var(--font-weight-regular) var(--font-size-sm)/var(--line-height-relaxed)
+    var(--font-mono);
+  --typography-code-inline: var(--font-weight-regular)
+    var(--font-size-base)/var(--line-height-normal) var(--font-mono);
 
   /* ============================================
      COLORS
      ============================================ */
-  
+
   /* Primitive Colors */
   --color-white: hsl(0deg 0% 100%);
   --color-black: hsl(0deg 0% 0%);
@@ -83,11 +103,13 @@
   /* Base: rgb(108, 184, 43) = hsl(95, 62%, 45%) */
   --color-brand-hue: 95;
   --color-brand-saturation: 62%;
-  --color-brand-primary: hsl(var(--color-brand-hue) var(--color-brand-saturation) 45%);        /* Base XboxCard green */
-  --color-brand-primary-dark: hsl(var(--color-brand-hue) 70% 36%);       /* Darker shade */
-  --color-brand-primary-light: hsl(var(--color-brand-hue) 68% 54%);      /* Lighter/hover shade */
-  --color-brand-primary-lighter: hsl(var(--color-brand-hue) 65% 65%);    /* Even lighter */
-  --color-brand-primary-darker: hsl(var(--color-brand-hue) 72% 28%);     /* Even darker */
+  --color-brand-primary: hsl(
+    var(--color-brand-hue) var(--color-brand-saturation) 45%
+  ); /* Base XboxCard green */
+  --color-brand-primary-dark: hsl(var(--color-brand-hue) 70% 36%); /* Darker shade */
+  --color-brand-primary-light: hsl(var(--color-brand-hue) 68% 54%); /* Lighter/hover shade */
+  --color-brand-primary-lighter: hsl(var(--color-brand-hue) 65% 65%); /* Even lighter */
+  --color-brand-primary-darker: hsl(var(--color-brand-hue) 72% 28%); /* Even darker */
   --color-brand-glow: hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 40%);
 
   /* Windows Media Player "headspace" skin — deliberately more saturated than the
@@ -104,10 +126,10 @@
   --color-bg-overlay: hsl(0deg 0% 0% / 60%);
   --color-bg-card: hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 60%);
   --color-bg-card-hover: hsl(var(--color-brand-hue) 68% 54% / 70%);
-  --color-bg-subtle: hsl(0deg 0% 100% / 5%);       /* faint fill on dark panels */
-  --color-bg-hover: hsl(0deg 0% 100% / 8%);        /* hover fill on dark panels */
-  --color-bg-panel: hsl(0deg 0% 10%);                /* opaque neutral panel */
-  --color-bg-panel-raised: hsl(0deg 0% 16%);         /* matches --gradient-metallic top stop */
+  --color-bg-subtle: hsl(0deg 0% 100% / 5%); /* faint fill on dark panels */
+  --color-bg-hover: hsl(0deg 0% 100% / 8%); /* hover fill on dark panels */
+  --color-bg-panel: hsl(0deg 0% 10%); /* opaque neutral panel */
+  --color-bg-panel-raised: hsl(0deg 0% 16%); /* matches --gradient-metallic top stop */
   --color-bg-panel-hover: hsl(0deg 0% 20%);
 
   /* Text Colors */
@@ -134,12 +156,12 @@
   --color-info: hsl(200deg 100% 50%);
 
   /* Accent Colors (deliberate non-brand hues) */
-  --color-terminal-green: hsl(120deg 100% 50%);      /* retro CRT green: online dots, clock, tooltip */
+  --color-terminal-green: hsl(120deg 100% 50%); /* retro CRT green: online dots, clock, tooltip */
   --color-terminal-green-dim: hsl(120deg 100% 33%);
-  --color-xbox-green: hsl(120deg 77% 27%);           /* official Xbox #107c10 */
-  --color-gold: hsl(45deg 80% 55%);                  /* achievement/premium, NOT warning */
-  --color-accent-blue: hsl(206deg 100% 42%);         /* Xbox-era Microsoft blue #0078d4 */
-  --color-status-recording: hsl(0deg 100% 50%);      /* live/recording dot, NOT error */
+  --color-xbox-green: hsl(120deg 77% 27%); /* official Xbox #107c10 */
+  --color-gold: hsl(45deg 80% 55%); /* achievement/premium, NOT warning */
+  --color-accent-blue: hsl(206deg 100% 42%); /* Xbox-era Microsoft blue #0078d4 */
+  --color-status-recording: hsl(0deg 100% 50%); /* live/recording dot, NOT error */
 
   /* Controller Face-Button Glyphs (A/B/X/Y)
      Each chip is shaded like a lit sphere rather than filled flat, so it needs a
@@ -180,7 +202,12 @@
   --tv-screen-bg: hsl(0deg 0% 2%);
   --tv-glass-glare: hsl(0deg 0% 100% / 4%);
   --tv-scanline: hsl(0deg 0% 0% / 22%);
-  --gradient-tv-bezel: linear-gradient(160deg, var(--tv-bezel-light) 0%, var(--tv-bezel) 35%, var(--tv-bezel-dark) 100%);
+  --gradient-tv-bezel: linear-gradient(
+    160deg,
+    var(--tv-bezel-light) 0%,
+    var(--tv-bezel) 35%,
+    var(--tv-bezel-dark) 100%
+  );
 
   /* Now Playing (/my-playlists) — Xbox 360 dashboard music screen. The player
      card is the app's one light surface, so it carries its own neutral ramp;
@@ -196,9 +223,21 @@
   --np-viz-b: hsl(322deg 78% 58%);
 
   /* Gradient Definitions */
-  --gradient-card: linear-gradient(145deg, hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 60%), hsl(var(--color-brand-hue) 70% 36% / 60%));
-  --gradient-card-hover: linear-gradient(145deg, hsl(var(--color-brand-hue) 68% 54% / 70%), hsl(var(--color-brand-hue) 68% 42% / 70%));
-  --gradient-profile-card-hover: linear-gradient(145deg, hsl(0deg 0% 100% / 30%), hsl(96deg 44% 48% / 40%));
+  --gradient-card: linear-gradient(
+    145deg,
+    hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 60%),
+    hsl(var(--color-brand-hue) 70% 36% / 60%)
+  );
+  --gradient-card-hover: linear-gradient(
+    145deg,
+    hsl(var(--color-brand-hue) 68% 54% / 70%),
+    hsl(var(--color-brand-hue) 68% 42% / 70%)
+  );
+  --gradient-profile-card-hover: linear-gradient(
+    145deg,
+    hsl(0deg 0% 100% / 30%),
+    hsl(96deg 44% 48% / 40%)
+  );
   --gradient-metallic: linear-gradient(135deg, hsl(0deg 0% 16%) 0%, hsl(0deg 0% 10%) 100%);
   --gradient-glass: linear-gradient(to top, hsl(0deg 0% 4% / 85%), hsl(0deg 0% 31% / 65%));
 
@@ -208,10 +247,23 @@
    * gradient that darkens toward the bottom loses that contrast.
    */
   --gradient-tab-active: linear-gradient(to bottom, hsl(0deg 0% 34%) 0%, hsl(0deg 0% 23%) 100%);
-  --gradient-brand: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-primary-dark) 100%);
+  --gradient-brand: linear-gradient(
+    135deg,
+    var(--color-brand-primary) 0%,
+    var(--color-brand-primary-dark) 100%
+  );
   --gradient-np-row: linear-gradient(180deg, var(--np-row-light) 0%, var(--np-row) 100%);
-  --gradient-np-row-active: linear-gradient(180deg, var(--np-row-active-light) 0%, var(--np-row-active) 100%);
-  --gradient-np-viz: radial-gradient(ellipse at center, var(--np-viz-b) 0%, var(--np-viz-a) 45%, hsl(0deg 0% 4%) 100%);
+  --gradient-np-row-active: linear-gradient(
+    180deg,
+    var(--np-row-active-light) 0%,
+    var(--np-row-active) 100%
+  );
+  --gradient-np-viz: radial-gradient(
+    ellipse at center,
+    var(--np-viz-b) 0%,
+    var(--np-viz-a) 45%,
+    hsl(0deg 0% 4%) 100%
+  );
 
   /* Cover-art scrim: opaque at the bottom so a title reads over any artwork,
      clearing to nothing by the top so the art itself stays untouched. Stops are
@@ -225,7 +277,11 @@
     hsl(0deg 0% 0% / 8%) 76%,
     hsl(0deg 0% 0% / 0%) 100%
   );
-  --gradient-art-placeholder: linear-gradient(160deg, var(--color-brand-primary-dark) 0%, var(--color-brand-primary-darker) 100%);
+  --gradient-art-placeholder: linear-gradient(
+    160deg,
+    var(--color-brand-primary-dark) 0%,
+    var(--color-brand-primary-darker) 100%
+  );
 
   /* Shadow Colors (used in radial/box shadows) */
   --color-shadow-light: hsl(0deg 0% 100% / 30%);
@@ -236,23 +292,23 @@
   /* ============================================
      SPACING - 8px Base Scale
      ============================================ */
-  
+
   --spacing-0: 0;
-  --spacing-1: 0.25rem;   /* 4px */
-  --spacing-2: 0.5rem;    /* 8px - base unit */
-  --spacing-3: 0.75rem;   /* 12px */
-  --spacing-4: 1rem;      /* 16px */
-  --spacing-5: 1.5rem;    /* 24px */
-  --spacing-6: 2rem;      /* 32px */
-  --spacing-8: 3rem;      /* 48px */
-  --spacing-10: 4rem;     /* 64px */
-  --spacing-12: 6rem;     /* 96px */
-  --spacing-16: 8rem;     /* 128px */
+  --spacing-1: 0.25rem; /* 4px */
+  --spacing-2: 0.5rem; /* 8px - base unit */
+  --spacing-3: 0.75rem; /* 12px */
+  --spacing-4: 1rem; /* 16px */
+  --spacing-5: 1.5rem; /* 24px */
+  --spacing-6: 2rem; /* 32px */
+  --spacing-8: 3rem; /* 48px */
+  --spacing-10: 4rem; /* 64px */
+  --spacing-12: 6rem; /* 96px */
+  --spacing-16: 8rem; /* 128px */
 
   /* ============================================
      SHADOWS - Depth System
      ============================================ */
-  
+
   --shadow-xs: 0 1px 2px hsl(0deg 0% 0% / 10%);
   --shadow-sm: 0 2px 4px hsl(0deg 0% 0% / 10%);
   --shadow-base: 0 4px 6px hsl(0deg 0% 0% / 10%);
@@ -266,7 +322,8 @@
   --shadow-inset-medium: inset 0 1px 0 hsl(0deg 0% 100% / 20%);
   --shadow-inset-heavy: inset 0 2px 4px hsl(0deg 0% 0% / 30%);
   --shadow-glow-green: 0 2px 8px hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 40%);
-  --shadow-glow-green-hover: 0 4px 12px hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 60%);
+  --shadow-glow-green-hover: 0 4px 12px
+    hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 60%);
   --shadow-text: 1px 1px 2px hsl(0deg 0% 0% / 20%);
   --shadow-text-strong: 0 0 8px hsl(0deg 0% 100% / 50%);
   --shadow-drop: drop-shadow(0 4px 6px hsl(0deg 0% 0% / 30%));
@@ -274,7 +331,7 @@
   /* ============================================
      BORDERS & RADII
      ============================================ */
-  
+
   --border-width-thin: 1px;
   --border-width-medium: 2px;
   --border-width-thick: 4px;
@@ -293,7 +350,7 @@
   /* ============================================
      TRANSITIONS & ANIMATIONS
      ============================================ */
-  
+
   /* Durations */
   --duration-instant: 100ms;
   --duration-fast: 200ms;
@@ -308,7 +365,7 @@
   --ease-in-out: ease-in-out;
   --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  --ease-sharp: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Common Transitions */
   --transition-fast: all var(--duration-fast) var(--ease-in-out);
@@ -321,7 +378,7 @@
   /* ============================================
      Z-INDEX LAYERS
      ============================================ */
-  
+
   --z-base: 0;
   --z-dropdown: 10;
   --z-sticky: 20;
@@ -335,7 +392,7 @@
   /* ============================================
      EFFECTS
      ============================================ */
-  
+
   --blur-sm: 4px;
   --blur-base: 8px;
   --blur-md: 12px;
@@ -347,7 +404,7 @@
   /* ============================================
      BREAKPOINTS (for JS access via getComputedStyle)
      ============================================ */
-  
+
   --breakpoint-mobile: 480px;
   --breakpoint-tablet: 768px;
   --breakpoint-desktop: 1024px;
@@ -357,7 +414,7 @@
   /* ============================================
      COMPONENT-SPECIFIC TOKENS
      ============================================ */
-  
+
   /* Xbox Card */
   --card-aspect-ratio: 1.25 / 1;
   --card-icon-size: 19vh;
@@ -410,12 +467,12 @@
     --font-size-2xl: 1.75rem;
     --font-size-3xl: 2rem;
     --font-size-4xl: 2.5rem;
-    
+
     /* Reduce spacing on mobile */
     --spacing-8: 2rem;
     --spacing-10: 3rem;
     --spacing-12: 4rem;
-    
+
     /* Adjust card icon size for mobile */
     --card-icon-size: 15vh;
   }

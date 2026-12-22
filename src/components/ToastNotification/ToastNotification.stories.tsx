@@ -152,7 +152,8 @@ export const LongText: Story = {
       ringColor: 'success',
     },
     title: 'This is a very long achievement title that should be truncated',
-    subtitle: 'This is an extremely long subtitle that describes the achievement in excessive detail and should also be truncated appropriately',
+    subtitle:
+      'This is an extremely long subtitle that describes the achievement in excessive detail and should also be truncated appropriately',
     duration: 5000,
   },
 };
@@ -202,48 +203,42 @@ function InteractiveToastDemo() {
       createAchievementToast(
         'Achievement unlocked',
         '15G – Explorer Badge',
-        '/assets/icons/dashboard/trophy.svg'
-      )
+        '/assets/icons/dashboard/trophy.svg',
+      ),
     );
   };
 
   const handleShowSuccess = () => {
-    showToast(
-      createSystemToast('Operation successful', 'success')
-    );
+    showToast(createSystemToast('Operation successful', 'success'));
   };
 
   const handleShowError = () => {
-    showToast(
-      createSystemToast('Something went wrong', 'error')
-    );
+    showToast(createSystemToast('Something went wrong', 'error'));
   };
 
   const handleShowInfo = () => {
-    showToast(
-      createSystemToast('New message received', 'info')
-    );
+    showToast(createSystemToast('New message received', 'info'));
   };
 
   const handleShowWarning = () => {
-    showToast(
-      createSystemToast('Low battery warning', 'warning')
-    );
+    showToast(createSystemToast('Low battery warning', 'warning'));
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '16px',
-      padding: '32px',
-      alignItems: 'flex-start',
-    }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        padding: '32px',
+        alignItems: 'flex-start',
+      }}
+    >
       <h2 style={{ color: 'white', marginBottom: '16px' }}>Interactive Toast Demo</h2>
       <p style={{ color: 'rgba(255, 255, 255, 0.7)', marginBottom: '24px' }}>
         Click buttons below to trigger different toast notifications
       </p>
-      
+
       <button
         onClick={handleShowAchievement}
         style={{
@@ -258,7 +253,7 @@ function InteractiveToastDemo() {
       >
         Show Achievement
       </button>
-      
+
       <button
         onClick={handleShowSuccess}
         style={{
@@ -273,7 +268,7 @@ function InteractiveToastDemo() {
       >
         Show Success
       </button>
-      
+
       <button
         onClick={handleShowError}
         style={{
@@ -288,7 +283,7 @@ function InteractiveToastDemo() {
       >
         Show Error
       </button>
-      
+
       <button
         onClick={handleShowInfo}
         style={{
@@ -303,7 +298,7 @@ function InteractiveToastDemo() {
       >
         Show Info
       </button>
-      
+
       <button
         onClick={handleShowWarning}
         style={{
@@ -336,7 +331,8 @@ export const Interactive: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Interactive demo showing how to use the toast system with the `useToast()` hook and utility functions.',
+        story:
+          'Interactive demo showing how to use the toast system with the `useToast()` hook and utility functions.',
       },
     },
   },

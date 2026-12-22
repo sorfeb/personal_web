@@ -1,16 +1,19 @@
 @keyframes helpGlow {
-  0%, 100% {
-    box-shadow: 0 2px 4px rgb(0 0 0 / 15%),
-                0 0 15px rgb(66 139 202 / 40%),
-                inset 0 1px 2px rgb(255 255 255 / 50%),
-                inset 0 -1px 2px rgb(0 0 0 / 15%);
+  0%,
+  100% {
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 15%),
+      0 0 15px rgb(66 139 202 / 40%),
+      inset 0 1px 2px rgb(255 255 255 / 50%),
+      inset 0 -1px 2px rgb(0 0 0 / 15%);
   }
 
   50% {
-    box-shadow: 0 2px 6px rgb(0 0 0 / 20%),
-                0 0 25px rgb(66 139 202 / 60%),
-                inset 0 1px 2px rgb(255 255 255 / 60%),
-                inset 0 -1px 2px rgb(0 0 0 / 20%);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 20%),
+      0 0 25px rgb(66 139 202 / 60%),
+      inset 0 1px 2px rgb(255 255 255 / 60%),
+      inset 0 -1px 2px rgb(0 0 0 / 20%);
   }
 }
 
@@ -30,10 +33,11 @@
     rgb(25 85 145) 100%
   );
   opacity: 0.7;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 15%),
-              0 0 15px rgb(66 139 202 / 40%),
-              inset 0 1px 2px rgb(255 255 255 / 50%),
-              inset 0 -1px 2px rgb(0 0 0 / 15%);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 15%),
+    0 0 15px rgb(66 139 202 / 40%),
+    inset 0 1px 2px rgb(255 255 255 / 50%),
+    inset 0 -1px 2px rgb(0 0 0 / 15%);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   animation: helpGlow 3s infinite ease-in-out;
   position: relative;
@@ -62,10 +66,11 @@
 .helpButton:hover {
   transform: scale(1.1);
   border-color: rgb(220 235 245);
-  box-shadow: 0 4px 8px rgb(0 0 0 / 20%),
-              0 0 25px rgb(66 139 202 / 60%),
-              inset 0 1px 2px rgb(255 255 255 / 60%),
-              inset 0 -1px 2px rgb(0 0 0 / 20%);
+  box-shadow:
+    0 4px 8px rgb(0 0 0 / 20%),
+    0 0 25px rgb(66 139 202 / 60%),
+    inset 0 1px 2px rgb(255 255 255 / 60%),
+    inset 0 -1px 2px rgb(0 0 0 / 20%);
   background: radial-gradient(
     circle at 30% 30%,
     rgb(120 185 235),
@@ -81,18 +86,20 @@
 
 .helpButton:active {
   transform: scale(1.05);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 30%),
-              inset 0 2px 4px rgb(0 0 0 / 30%),
-              inset 0 -1px 2px rgb(255 255 255 / 20%);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 30%),
+    inset 0 2px 4px rgb(0 0 0 / 30%),
+    inset 0 -1px 2px rgb(255 255 255 / 20%);
 }
 
 .questionMark {
   font-size: 1.4rem;
   font-weight: 500;
   color: white;
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 40%),
-               0 2px 4px rgb(0 0 0 / 30%);
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 40%),
+    0 2px 4px rgb(0 0 0 / 30%);
   user-select: none;
   transition: all 0.3s ease;
   position: relative;
@@ -100,9 +107,10 @@
 }
 
 .helpButton:hover .questionMark {
-  text-shadow: 0 0 8px rgb(255 255 255 / 60%),
-               0 1px 2px rgb(0 0 0 / 50%),
-               0 2px 4px rgb(0 0 0 / 30%);
+  text-shadow:
+    0 0 8px rgb(255 255 255 / 60%),
+    0 1px 2px rgb(0 0 0 / 50%),
+    0 2px 4px rgb(0 0 0 / 30%);
   transform: scale(1.5);
 }
 

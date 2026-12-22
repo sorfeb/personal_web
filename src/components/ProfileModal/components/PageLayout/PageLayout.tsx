@@ -33,9 +33,7 @@ const PageLayout = memo<PageLayoutProps>(({ header, footer, children }) => {
             )}
             <div className={styles.headerText}>
               <h2 className={styles.headerTitle}>{header.title}</h2>
-              {header.subtitle && (
-                <p className={styles.headerSubtitle}>{header.subtitle}</p>
-              )}
+              {header.subtitle && <p className={styles.headerSubtitle}>{header.subtitle}</p>}
             </div>
           </div>
         </div>

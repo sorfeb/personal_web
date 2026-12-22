@@ -108,7 +108,9 @@ const TransportButton = ({
   return (
     <button
       type="button"
-      className={active ? `${styles.transportBtn} ${styles.transportBtnActive}` : styles.transportBtn}
+      className={
+        active ? `${styles.transportBtn} ${styles.transportBtnActive}` : styles.transportBtn
+      }
       aria-label={label}
       aria-pressed={pressed}
       onMouseEnter={() => playSound('hover')}
@@ -169,8 +171,7 @@ const PlaylistsPage = () => {
 
   const { state } = player;
   const currentTrack = state.currentTrack;
-  const spotifyUrl =
-    currentTrack?.source === 'spotify-embed' ? currentTrack.spotifyUrl : undefined;
+  const spotifyUrl = currentTrack?.source === 'spotify-embed' ? currentTrack.spotifyUrl : undefined;
   const inTracks = selected !== null;
   const rowCount = inTracks ? state.playlist.length : playlists.length;
   const progressRatio =
@@ -410,9 +411,7 @@ const PlaylistsPage = () => {
                         <li key={track.id}>
                           <button
                             type="button"
-                            className={
-                              isActive ? `${styles.row} ${styles.rowActive}` : styles.row
-                            }
+                            className={isActive ? `${styles.row} ${styles.rowActive}` : styles.row}
                             aria-current={isActive ? 'true' : undefined}
                             onMouseEnter={() => {
                               playSound('hover');

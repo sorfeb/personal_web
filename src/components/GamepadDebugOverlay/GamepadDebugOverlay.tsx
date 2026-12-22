@@ -40,8 +40,7 @@ const INTENT_LOG_LENGTH = 8;
  * exists to measure.
  */
 const DebugPanel: React.FC = () => {
-  const { connected, inputMode, subscribeToFrames, subscribeToIntents } =
-    useGamepadContext();
+  const { connected, inputMode, subscribeToFrames, subscribeToIntents } = useGamepadContext();
 
   const idRef = useRef<HTMLSpanElement>(null);
   const buttonRefs = useRef<(HTMLLIElement | null)[]>([]);

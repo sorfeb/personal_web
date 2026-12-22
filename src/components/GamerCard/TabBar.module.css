@@ -47,7 +47,8 @@
     height: 3px;
     border-radius: 0 0 3px 3px;
     background: transparent;
-    transition: background var(--duration-fast) var(--ease-smooth),
+    transition:
+      background var(--duration-fast) var(--ease-smooth),
       box-shadow var(--duration-fast) var(--ease-smooth);
   }
 

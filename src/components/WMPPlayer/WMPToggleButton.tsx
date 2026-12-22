@@ -33,11 +33,7 @@ export const WMPToggleButton = memo(function WMPToggleButton({
     togglePlayer();
   };
 
-  const buttonClasses = [
-    styles.button,
-    styles[variant],
-    className,
-  ].filter(Boolean).join(' ');
+  const buttonClasses = [styles.button, styles[variant], className].filter(Boolean).join(' ');
 
   return (
     <button
@@ -48,9 +44,7 @@ export const WMPToggleButton = memo(function WMPToggleButton({
     >
       {variant !== 'text' && <span className={styles.icon}>🎵</span>}
       {variant !== 'icon' && (
-        <span className={styles.label}>
-          {isVisible ? 'Hide Player' : 'Show Player'}
-        </span>
+        <span className={styles.label}>{isVisible ? 'Hide Player' : 'Show Player'}</span>
       )}
     </button>
   );

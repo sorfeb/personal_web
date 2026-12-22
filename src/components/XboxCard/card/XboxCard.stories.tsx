@@ -16,11 +16,13 @@ const meta: Meta<typeof XboxCard> = {
     layout: 'centered',
     docs: {
       description: {
-        component: 'An interactive Xbox-themed card component with mouse tracking effects, hover sounds, and support for icon or image slideshow display.',
+        component:
+          'An interactive Xbox-themed card component with mouse tracking effects, hover sounds, and support for icon or image slideshow display.',
       },
     },
   },
-  tags: ['autodocs'],  decorators: [
+  tags: ['autodocs'],
+  decorators: [
     (Story) => (
       <VolumeProvider>
         <div style={{ width: '300px', height: '200px' }}>
@@ -47,12 +49,14 @@ const meta: Meta<typeof XboxCard> = {
       control: 'object',
     },
     variant: {
-      description: '`icon` centres an icon above the title; `game` fills the card with cover art and drops the title to the bottom edge',
+      description:
+        '`icon` centres an icon above the title; `game` fills the card with cover art and drops the title to the bottom edge',
       control: 'radio',
       options: ['icon', 'game'],
     },
     artUrl: {
-      description: 'Cover art for the `game` variant. Missing art falls back to a flat brand panel, never to an icon',
+      description:
+        'Cover art for the `game` variant. Missing art falls back to a flat brand panel, never to an icon',
       control: 'text',
     },
   },

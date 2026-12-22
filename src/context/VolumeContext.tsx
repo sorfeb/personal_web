@@ -12,11 +12,7 @@ const VolumeContext = createContext<VolumeContextProps | undefined>(undefined);
 export const VolumeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [volume, setVolume] = useState(0.2);
 
-  return (
-    <VolumeContext.Provider value={{ volume, setVolume }}>
-      {children}
-    </VolumeContext.Provider>
-  );
+  return <VolumeContext.Provider value={{ volume, setVolume }}>{children}</VolumeContext.Provider>;
 };
 
 export const useVolume = (): VolumeContextProps => {

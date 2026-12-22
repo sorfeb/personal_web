@@ -13,7 +13,7 @@ const roomSlugSchema = z
   .max(48)
   .regex(
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    'Slug must be lowercase alphanumeric words separated by single hyphens'
+    'Slug must be lowercase alphanumeric words separated by single hyphens',
   );
 
 export const roomsRouter = createTRPCRouter({
@@ -24,8 +24,7 @@ export const roomsRouter = createTRPCRouter({
    * learn that a room exists by reading the list.
    */
   list: publicProcedure.query(async ({ ctx }) => {
-    const isOwner =
-      Boolean(env.OWNER_USER_ID) && ctx.user?.id === env.OWNER_USER_ID;
+    const isOwner = Boolean(env.OWNER_USER_ID) && ctx.user?.id === env.OWNER_USER_ID;
 
     return await ctx.db.room.findMany({
       where: isOwner ? undefined : { isPublic: true },
@@ -61,8 +60,7 @@ export const roomsRouter = createTRPCRouter({
 
       // A private room is invisible rather than forbidden: replying FORBIDDEN
       // would confirm the slug exists to anyone probing for it.
-      const isOwner =
-        Boolean(env.OWNER_USER_ID) && ctx.user?.id === env.OWNER_USER_ID;
+      const isOwner = Boolean(env.OWNER_USER_ID) && ctx.user?.id === env.OWNER_USER_ID;
 
       if (!room.isPublic && !isOwner) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Room not found' });
@@ -85,7 +83,7 @@ export const roomsRouter = createTRPCRouter({
         name: z.string().trim().min(1).max(64),
         description: z.string().trim().max(200).optional(),
         isPublic: z.boolean().default(true),
-      })
+      }),
     )
     .mutation(async ({ ctx, input }) => {
       const existing = await ctx.db.room.findUnique({

@@ -31,13 +31,15 @@ const RollingCredits: React.FC<RollingCreditsProps> = ({ displayType }) => {
       <div className={styles.creditsContent}>
         <h2>{displayType === 0 ? 'Assets' : 'Technologies'}</h2>
         {itemsToDisplay.map((item, index) => (
-            <p key={index}>
+          <p key={index}>
             {item.startsWith('http://') || item.startsWith('https://') ? (
-              <a href={item} target="_blank" rel="noopener noreferrer">{item}</a>
+              <a href={item} target="_blank" rel="noopener noreferrer">
+                {item}
+              </a>
             ) : (
               item
             )}
-            </p>
+          </p>
         ))}
       </div>
     </div>

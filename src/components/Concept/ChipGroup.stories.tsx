@@ -3,11 +3,7 @@ import React from 'react';
 import ChipGroup from './ChipGroup';
 import ConceptGraphProvider from './ConceptGraphProvider';
 import { VolumeProvider } from '../../context/VolumeContext';
-import {
-  CARD_COLOPHON,
-  CARD_CONCEPT_SOURCES,
-  CARD_INSPIRATIONS,
-} from '../../data/concepts';
+import { CARD_COLOPHON, CARD_CONCEPT_SOURCES, CARD_INSPIRATIONS } from '../../data/concepts';
 
 /**
  * ChipGroup renders concept chips — standalone mentions with contextual

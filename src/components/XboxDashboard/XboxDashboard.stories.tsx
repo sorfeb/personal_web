@@ -39,11 +39,13 @@ const meta: Meta<typeof XboxDashboard> = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'The main dashboard component that displays different sections of Xbox-themed cards with smooth animations and navigation.',
+        component:
+          'The main dashboard component that displays different sections of Xbox-themed cards with smooth animations and navigation.',
       },
     },
   },
-  tags: ['autodocs'],  decorators: [
+  tags: ['autodocs'],
+  decorators: [
     (Story) => (
       <VolumeProvider>
         <div style={{ height: '100vh', backgroundColor: '#0a0a0a' }}>

@@ -23,7 +23,7 @@ export const userRouter = createTRPCRouter({
       z.object({
         name: z.string().min(1).optional(),
         avatar: z.enum(AVAILABLE_AVATARS as [string, ...string[]]).optional(),
-      })
+      }),
     )
     .mutation(async ({ ctx, input }) => {
       return await ctx.db.user.update({
@@ -36,7 +36,7 @@ export const userRouter = createTRPCRouter({
    * Returns a list of available avatars.
    */
   getAvailableAvatars: publicProcedure.query(() => {
-    return AVAILABLE_AVATARS.map(avatar => ({
+    return AVAILABLE_AVATARS.map((avatar) => ({
       id: avatar,
       name: avatar.split('.')[0],
       path: `/assets/avatars/${avatar}`,

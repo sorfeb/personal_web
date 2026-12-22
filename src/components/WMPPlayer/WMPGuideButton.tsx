@@ -15,7 +15,8 @@ import styles from './WMPGuideButton.module.css';
  * Loads the default audio catalog on first click when no playlist is set.
  */
 export const WMPGuideButton = memo(function WMPGuideButton() {
-  const { isVisible, currentPlaylist, hidePlayer, openWithPlaylist, showPlayer } = useWMPPlayerContext();
+  const { isVisible, currentPlaylist, hidePlayer, openWithPlaylist, showPlayer } =
+    useWMPPlayerContext();
   const { playSound } = useAudioManager();
   const [isLoadingPlaylist, setIsLoadingPlaylist] = useState(false);
   const hasFetchedRef = useRef(false);
@@ -63,7 +64,13 @@ export const WMPGuideButton = memo(function WMPGuideButton() {
       onClick={handleClick}
       disabled={isLoadingPlaylist}
       aria-label={isVisible ? 'Hide Music Player' : 'Show Music Player'}
-      title={isLoadingPlaylist ? 'Loading playlist...' : isVisible ? 'Hide Music Player' : 'Show Music Player'}
+      title={
+        isLoadingPlaylist
+          ? 'Loading playlist...'
+          : isVisible
+            ? 'Hide Music Player'
+            : 'Show Music Player'
+      }
     >
       <div className={styles.innerRing}>
         {isLoadingPlaylist ? (
@@ -75,10 +82,7 @@ export const WMPGuideButton = memo(function WMPGuideButton() {
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path
-              d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"
-              fill="currentColor"
-            />
+            <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor" />
           </svg>
         )}
       </div>

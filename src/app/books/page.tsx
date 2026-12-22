@@ -12,11 +12,11 @@ const BooksPage = () => {
       <PageLayout.Body>
         <div className={styles.loadingContainer}>
           <span className={styles.text}>Work In Progress</span>
-            <div className={styles.dots}>
-              <span className={styles.dot}></span>
-              <span className={styles.dot}></span>
-              <span className={styles.dot}></span>
-            </div>
+          <div className={styles.dots}>
+            <span className={styles.dot}></span>
+            <span className={styles.dot}></span>
+            <span className={styles.dot}></span>
+          </div>
         </div>
       </PageLayout.Body>
     </PageLayout>

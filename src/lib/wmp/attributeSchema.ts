@@ -205,10 +205,7 @@ export const ATTRIBUTE_SCHEMA: Record<string, AttributeSpec | AttributeSpec[]> =
 };
 
 /** Pick the schema row that applies to a given element type. */
-export function specFor(
-  attribute: string,
-  elementType: SkinElementType
-): AttributeSpec | null {
+export function specFor(attribute: string, elementType: SkinElementType): AttributeSpec | null {
   const entry = ATTRIBUTE_SCHEMA[attribute];
   if (!entry) return null;
   if (!Array.isArray(entry)) return entry;

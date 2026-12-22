@@ -95,7 +95,7 @@ function ToastNotification({
                 className={`${styles.badgeIcon} ${badge.secondaryIcon ? styles.primary : ''}`}
                 priority
               />
-              
+
               {/* Secondary icon for crossfade animation */}
               {badge.secondaryIcon && (
                 <ImageComponent
@@ -113,14 +113,10 @@ function ToastNotification({
 
         {/* Right: Text Content */}
         <div className={styles.textContent}>
-          <h3 className={`${styles.title} ${isExiting ? styles.exiting : ''}`}>
-            {title}
-          </h3>
-          
+          <h3 className={`${styles.title} ${isExiting ? styles.exiting : ''}`}>{title}</h3>
+
           {subtitle && (
-            <p className={`${styles.subtitle} ${isExiting ? styles.exiting : ''}`}>
-              {subtitle}
-            </p>
+            <p className={`${styles.subtitle} ${isExiting ? styles.exiting : ''}`}>{subtitle}</p>
           )}
         </div>
 

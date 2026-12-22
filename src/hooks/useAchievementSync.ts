@@ -51,7 +51,10 @@ export function useAchievementSync({
     !mergeMutation.isError &&
     (pendingIds.length > 0 || !syncedIds.includes('party-up'));
 
-  useTimeout(() => {
-    mergeMutation.mutate({ ids: unlockedIds });
-  }, shouldSync ? 1000 : null);
+  useTimeout(
+    () => {
+      mergeMutation.mutate({ ids: unlockedIds });
+    },
+    shouldSync ? 1000 : null,
+  );
 }

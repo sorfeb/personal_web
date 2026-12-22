@@ -146,7 +146,8 @@
   cursor: pointer;
   user-select: none;
   box-shadow: var(--shadow-glow-green), var(--shadow-inset-light);
-  transition: transform var(--duration-normal) var(--ease-smooth),
+  transition:
+    transform var(--duration-normal) var(--ease-smooth),
     box-shadow var(--duration-normal) var(--ease-smooth),
     filter var(--duration-normal) var(--ease-smooth);
 }

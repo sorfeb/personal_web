@@ -88,9 +88,7 @@ interface WMPPlayerProviderProps {
 export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [position, setPositionState] = useState<{ x: number; y: number }>(
-    getDefaultPosition()
-  );
+  const [position, setPositionState] = useState<{ x: number; y: number }>(getDefaultPosition());
   const [currentPlaylist, setCurrentPlaylist] = useState<Track[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   /*
@@ -255,14 +253,10 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
       setPosition,
       openWithPlaylist,
       setSkinId,
-    ]
+    ],
   );
 
-  return (
-    <WMPPlayerContext.Provider value={value}>
-      {children}
-    </WMPPlayerContext.Provider>
-  );
+  return <WMPPlayerContext.Provider value={value}>{children}</WMPPlayerContext.Provider>;
 };
 
 /**

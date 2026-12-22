@@ -352,9 +352,7 @@ function chipSectionToSource(section: CardChipSection): ConceptSource {
   return {
     id: section.id,
     label: section.label,
-    texts: section.chips.flatMap((chip) =>
-      chip.note ? [chip.label, chip.note] : [chip.label],
-    ),
+    texts: section.chips.flatMap((chip) => (chip.note ? [chip.label, chip.note] : [chip.label])),
   };
 }
 

@@ -41,20 +41,18 @@ export const lastfmRouter = createTRPCRouter({
    * enrichment job (scripts/enrich-lastfm.ts) is responsible for populating
    * rows, never the request path.
    */
-  getTrack: publicProcedure
-    .input(trackQuerySchema)
-    .query(async ({ ctx, input }) => {
-      const row = await ctx.db.lastfmTrack.findUnique({
-        where: {
-          artistKey_trackKey: {
-            artistKey: normalizeKey(input.artist),
-            trackKey: normalizeKey(input.track),
-          },
+  getTrack: publicProcedure.input(trackQuerySchema).query(async ({ ctx, input }) => {
+    const row = await ctx.db.lastfmTrack.findUnique({
+      where: {
+        artistKey_trackKey: {
+          artistKey: normalizeKey(input.artist),
+          trackKey: normalizeKey(input.track),
         },
-      });
-      if (!row) return null;
-      return toEnriched(row);
-    }),
+      },
+    });
+    if (!row) return null;
+    return toEnriched(row);
+  }),
 
   /**
    * Batch cache lookup for the vibe-map viz: pass the playlist's tracks,
@@ -65,7 +63,7 @@ export const lastfmRouter = createTRPCRouter({
     .input(
       z.object({
         tracks: z.array(trackQuerySchema).min(1).max(500),
-      })
+      }),
     )
     .query(async ({ ctx, input }) => {
       const keys = input.tracks.map((t) => ({
@@ -86,9 +84,7 @@ export const lastfmRouter = createTRPCRouter({
         },
       });
 
-      const byKey = new Map(
-        rows.map((r) => [`${r.artistKey}|${r.trackKey}`, r])
-      );
+      const byKey = new Map(rows.map((r) => [`${r.artistKey}|${r.trackKey}`, r]));
 
       const results: Record<string, EnrichedTrack | MissingTrack> = {};
       for (const k of keys) {
@@ -168,4 +164,3 @@ function coerceJsonArray<T>(value: Prisma.JsonValue | null): T[] {
   if (!Array.isArray(value)) return [];
   return value as unknown as T[];
 }
-

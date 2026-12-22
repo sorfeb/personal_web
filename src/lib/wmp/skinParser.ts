@@ -148,8 +148,7 @@ function parseView(node: WmsNode): SkinView {
     height: parseInt(node.attrs.get('height') ?? '0', 10) || 0,
     backgroundColor: node.attrs.get('backgroundcolor'),
     titleBar: node.attrs.get('titlebar') === 'true',
-    resizable:
-      node.attrs.get('resizable') === 'true' || node.attrs.get('resizeable') === 'true',
+    resizable: node.attrs.get('resizable') === 'true' || node.attrs.get('resizeable') === 'true',
     scriptFile: node.attrs.get('scriptfile'),
     elements: [],
   };
@@ -214,10 +213,7 @@ export async function loadSkin(manifestUrl: string): Promise<SkinDefinition> {
 }
 
 /** Depth-first search for an element by id. */
-export function findElementById(
-  skinDef: SkinDefinition,
-  id: string
-): SkinElement | null {
+export function findElementById(skinDef: SkinDefinition, id: string): SkinElement | null {
   function search(elements: SkinElement[]): SkinElement | null {
     for (const element of elements) {
       if (element.id === id) return element;
@@ -231,10 +227,7 @@ export function findElementById(
 }
 
 /** Every element of a given type, depth-first. */
-export function getElementsByType(
-  skinDef: SkinDefinition,
-  type: SkinElementType
-): SkinElement[] {
+export function getElementsByType(skinDef: SkinDefinition, type: SkinElementType): SkinElement[] {
   const results: SkinElement[] = [];
 
   function search(elements: SkinElement[]): void {
@@ -249,10 +242,7 @@ export function getElementsByType(
 }
 
 /** Walk every element in a view, depth-first. */
-export function walkElements(
-  elements: SkinElement[],
-  visit: (element: SkinElement) => void
-): void {
+export function walkElements(elements: SkinElement[], visit: (element: SkinElement) => void): void {
   for (const element of elements) {
     visit(element);
     if (element.children) walkElements(element.children, visit);

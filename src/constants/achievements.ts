@@ -24,21 +24,58 @@ export interface AchievementDef {
 
 export const ACHIEVEMENTS = [
   { id: 'first-boot', title: 'First Boot', subtitle: 'Powered on the dashboard', score: 5 },
-  { id: 'blade-runner', title: 'Blade Runner', subtitle: 'Cycled through every dashboard blade', score: 10 },
-  { id: 'channel-surfer', title: 'Channel Surfer', subtitle: 'Visited 5 different channels', score: 10 },
-  { id: 'completionist', title: 'Completionist', subtitle: 'Explored every corner of the site', score: 50 },
+  {
+    id: 'blade-runner',
+    title: 'Blade Runner',
+    subtitle: 'Cycled through every dashboard blade',
+    score: 10,
+  },
+  {
+    id: 'channel-surfer',
+    title: 'Channel Surfer',
+    subtitle: 'Visited 5 different channels',
+    score: 10,
+  },
+  {
+    id: 'completionist',
+    title: 'Completionist',
+    subtitle: 'Explored every corner of the site',
+    score: 50,
+  },
   { id: 'plug-and-play', title: 'Plug and Play', subtitle: 'Connected a controller', score: 20 },
   { id: 'party-up', title: 'Party Up', subtitle: 'Signed in with GitHub', score: 20 },
-  { id: 'leave-your-mark', title: 'Leave Your Mark', subtitle: 'Posted a message in the chatroom', score: 20 },
+  {
+    id: 'leave-your-mark',
+    title: 'Leave Your Mark',
+    subtitle: 'Posted a message in the chatroom',
+    score: 20,
+  },
   { id: 'business-time', title: 'Business Time', subtitle: 'Saved the contact card', score: 10 },
-  { id: 'full-dossier', title: 'Full Dossier', subtitle: 'Read every gamercard section', score: 10 },
+  {
+    id: 'full-dossier',
+    title: 'Full Dossier',
+    subtitle: 'Read every gamercard section',
+    score: 10,
+  },
   { id: 'now-playing', title: 'Now Playing', subtitle: 'Fired up the media player', score: 10 },
   { id: 'deep-cuts', title: 'Deep Cuts', subtitle: 'Opened the playlist drawer', score: 5 },
   { id: 'scanline-purist', title: 'Scanline Purist', subtitle: 'Toggled the CRT filter', score: 5 },
   { id: 'fresh-coat', title: 'Fresh Coat', subtitle: 'Changed the dashboard theme', score: 5 },
   { id: 'new-you', title: 'A Whole New You', subtitle: 'Changed your gamer picture', score: 10 },
-  { id: 'dev-mode', title: 'Entering Dev Mode', subtitle: 'Found the gamepad debug overlay', score: 20, secret: true },
-  { id: 'headhunter', title: 'Headhunted', subtitle: 'Took the recruiter shortcut', score: 10, secret: true },
+  {
+    id: 'dev-mode',
+    title: 'Entering Dev Mode',
+    subtitle: 'Found the gamepad debug overlay',
+    score: 20,
+    secret: true,
+  },
+  {
+    id: 'headhunter',
+    title: 'Headhunted',
+    subtitle: 'Took the recruiter shortcut',
+    score: 10,
+    secret: true,
+  },
 ] as const satisfies readonly AchievementDef[];
 
 export type AchievementId = (typeof ACHIEVEMENTS)[number]['id'];
@@ -54,7 +91,7 @@ export const ACHIEVEMENT_LIST: readonly AchievementEntry[] = ACHIEVEMENTS;
 export const ACHIEVEMENT_IDS = ACHIEVEMENTS.map((a) => a.id) as [AchievementId, ...AchievementId[]];
 
 export const ACHIEVEMENT_MAP: Record<AchievementId, AchievementDef> = Object.fromEntries(
-  ACHIEVEMENTS.map((a) => [a.id, a])
+  ACHIEVEMENTS.map((a) => [a.id, a]),
 ) as Record<AchievementId, AchievementDef>;
 
 export const TOTAL_GAMERSCORE = ACHIEVEMENTS.reduce((sum, a) => sum + a.score, 0);

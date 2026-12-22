@@ -40,7 +40,8 @@ export interface ChangelogRelease {
 }
 
 // Groups: 1 = linked version, 2 = compare URL, 3 = plain version, 4 = date
-const RELEASE_HEADING = /^##\s+(?:\[(\d+\.\d+\.\d+[^\]]*)\]\(([^)]+)\)|(\d+\.\d+\.\d+\S*))(?:\s+\((\d{4}-\d{2}-\d{2})\))?/;
+const RELEASE_HEADING =
+  /^##\s+(?:\[(\d+\.\d+\.\d+[^\]]*)\]\(([^)]+)\)|(\d+\.\d+\.\d+\S*))(?:\s+\((\d{4}-\d{2}-\d{2})\))?/;
 const SECTION_HEADING = /^###\s+(.+)$/;
 const BULLET = /^\*\s+(.*)$/;
 const SCOPE_PREFIX = /^\*\*([^*]+):\*\*\s*/;

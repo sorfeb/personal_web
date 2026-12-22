@@ -33,11 +33,9 @@ function fail(message: string): void {
 
 /** Read a manifest off disk exactly as the browser loader would decode it. */
 function readManifest(skinId: string, manifest: string): string {
-  const bytes = readFileSync(
-    join(__dirname, '..', 'public', 'assets', 'skins', skinId, manifest)
-  );
+  const bytes = readFileSync(join(__dirname, '..', 'public', 'assets', 'skins', skinId, manifest));
   return decodeSkinText(
-    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
   );
 }
 
@@ -59,9 +57,7 @@ function checkSkinParses(skinId: string, manifest: string): SkinDefinition | nul
   }
 
   if (definition.view.width <= 0 || definition.view.height <= 0) {
-    fail(
-      `[${skinId}] main view has no size (${definition.view.width}x${definition.view.height})`
-    );
+    fail(`[${skinId}] main view has no size (${definition.view.width}x${definition.view.height})`);
   }
 
   const elements = collect(definition);
@@ -70,7 +66,7 @@ function checkSkinParses(skinId: string, manifest: string): SkinDefinition | nul
   }
 
   const hasTransport = elements.some(
-    (element) => element.type === 'playelement' || element.type === 'pausebutton'
+    (element) => element.type === 'playelement' || element.type === 'pausebutton',
   );
   if (!hasTransport) {
     fail(`[${skinId}] no play/pause element found`);
@@ -80,7 +76,7 @@ function checkSkinParses(skinId: string, manifest: string): SkinDefinition | nul
     `[${skinId}] theme=${JSON.stringify(definition.theme.id)} ` +
       `views=${definition.views.length} ` +
       `size=${definition.view.width}x${definition.view.height} ` +
-      `elements=${elements.length}`
+      `elements=${elements.length}`,
   );
 
   return definition;
@@ -116,11 +112,11 @@ function checkLayoutResolves(skinId: string, definition: SkinDefinition): void {
   // An expression that resolved produces a coordinate; one that did not falls
   // back to 0, which is also what the old renderer produced for all of them.
   const resolved = expressions.filter(
-    ({ element, axis }) => (element.resolved?.[axis] ?? 0) !== 0
+    ({ element, axis }) => (element.resolved?.[axis] ?? 0) !== 0,
   ).length;
 
   console.log(
-    `[${skinId}] jscript positions: ${resolved}/${expressions.length} resolved to a coordinate`
+    `[${skinId}] jscript positions: ${resolved}/${expressions.length} resolved to a coordinate`,
   );
 
   if (resolved === 0) {
@@ -132,9 +128,10 @@ function checkLayoutResolves(skinId: string, definition: SkinDefinition): void {
 function checkHeadspaceRegions(definition: SkinDefinition): void {
   // The exact keys WMPPlayer.createClickHandlers registers.
   const handlers = new Map<string, () => void>(
-    ['playelement', 'stopelement', 'nextelement', 'prevelement', 'minimize', 'close'].map(
-      (key) => [key, () => {}]
-    )
+    ['playelement', 'stopelement', 'nextelement', 'prevelement', 'minimize', 'close'].map((key) => [
+      key,
+      () => {},
+    ]),
   );
 
   // Bounds scanning is irrelevant to id/handler resolution; empty pixel data
@@ -150,16 +147,14 @@ function checkHeadspaceRegions(definition: SkinDefinition): void {
     if (element.type === 'buttongroup') groups.push(element);
   });
 
-  const regions = groups.flatMap((group) =>
-    parseButtonGroup(group, stubImageData, handlers)
-  );
+  const regions = groups.flatMap((group) => parseButtonGroup(group, stubImageData, handlers));
 
   console.log('headspace regions:');
   for (const region of regions) {
     console.log(
       `  id=${JSON.stringify(region.id)} ` +
         `toolTip=${JSON.stringify(region.toolTip)} ` +
-        `handler=${region.onClick ? 'YES' : 'NO'}`
+        `handler=${region.onClick ? 'YES' : 'NO'}`,
     );
   }
 

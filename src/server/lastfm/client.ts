@@ -19,7 +19,12 @@ function getApiKey(): string {
 // Coerce empty objects to empty arrays before validating.
 const emptyObjectToEmptyArray = <T>(schema: z.ZodType<T[]>) =>
   z.preprocess((val) => {
-    if (val && typeof val === 'object' && !Array.isArray(val) && Object.keys(val as object).length === 0) {
+    if (
+      val &&
+      typeof val === 'object' &&
+      !Array.isArray(val) &&
+      Object.keys(val as object).length === 0
+    ) {
       return [];
     }
     return val;
@@ -41,7 +46,7 @@ const trackInfoSchema = z.object({
     toptags: z
       .object({
         tag: emptyObjectToEmptyArray(
-          z.array(z.object({ name: z.string(), url: z.string().optional() }))
+          z.array(z.object({ name: z.string(), url: z.string().optional() })),
         ),
       })
       .optional(),
@@ -56,8 +61,8 @@ const trackTopTagsSchema = z.object({
           name: z.string(),
           count: z.coerce.number().default(0),
           url: z.string().optional(),
-        })
-      )
+        }),
+      ),
     ),
   }),
 });
@@ -72,14 +77,16 @@ const trackSimilarSchema = z.object({
           mbid: z.string().optional(),
           url: z.string().optional(),
           artist: z.object({ name: z.string(), mbid: z.string().optional() }),
-        })
-      )
+        }),
+      ),
     ),
   }),
 });
 
 export type LastfmTopTag = z.infer<typeof trackTopTagsSchema>['toptags']['tag'][number];
-export type LastfmSimilarTrack = z.infer<typeof trackSimilarSchema>['similartracks']['track'][number];
+export type LastfmSimilarTrack = z.infer<
+  typeof trackSimilarSchema
+>['similartracks']['track'][number];
 export type LastfmTrackInfo = z.infer<typeof trackInfoSchema>['track'];
 
 type FetchParams = Record<string, string>;
@@ -87,7 +94,7 @@ type FetchParams = Record<string, string>;
 async function callLastfm<T>(
   method: string,
   params: FetchParams,
-  schema: z.ZodType<T>
+  schema: z.ZodType<T>,
 ): Promise<T> {
   const url = new URL(LASTFM_BASE_URL);
   url.searchParams.set('method', method);
@@ -142,7 +149,7 @@ export async function getTrackInfo(query: TrackQuery): Promise<LastfmTrackInfo> 
       track: query.track,
       autocorrect: query.autocorrect === false ? '0' : '1',
     },
-    trackInfoSchema
+    trackInfoSchema,
   );
   return data.track;
 }
@@ -155,13 +162,13 @@ export async function getTrackTopTags(query: TrackQuery): Promise<LastfmTopTag[]
       track: query.track,
       autocorrect: query.autocorrect === false ? '0' : '1',
     },
-    trackTopTagsSchema
+    trackTopTagsSchema,
   );
   return data.toptags.tag;
 }
 
 export async function getTrackSimilar(
-  query: TrackQuery & { limit?: number }
+  query: TrackQuery & { limit?: number },
 ): Promise<LastfmSimilarTrack[]> {
   const params: FetchParams = {
     artist: query.artist,
@@ -179,9 +186,5 @@ export async function getTrackSimilar(
  * "Beyoncé" and "Beyonce" hit the same cache row.
  */
 export function normalizeKey(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return value.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }

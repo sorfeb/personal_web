@@ -50,9 +50,7 @@ function createPrismaClient(): PrismaClient {
 
   const prismaClient = new PrismaClient({
     adapter,
-    log: process.env.NODE_ENV === 'development'
-      ? ['error', 'warn']
-      : ['error'],
+    log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
     errorFormat: 'pretty',
   });
 

@@ -1,2 +1,4 @@
 * text=auto eol=lf
 pnpm-lock.yaml linguist-generated=true
+# Third-party WMP skin sources, parsed at runtime: keep their bytes.
+public/assets/skins/** -text

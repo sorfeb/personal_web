@@ -23,11 +23,7 @@
 /* Collapsible control panel */
 .controlPanel {
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    hsl(0deg 0% 8% / 85%) 0%,
-    hsl(0deg 0% 5% / 90%) 100%
-  );
+  background: linear-gradient(180deg, hsl(0deg 0% 8% / 85%) 0%, hsl(0deg 0% 5% / 90%) 100%);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid hsl(0deg 0% 30% / 50%);
   box-shadow:
@@ -102,12 +98,7 @@
 .pullTabLine {
   flex: 1;
   height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    hsl(0deg 0% 40%) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg, transparent 0%, hsl(0deg 0% 40%) 50%, transparent 100%);
   border-radius: 1px;
 }
 
@@ -137,11 +128,7 @@
   align-items: center;
   gap: var(--spacing-2);
   padding: var(--spacing-2) var(--spacing-3);
-  background: linear-gradient(
-    135deg,
-    hsl(45deg 80% 40% / 15%) 0%,
-    hsl(45deg 80% 30% / 10%) 100%
-  );
+  background: linear-gradient(135deg, hsl(45deg 80% 40% / 15%) 0%, hsl(45deg 80% 30% / 10%) 100%);
   border: 1px solid hsl(45deg 80% 50% / 30%);
   border-radius: var(--radius-sm);
   overflow: hidden;

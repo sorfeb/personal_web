@@ -27,12 +27,12 @@
   z-index: 40;
 }
 
-.bladeSide[data-side="left"] {
+.bladeSide[data-side='left'] {
   right: 100%;
   width: 200px;
 }
 
-.bladeSide[data-side="right"] {
+.bladeSide[data-side='right'] {
   left: 100%;
   width: 200px;
 }

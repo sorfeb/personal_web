@@ -9,10 +9,7 @@ const BodyScrollLockDemo = ({ withEscapeHandler }: { withEscapeHandler: boolean 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Use the hook - locks scroll when modal is open
-  useBodyScrollLock(
-    isModalOpen,
-    withEscapeHandler ? () => setIsModalOpen(false) : undefined
-  );
+  useBodyScrollLock(isModalOpen, withEscapeHandler ? () => setIsModalOpen(false) : undefined);
 
   return (
     <div style={{ padding: '20px' }}>
@@ -40,8 +37,8 @@ const BodyScrollLockDemo = ({ withEscapeHandler }: { withEscapeHandler: boolean 
       {/* Filler content to make page scrollable */}
       {Array.from({ length: 50 }).map((_, i) => (
         <p key={i} style={{ marginBottom: '20px', lineHeight: '1.6' }}>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor 
-          incididunt ut labore et dolore magna aliqua. Scroll down to see more content.
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt
+          ut labore et dolore magna aliqua. Scroll down to see more content.
         </p>
       ))}
 
@@ -79,9 +76,7 @@ const BodyScrollLockDemo = ({ withEscapeHandler }: { withEscapeHandler: boolean 
             }}
           >
             <h2 style={{ marginTop: 0 }}>Modal Content</h2>
-            <p>
-              The background scroll is now locked! Try scrolling with:
-            </p>
+            <p>The background scroll is now locked! Try scrolling with:</p>
             <ul>
               <li>Mouse wheel</li>
               <li>Touch gestures (on mobile)</li>
@@ -91,7 +86,7 @@ const BodyScrollLockDemo = ({ withEscapeHandler }: { withEscapeHandler: boolean 
               <li>Spacebar</li>
             </ul>
             <p>
-              {withEscapeHandler 
+              {withEscapeHandler
                 ? 'Press ESC or click outside to close the modal.'
                 : 'Click outside to close the modal.'}
             </p>

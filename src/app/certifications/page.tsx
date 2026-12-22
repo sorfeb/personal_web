@@ -15,10 +15,22 @@ const CertificationsPage = () => {
             {certifications.map((cert, index) => (
               <div key={index} className={styles.card}>
                 <h3>{cert.name}</h3>
-                <p><strong>Issuer:</strong> {cert.issuer}</p>
-                <p><strong>Issued:</strong> {cert.issued_date}</p>
-                {cert.expiry_date && <p><strong>Expiry:</strong> {cert.expiry_date}</p>}
-                <p><a href={cert.url} target="_blank" rel="noopener noreferrer">View Credential</a></p>
+                <p>
+                  <strong>Issuer:</strong> {cert.issuer}
+                </p>
+                <p>
+                  <strong>Issued:</strong> {cert.issued_date}
+                </p>
+                {cert.expiry_date && (
+                  <p>
+                    <strong>Expiry:</strong> {cert.expiry_date}
+                  </p>
+                )}
+                <p>
+                  <a href={cert.url} target="_blank" rel="noopener noreferrer">
+                    View Credential
+                  </a>
+                </p>
               </div>
             ))}
           </div>

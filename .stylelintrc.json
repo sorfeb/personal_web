@@ -1,26 +1,26 @@
 {
-  "extends": [
-    "stylelint-config-standard",
-    "stylelint-config-css-modules"
-  ],
-  "plugins": [
-    "stylelint-declaration-strict-value",
-    "stylelint-value-no-unknown-custom-properties"
-  ],
+  "extends": ["stylelint-config-standard", "stylelint-config-css-modules"],
+  "plugins": ["stylelint-declaration-strict-value", "stylelint-value-no-unknown-custom-properties"],
   "reportNeedlessDisables": true,
   "rules": {
     "selector-class-pattern": null,
     "keyframes-name-pattern": null,
     "no-descending-specificity": null,
 
-    "color-no-hex": [true, {
-      "severity": "warning",
-      "message": "Use a color token: var(--color-*) from design-tokens.css"
-    }],
-    "color-named": ["never", {
-      "severity": "warning",
-      "message": "Use a color token: var(--color-*) from design-tokens.css"
-    }],
+    "color-no-hex": [
+      true,
+      {
+        "severity": "warning",
+        "message": "Use a color token: var(--color-*) from design-tokens.css"
+      }
+    ],
+    "color-named": [
+      "never",
+      {
+        "severity": "warning",
+        "message": "Use a color token: var(--color-*) from design-tokens.css"
+      }
+    ],
     "function-disallowed-list": [
       ["rgb", "rgba", "hsl", "hsla", "hwb"],
       {
@@ -32,17 +32,30 @@
     "scale-unlimited/declaration-strict-value": [
       ["/color$/", "fill", "stroke", "border-radius"],
       {
-        "ignoreValues": ["currentColor", "transparent", "inherit", "initial", "unset", "none", "0", "50%", "100%"],
+        "ignoreValues": [
+          "currentColor",
+          "transparent",
+          "inherit",
+          "initial",
+          "unset",
+          "none",
+          "0",
+          "50%",
+          "100%"
+        ],
         "expandShorthand": true,
         "severity": "warning",
         "message": "Use a design token: ${property} must be var(--*)"
       }
     ],
 
-    "csstools/value-no-unknown-custom-properties": [true, {
-      "importFrom": ["src/app/design-tokens.css"],
-      "severity": "warning"
-    }]
+    "csstools/value-no-unknown-custom-properties": [
+      true,
+      {
+        "importFrom": ["src/app/design-tokens.css"],
+        "severity": "warning"
+      }
+    ]
   },
   "overrides": [
     {

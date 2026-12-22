@@ -1,7 +1,11 @@
 'use client';
 
 import React, { createContext, useContext, useState, useMemo, useCallback, ReactNode } from 'react';
-import type { BackgroundConfig, AnimationLayerId, AnimationLayerState } from '../components/Background/types';
+import type {
+  BackgroundConfig,
+  AnimationLayerId,
+  AnimationLayerState,
+} from '../components/Background/types';
 import { backgrounds, getBackgroundById, getDefaultBackground } from '../data/backgrounds';
 import { useMountEffect } from '../hooks';
 
@@ -39,24 +43,28 @@ interface BackgroundProviderProps {
 }
 
 export const BackgroundProvider: React.FC<BackgroundProviderProps> = ({ children }) => {
-  const [currentBackground, setCurrentBackground] = useState<BackgroundConfig>(getDefaultBackground());
+  const [currentBackground, setCurrentBackground] =
+    useState<BackgroundConfig>(getDefaultBackground());
   const [animationLayers, setAnimationLayers] = useState<AnimationLayerState[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   /**
    * Initialize animation layer states from background config
    */
-  const initializeAnimationLayers = useCallback((background: BackgroundConfig, savedStates?: AnimationLayerState[]) => {
-    const layers: AnimationLayerState[] = background.animations.map((anim) => {
-      // Check if we have a saved state for this layer
-      const savedState = savedStates?.find((s) => s.id === anim.id);
-      return {
-        id: anim.id as AnimationLayerId,
-        enabled: savedState?.enabled ?? anim.enabled,
-      };
-    });
-    setAnimationLayers(layers);
-  }, []);
+  const initializeAnimationLayers = useCallback(
+    (background: BackgroundConfig, savedStates?: AnimationLayerState[]) => {
+      const layers: AnimationLayerState[] = background.animations.map((anim) => {
+        // Check if we have a saved state for this layer
+        const savedState = savedStates?.find((s) => s.id === anim.id);
+        return {
+          id: anim.id as AnimationLayerId,
+          enabled: savedState?.enabled ?? anim.enabled,
+        };
+      });
+      setAnimationLayers(layers);
+    },
+    [],
+  );
 
   /**
    * Load saved preferences from localStorage on mount.
@@ -108,63 +116,70 @@ export const BackgroundProvider: React.FC<BackgroundProviderProps> = ({ children
   /**
    * Switch to a different background
    */
-  const setBackground = useCallback((backgroundId: string) => {
-    const background = getBackgroundById(backgroundId);
+  const setBackground = useCallback(
+    (backgroundId: string) => {
+      const background = getBackgroundById(backgroundId);
 
-    if (!background) {
-      console.error(`Background "${backgroundId}" not found`);
-      return;
-    }
+      if (!background) {
+        console.error(`Background "${backgroundId}" not found`);
+        return;
+      }
 
-    setCurrentBackground(background);
+      setCurrentBackground(background);
 
-    // Re-initialize animation layers for new background
-    // Try to preserve user's enabled/disabled states for matching layer IDs
-    setAnimationLayers((prevLayers) => {
-      const newLayers = background.animations.map((anim) => {
-        const existingState = prevLayers.find((l) => l.id === anim.id);
-        return {
-          id: anim.id as AnimationLayerId,
-          enabled: existingState?.enabled ?? anim.enabled,
-        };
+      // Re-initialize animation layers for new background
+      // Try to preserve user's enabled/disabled states for matching layer IDs
+      setAnimationLayers((prevLayers) => {
+        const newLayers = background.animations.map((anim) => {
+          const existingState = prevLayers.find((l) => l.id === anim.id);
+          return {
+            id: anim.id as AnimationLayerId,
+            enabled: existingState?.enabled ?? anim.enabled,
+          };
+        });
+        saveAnimationLayers(newLayers);
+        return newLayers;
       });
-      saveAnimationLayers(newLayers);
-      return newLayers;
-    });
 
-    // Persist background selection
-    try {
-      localStorage.setItem(BACKGROUND_STORAGE_KEY, backgroundId);
-    } catch (error) {
-      console.error('Failed to save background preference:', error);
-    }
-  }, [saveAnimationLayers]);
+      // Persist background selection
+      try {
+        localStorage.setItem(BACKGROUND_STORAGE_KEY, backgroundId);
+      } catch (error) {
+        console.error('Failed to save background preference:', error);
+      }
+    },
+    [saveAnimationLayers],
+  );
 
   /**
    * Toggle animation layer on/off
    */
-  const toggleAnimationLayer = useCallback((layerId: AnimationLayerId) => {
-    setAnimationLayers((prev) => {
-      const updated = prev.map((layer) =>
-        layer.id === layerId ? { ...layer, enabled: !layer.enabled } : layer
-      );
-      saveAnimationLayers(updated);
-      return updated;
-    });
-  }, [saveAnimationLayers]);
+  const toggleAnimationLayer = useCallback(
+    (layerId: AnimationLayerId) => {
+      setAnimationLayers((prev) => {
+        const updated = prev.map((layer) =>
+          layer.id === layerId ? { ...layer, enabled: !layer.enabled } : layer,
+        );
+        saveAnimationLayers(updated);
+        return updated;
+      });
+    },
+    [saveAnimationLayers],
+  );
 
   /**
    * Set animation layer state directly
    */
-  const setAnimationLayerEnabled = useCallback((layerId: AnimationLayerId, enabled: boolean) => {
-    setAnimationLayers((prev) => {
-      const updated = prev.map((layer) =>
-        layer.id === layerId ? { ...layer, enabled } : layer
-      );
-      saveAnimationLayers(updated);
-      return updated;
-    });
-  }, [saveAnimationLayers]);
+  const setAnimationLayerEnabled = useCallback(
+    (layerId: AnimationLayerId, enabled: boolean) => {
+      setAnimationLayers((prev) => {
+        const updated = prev.map((layer) => (layer.id === layerId ? { ...layer, enabled } : layer));
+        saveAnimationLayers(updated);
+        return updated;
+      });
+    },
+    [saveAnimationLayers],
+  );
 
   const value: BackgroundContextType = useMemo(
     () => ({
@@ -175,14 +190,17 @@ export const BackgroundProvider: React.FC<BackgroundProviderProps> = ({ children
       setAnimationLayerEnabled,
       isLoading,
     }),
-    [currentBackground, setBackground, animationLayers, toggleAnimationLayer, setAnimationLayerEnabled, isLoading]
+    [
+      currentBackground,
+      setBackground,
+      animationLayers,
+      toggleAnimationLayer,
+      setAnimationLayerEnabled,
+      isLoading,
+    ],
   );
 
-  return (
-    <BackgroundContext.Provider value={value}>
-      {children}
-    </BackgroundContext.Provider>
-  );
+  return <BackgroundContext.Provider value={value}>{children}</BackgroundContext.Provider>;
 };
 
 /**

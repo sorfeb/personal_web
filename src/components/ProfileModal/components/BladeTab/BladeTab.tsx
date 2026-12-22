@@ -8,13 +8,7 @@ import styles from './BladeTab.module.css';
 
 const PEEK_AMOUNT = 12; // How much each tab peeks out from behind the next
 
-const BladeTab = memo<BladeTabProps>(({
-  page,
-  side,
-  stackIndex,
-  totalInStack,
-  onClick,
-}) => {
+const BladeTab = memo<BladeTabProps>(({ page, side, stackIndex, totalInStack, onClick }) => {
   const { playSound } = useAudioManager();
 
   // Calculate horizontal offset for x-axis stacking
@@ -29,9 +23,7 @@ const BladeTab = memo<BladeTabProps>(({
   };
 
   // Position style based on side
-  const positionStyle = side === 'left'
-    ? { right: horizontalOffset }
-    : { left: horizontalOffset };
+  const positionStyle = side === 'left' ? { right: horizontalOffset } : { left: horizontalOffset };
 
   return (
     <motion.div

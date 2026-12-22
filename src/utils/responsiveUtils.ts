@@ -2,7 +2,7 @@
  * Utility functions for responsive design calculations
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 export interface ResponsiveBreakpoints {
   mobile: number;
@@ -30,15 +30,15 @@ export const useMediaQuery = (query: string, defaultValue: boolean = false): boo
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    
+
     const mediaQuery = window.matchMedia(query);
-    
+
     // Set initial value
     setMatches(mediaQuery.matches);
-    
+
     // Create event listener
     const handler = (event: MediaQueryListEvent) => setMatches(event.matches);
-    
+
     // Add listener (use the modern API)
     mediaQuery.addEventListener('change', handler);
     return () => mediaQuery.removeEventListener('change', handler);
@@ -59,10 +59,10 @@ export const useIsMobile = (breakpoint: number = 768): boolean => {
  * This should only be used in useEffect or event handlers, not during initial render
  */
 export const calculateItemsPerRow = (
-  breakpoints: ResponsiveBreakpoints = DEFAULT_BREAKPOINTS
+  breakpoints: ResponsiveBreakpoints = DEFAULT_BREAKPOINTS,
 ): number => {
-    const width = window.innerWidth;
-  
+  const width = window.innerWidth;
+
   if (width >= breakpoints.desktop) return 6;
   if (width >= breakpoints.large) return 5;
   if (width >= breakpoints.medium) return 4;
@@ -74,16 +74,13 @@ export const calculateItemsPerRow = (
  * Groups items into rows based on items per row calculation
  * Use a default itemsPerRow value to avoid hydration issues
  */
-export const groupItemsIntoRows = <T>(
-  items: T[], 
-  itemsPerRow: number = 4 
-): T[][] => {
+export const groupItemsIntoRows = <T>(items: T[], itemsPerRow: number = 4): T[][] => {
   const rows: T[][] = [];
-  
+
   for (let i = 0; i < items.length; i += itemsPerRow) {
     rows.push(items.slice(i, i + itemsPerRow));
   }
-  
+
   return rows;
 };
 
@@ -91,23 +88,23 @@ export const groupItemsIntoRows = <T>(
  * Hook for responsive calculations that avoids hydration issues
  */
 export const useResponsiveItemsPerRow = (
-  breakpoints: ResponsiveBreakpoints = DEFAULT_BREAKPOINTS
+  breakpoints: ResponsiveBreakpoints = DEFAULT_BREAKPOINTS,
 ) => {
   const [itemsPerRow, setItemsPerRow] = useState(4); // Default for SSR
-  
+
   useEffect(() => {
     const updateItemsPerRow = () => {
       setItemsPerRow(calculateItemsPerRow(breakpoints));
     };
-    
+
     // Set initial value
     updateItemsPerRow();
-    
+
     // Listen for resize events
     window.addEventListener('resize', updateItemsPerRow);
-    
+
     return () => window.removeEventListener('resize', updateItemsPerRow);
   }, [breakpoints]);
-  
+
   return itemsPerRow;
 };

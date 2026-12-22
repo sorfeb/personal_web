@@ -5,12 +5,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import type {
-  SkinDefinition,
-  SkinAssets,
-  ClickableRegion,
-  WMPPlayerState,
-} from '@/types/wmp';
+import type { SkinDefinition, SkinAssets, ClickableRegion, WMPPlayerState } from '@/types/wmp';
 import { buildPlayerModel } from '@/lib/wmp/playerModel';
 import { WMPSubview } from './WMPSubview';
 import styles from './WMPCanvas.module.css';

@@ -50,7 +50,6 @@ const CarouselItem: React.FC<CarouselItemProps> = ({
     onClick();
   };
 
-
   const renderContent = () => {
     // Animation preview for animation layers - contained preview versions
     if (animationType) {

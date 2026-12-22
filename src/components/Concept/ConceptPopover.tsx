@@ -82,25 +82,16 @@ const ConceptPopover: React.FC<ConceptPopoverProps> = ({
     >
       <div className={styles.header}>
         <span className={styles.meta}>{meta}</span>
-        <button
-          type="button"
-          className={styles.close}
-          aria-label="Close"
-          onClick={onClose}
-        >
+        <button type="button" className={styles.close} aria-label="Close" onClick={onClose}>
           ✕
         </button>
       </div>
 
       <h3 className={styles.title}>{concept.title}</h3>
 
-      {concept.description && (
-        <p className={styles.description}>{concept.description}</p>
-      )}
+      {concept.description && <p className={styles.description}>{concept.description}</p>}
 
-      {concept.rationale && (
-        <p className={styles.rationale}>{concept.rationale}</p>
-      )}
+      {concept.rationale && <p className={styles.rationale}>{concept.rationale}</p>}
 
       {concept.resource && (
         <a
@@ -111,7 +102,9 @@ const ConceptPopover: React.FC<ConceptPopoverProps> = ({
           onClick={() => playSound('click')}
         >
           {resourceHost}
-          <span className={styles.resourceArrow} aria-hidden="true">↗</span>
+          <span className={styles.resourceArrow} aria-hidden="true">
+            ↗
+          </span>
         </a>
       )}
 
