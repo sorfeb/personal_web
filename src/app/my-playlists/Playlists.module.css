@@ -14,6 +14,7 @@
 /* ── Left: player card ─────────────────────────────────────────────── */
 
 .playerCard {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2);
@@ -508,5 +509,18 @@
 
   .trackPanel {
     min-height: 280px;
+  }
+}
+
+/* Landscape phones: no height for a visualizer and its controls, so the card
+   scrolls instead of spilling over the button legend. */
+@media (height <= 500px) {
+  .playerCard {
+    overflow: hidden auto;
+  }
+
+  .vizArea {
+    flex-shrink: 0;
+    min-height: 120px;
   }
 }
