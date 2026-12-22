@@ -1,0 +1,34 @@
+# Packages allowed to run install scripts (pnpm 12 blocks the rest).
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  lefthook: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+  # Postinstall only validates peer versions; `prisma generate` runs in `build`.
+  '@prisma/client': false
+  # Postinstall only prints a funding banner.
+  core-js: false
+  core-js-pure: false
+  msw: false
+  # Install telemetry.
+  '@scarf/scarf': false
+  # Postinstall only prints a framework notice.
+  '@vercel/speed-insights': false
+
+# Default `install` makes lefthook's `pnpm exec` silently reinstall and rewrite
+# the lockfile mid-commit; warn instead.
+verifyDepsBeforeRun: warn
+
+overrides:
+  '@types/react': 19.1.8
+  '@types/react-dom': 19.1.6
+
+# Refuse a release that lost the npm provenance its predecessors had (possible
+# account takeover). Set here so CI and Vercel enforce it, not just one laptop.
+trustPolicy: no-downgrade
+# Exact versions only. Each was checked: hash identical to the one the npm
+# lockfile already shipped, known maintainer, matching GitHub release, no advisory.
+trustPolicyExclude:
+  - react-redux@8.1.3
