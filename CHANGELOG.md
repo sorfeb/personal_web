@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.10.0](https://github.com/sorfeb/personal_web/compare/v1.9.1...v1.10.0) (2026-12-22)
+
+
+### Features
+
+* **blog:** host the greenbridge article on the site ([#79](https://github.com/sorfeb/personal_web/issues/79)) ([334a3c6](https://github.com/sorfeb/personal_web/commit/334a3c66acb60305fd2da09c4157ce38b93d224c))
+
+
+### Bug Fixes
+
+* **blog:** add alt text to the article's eight section illustrations ([a214eee](https://github.com/sorfeb/personal_web/commit/a214eee1a05661f9a1557994cddf31838b518384))
+* **blog:** article page prerender failure ([9743d9e](https://github.com/sorfeb/personal_web/commit/9743d9e2189d58d7ded52a216a59294a16c45237))
+* **blog:** import PageLayout parts by name on the server article page ([b93fbad](https://github.com/sorfeb/personal_web/commit/b93fbad282fa2b6a5cfdea86eb6eccad6593ab7b))
+* **blog:** point at the re-imported Medium story ([cb2569d](https://github.com/sorfeb/personal_web/commit/cb2569de3a517959a6e47910a2cef41957d08d85))
+* **blog:** point at the re-imported Medium story ([aaebc64](https://github.com/sorfeb/personal_web/commit/aaebc64308480ec1e3698fc794bcf9b162354c10))
+* **my-playlists:** keep the player card inside its window ([515e403](https://github.com/sorfeb/personal_web/commit/515e4038297ed1a7b4f8a390ca1ed68fad0ed4a1))
+* **my-playlists:** keep the player card inside its window ([5acbe86](https://github.com/sorfeb/personal_web/commit/5acbe86b435e65cb42b407620cec70de10a63086))
+
+
+### Performance
+
+* **layout:** render one tree per screen and arrange it with CSS ([784166a](https://github.com/sorfeb/personal_web/commit/784166ae34579f7e91b0215770853a3d6ce29db5))
+* **layout:** render one tree per screen and arrange it with CSS ([8aad692](https://github.com/sorfeb/personal_web/commit/8aad6921cfb80811474183373a07ea586a201261))
+
+
+### Styling
+
+* add oxfmt config and LF line endings ([cd5ac09](https://github.com/sorfeb/personal_web/commit/cd5ac09d19341309e8abbcbec05958d7e4a8869d))
+* format the repo with oxfmt ([26314a3](https://github.com/sorfeb/personal_web/commit/26314a3e21cd1a5782856c764511af4f1875e2bf))
+
 ## [1.9.1](https://github.com/sorfeb/personal_web/compare/v1.9.0...v1.9.1) (2026-08-29)
 
 
