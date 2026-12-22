@@ -69,14 +69,17 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
   });
 
   // Scroll by amount
-  const scroll = useCallback((direction: 'left' | 'right') => {
-    const track = trackRef.current;
-    if (!track) return;
+  const scroll = useCallback(
+    (direction: 'left' | 'right') => {
+      const track = trackRef.current;
+      if (!track) return;
 
-    const scrollAmount = direction === 'left' ? -200 : 200;
-    track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    playSound('owawa');
-  }, [playSound]);
+      const scrollAmount = direction === 'left' ? -200 : 200;
+      track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      playSound('owawa');
+    },
+    [playSound],
+  );
 
   // Handle scroll event
   const handleScroll = useCallback(() => {
@@ -93,14 +96,17 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
     scrollStartX.current = track.scrollLeft;
   }, []);
 
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isDragging) return;
-    const track = trackRef.current;
-    if (!track) return;
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent) => {
+      if (!isDragging) return;
+      const track = trackRef.current;
+      if (!track) return;
 
-    const deltaX = e.pageX - dragStartX.current;
-    track.scrollLeft = scrollStartX.current - deltaX;
-  }, [isDragging]);
+      const deltaX = e.pageX - dragStartX.current;
+      track.scrollLeft = scrollStartX.current - deltaX;
+    },
+    [isDragging],
+  );
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);

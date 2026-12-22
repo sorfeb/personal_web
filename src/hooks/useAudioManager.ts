@@ -32,7 +32,7 @@ let isInitialized = false;
 const initializeAudioPool = () => {
   if (typeof window === 'undefined' || isInitialized) {
     return globalAudioPool;
-  }  
+  }
 
   Object.entries(AUDIO_FILES).forEach(([key, src]) => {
     globalAudioPool[key] = Array.from({ length: 3 }, () => {
@@ -41,7 +41,7 @@ const initializeAudioPool = () => {
       return audio;
     });
   });
-  
+
   isInitialized = true;
   return globalAudioPool;
 };
@@ -52,16 +52,18 @@ export const useAudioManager = () => {
 
   // Only update volume, don't recreate audio
   useEffect(() => {
-    Object.values(audioPoolRef.current).flat().forEach(audio => {
-      audio.volume = volume;
-    });
+    Object.values(audioPoolRef.current)
+      .flat()
+      .forEach((audio) => {
+        audio.volume = volume;
+      });
   }, [volume]);
 
   const playSound = useCallback((soundType: keyof typeof AUDIO_FILES) => {
     const pool = audioPoolRef.current[soundType];
     if (!pool) return;
 
-    const availableAudio = pool.find(audio => audio.paused) || pool[0];
+    const availableAudio = pool.find((audio) => audio.paused) || pool[0];
     availableAudio.currentTime = 0;
     availableAudio.play().catch(() => {});
   }, []);

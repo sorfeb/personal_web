@@ -1,9 +1,9 @@
 /**
  * Toast Notification Configuration
- * 
+ *
  * Centralized configuration for toast notifications component.
  * Defines color schemes and icon mappings for different toast statuses.
- * 
+ *
  * @see ToastNotification - Primary consumer of this configuration
  * @see createAchievementToast - Uses TOAST_ICONS for achievement notifications
  * @see createSystemToast - Uses TOAST_ICONS for system notifications
@@ -31,11 +31,11 @@ export const TOAST_COLORS = {
  * Maps toast types to their respective icon assets
  */
 export const TOAST_ICONS = {
-    achievement: '/assets/icons/toast/trophy.png',
-    success: '/assets/icons/toast/vault-boy.gif', 
-    info: '/assets/icons/toast/info.png',
-    config: '/assets/icons/toast/gears.png',
-    warning: '/assets/icons/toast/warning.png',
-    error: '/assets/icons/toast/face-melting-indiana-jones.gif',
-    default: '/favicon.svg',
+  achievement: '/assets/icons/toast/trophy.png',
+  success: '/assets/icons/toast/vault-boy.gif',
+  info: '/assets/icons/toast/info.png',
+  config: '/assets/icons/toast/gears.png',
+  warning: '/assets/icons/toast/warning.png',
+  error: '/assets/icons/toast/face-melting-indiana-jones.gif',
+  default: '/favicon.svg',
 } as const;

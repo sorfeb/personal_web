@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
+  // Linting is oxlint's job (CI + pre-commit); ESLint is not installed.
+  eslint: { ignoreDuringBuilds: true },
   /*
    * Keep the database driver out of the webpack bundle.
    *

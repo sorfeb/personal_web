@@ -31,7 +31,7 @@ export function useScrollSpy(sectionIds: readonly string[]): string | null {
         }
       },
       // Active band: a strip from 40% to 55% of viewport height
-      { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
+      { rootMargin: '-40% 0px -55% 0px', threshold: 0 },
     );
 
     sections.forEach((section) => observer.observe(section));

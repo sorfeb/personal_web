@@ -18,7 +18,7 @@ module.exports = {
     // sitemap too rather than advertising it for daily crawls.
     '/chatroom',
   ],
-  additionalPaths: async (config) => {
+  additionalPaths: async () => {
     return [
       { loc: '/about', priority: 0.8, changefreq: 'monthly' },
       { loc: '/profile', priority: 0.8, changefreq: 'monthly' },
@@ -27,6 +27,6 @@ module.exports = {
       { loc: '/media', priority: 0.7, changefreq: 'monthly' },
       { loc: '/blog', priority: 0.7, changefreq: 'weekly' },
       { loc: '/llms.txt', priority: 0.3, changefreq: 'monthly' },
-    ]
+    ];
   },
-}
+};

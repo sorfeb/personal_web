@@ -7,7 +7,7 @@
  * - Optional animation layers that can be toggled
  */
 
-import type { BackgroundConfig, AnimationLayerConfig } from '../components/Background/types';
+import type { BackgroundConfig } from '../components/Background/types';
 
 /**
  * Registry of all available backgrounds
@@ -59,7 +59,7 @@ export const getDefaultBackground = (): BackgroundConfig => {
  * Get all backgrounds by category
  */
 export const getBackgroundsByCategory = (
-  category: BackgroundConfig['category']
+  category: BackgroundConfig['category'],
 ): BackgroundConfig[] => {
   return backgrounds.filter((bg) => bg.category === category);
 };

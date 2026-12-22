@@ -9,24 +9,24 @@ import styles from './PageLayout.module.css';
 
 /**
  * PageLayout.Header - Header container compound component
- * 
+ *
  * @description
  * Renders the header container that groups title and close button.
  * By default, renders the title and close button. Can accept custom children
  * to completely override the header content.
- * 
+ *
  * @example
  * ```tsx
  * // Default usage - renders title and close button
  * <PageLayout.Header />
- * 
+ *
  * // Custom header content
  * <PageLayout.Header>
  *   <h1>🎮 Custom Title</h1>
  *   <CustomCloseButton />
  * </PageLayout.Header>
  * ```
- * 
+ *
  * @since 2.0.0
  * @since 2.1.0 - Refactored to container pattern
  */
@@ -45,11 +45,13 @@ export function PageLayoutHeader({ children, className = '' }: Readonly<PageLayo
       {children ?? (
         <>
           <div className={styles.titleContainer}>
-            <h1 id={titleId} className={styles.title}>{title}</h1>
+            <h1 id={titleId} className={styles.title}>
+              {title}
+            </h1>
           </div>
           <div className={styles.closeButtonWrapper}>
-            <button 
-              className={styles.closeButton} 
+            <button
+              className={styles.closeButton}
               onClick={handleClose}
               aria-label="Close page"
               type="button"
@@ -78,25 +80,24 @@ export function PageLayoutHeader({ children, className = '' }: Readonly<PageLayo
 }
 PageLayoutHeader.displayName = 'PageLayout.Header';
 
-
 /**
  * PageLayout.CloseButton - Close button compound component
- * 
+ *
  * @description
  * Renders the close button that triggers navigation back or custom onClose.
  * Includes proper accessibility attributes (aria-label).
- * 
+ *
  * @example
  * ```tsx
  * // Default usage
  * <PageLayout.CloseButton />
- * 
+ *
  * // Custom icon
  * <PageLayout.CloseButton>
  *   <CustomCloseIcon />
  * </PageLayout.CloseButton>
  * ```
- * 
+ *
  * @since 2.0.0
  */
 interface PageLayoutCloseButtonProps {
@@ -108,17 +109,17 @@ interface PageLayoutCloseButtonProps {
   'aria-label'?: string;
 }
 
-export function PageLayoutCloseButton({ 
-  children, 
+export function PageLayoutCloseButton({
+  children,
   className = '',
-  'aria-label': ariaLabel = 'Close page'
+  'aria-label': ariaLabel = 'Close page',
 }: Readonly<PageLayoutCloseButtonProps>) {
   const { handleClose } = usePageLayout();
 
   return (
     <div className={`${styles.closeButtonWrapper} ${className}`}>
-      <button 
-        className={styles.closeButton} 
+      <button
+        className={styles.closeButton}
         onClick={handleClose}
         aria-label={ariaLabel}
         type="button"
@@ -146,26 +147,25 @@ export function PageLayoutCloseButton({
 }
 PageLayoutCloseButton.displayName = 'PageLayout.CloseButton';
 
-
 /**
  * PageLayout.Body - Main content area compound component
- * 
+ *
  * @description
  * Renders the main content area with appropriate variant-specific styling.
  * Wraps content in WindowContainer for windowed variant, or motion.div for others.
- * 
+ *
  * @example
  * ```tsx
  * <PageLayout.Body>
  *   <YourContent />
  * </PageLayout.Body>
- * 
+ *
  * // With custom size override
  * <PageLayout.Body size="wide">
  *   <Gallery />
  * </PageLayout.Body>
  * ```
- * 
+ *
  * @since 2.0.0
  */
 interface PageLayoutBodyProps {
@@ -179,14 +179,14 @@ interface PageLayoutBodyProps {
   className?: string;
 }
 
-export function PageLayoutBody({ 
-  children, 
+export function PageLayoutBody({
+  children,
   size: sizeProp,
   customDimensions: customDimensionsProp,
-  className = ''
+  className = '',
 }: Readonly<PageLayoutBodyProps>) {
   const { size: contextSize, variant, customDimensions: contextDimensions } = usePageLayout();
-  
+
   const size = sizeProp ?? contextSize;
   const customDimensions = customDimensionsProp ?? contextDimensions;
 
@@ -234,13 +234,12 @@ export function PageLayoutBody({
 }
 PageLayoutBody.displayName = 'PageLayout.Body';
 
-
 /**
  * PageLayout.Footer - Footer section compound component
- * 
+ *
  * @description
  * Optional footer section for action buttons, links, or additional content.
- * 
+ *
  * @example
  * ```tsx
  * <PageLayout.Footer>
@@ -248,7 +247,7 @@ PageLayoutBody.displayName = 'PageLayout.Body';
  *   <button>Cancel</button>
  * </PageLayout.Footer>
  * ```
- * 
+ *
  * @since 2.0.0
  */
 interface PageLayoutFooterProps {
@@ -259,10 +258,6 @@ interface PageLayoutFooterProps {
 }
 
 export function PageLayoutFooter({ children, className = '' }: Readonly<PageLayoutFooterProps>) {
-  return (
-    <div className={`${styles.footer} ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`${styles.footer} ${className}`}>{children}</div>;
 }
 PageLayoutFooter.displayName = 'PageLayout.Footer';

@@ -16,11 +16,13 @@ const meta: Meta<typeof PageLayout> = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'A layout component that provides consistent page structure with animated transitions, close functionality, and Xbox-themed styling.',
+        component:
+          'A layout component that provides consistent page structure with animated transitions, close functionality, and Xbox-themed styling.',
       },
     },
   },
-  tags: ['autodocs'],  decorators: [
+  tags: ['autodocs'],
+  decorators: [
     (Story) => (
       <VolumeProvider>
         <Story />

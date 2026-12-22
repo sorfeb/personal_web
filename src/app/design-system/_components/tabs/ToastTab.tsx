@@ -14,12 +14,32 @@ interface ToastTabProps {
 
 // Static data - defined outside component to prevent re-creation
 const TOAST_PROPS: PropDefinition[] = [
-  { name: 'type', type: "'achievement' | 'system'", required: true, description: 'Toast notification type' },
-  { name: 'badge', type: 'BadgeConfig', required: true, description: 'Badge icon and ring color configuration' },
+  {
+    name: 'type',
+    type: "'achievement' | 'system'",
+    required: true,
+    description: 'Toast notification type',
+  },
+  {
+    name: 'badge',
+    type: 'BadgeConfig',
+    required: true,
+    description: 'Badge icon and ring color configuration',
+  },
   { name: 'title', type: 'string', required: true, description: 'Primary toast title text' },
   { name: 'subtitle', type: 'string', description: 'Optional subtitle/description text' },
-  { name: 'duration', type: 'number', defaultValue: '4000', description: 'Display duration in milliseconds' },
-  { name: 'showProgressBar', type: 'boolean', defaultValue: 'false', description: 'Show animated progress bar' },
+  {
+    name: 'duration',
+    type: 'number',
+    defaultValue: '4000',
+    description: 'Display duration in milliseconds',
+  },
+  {
+    name: 'showProgressBar',
+    type: 'boolean',
+    defaultValue: 'false',
+    description: 'Show animated progress bar',
+  },
 ];
 
 const USAGE_CODE = `import { useToast } from '@/hooks/useToast';
@@ -58,13 +78,15 @@ function ToastTab({ isActive }: ToastTabProps) {
         'Achievement unlocked',
         '15G – Design System Explorer',
         '/favicon.svg',
-        customDuration
-      )
+        customDuration,
+      ),
     );
   }, [showToast, customDuration]);
 
   const handleSuccess = useCallback(() => {
-    showToast(createSystemToast('Component loaded successfully', 'success', undefined, customDuration));
+    showToast(
+      createSystemToast('Component loaded successfully', 'success', undefined, customDuration),
+    );
   }, [showToast, customDuration]);
 
   const handleError = useCallback(() => {
@@ -76,14 +98,19 @@ function ToastTab({ isActive }: ToastTabProps) {
   }, [showToast, customDuration]);
 
   const handleWarning = useCallback(() => {
-    showToast(createSystemToast('Deprecated component detected', 'warning', undefined, customDuration));
+    showToast(
+      createSystemToast('Deprecated component detected', 'warning', undefined, customDuration),
+    );
   }, [showToast, customDuration]);
 
   // Memoize demo JSX
   const demoContent = useMemo(
     () => (
       <div className={styles.demoButtonGrid}>
-        <button onClick={handleAchievement} className={`${styles.demoButton} ${styles.buttonAchievement}`}>
+        <button
+          onClick={handleAchievement}
+          className={`${styles.demoButton} ${styles.buttonAchievement}`}
+        >
           Achievement
         </button>
         <button onClick={handleSuccess} className={`${styles.demoButton} ${styles.buttonSuccess}`}>
@@ -100,7 +127,7 @@ function ToastTab({ isActive }: ToastTabProps) {
         </button>
       </div>
     ),
-    [handleAchievement, handleSuccess, handleError, handleInfo, handleWarning]
+    [handleAchievement, handleSuccess, handleError, handleInfo, handleWarning],
   );
 
   // Memoize controls JSX
@@ -135,7 +162,7 @@ function ToastTab({ isActive }: ToastTabProps) {
         </div>
       </div>
     ),
-    [customDuration, showProgress]
+    [customDuration, showProgress],
   );
 
   // Memoize active toasts section
@@ -161,7 +188,7 @@ function ToastTab({ isActive }: ToastTabProps) {
       ) : (
         <p className={styles.emptyState}>No active toasts. Click a button above to test!</p>
       ),
-    [toasts, dismissToast]
+    [toasts, dismissToast],
   );
 
   // Memoize sections array
@@ -181,7 +208,7 @@ function ToastTab({ isActive }: ToastTabProps) {
         children: activeToastsContent,
       },
     ],
-    [activeToastsContent]
+    [activeToastsContent],
   );
 
   return (

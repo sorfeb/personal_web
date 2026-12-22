@@ -120,83 +120,83 @@ const GamerCard: React.FC = () => {
 
   return (
     <ConceptGraphProvider sources={CARD_CONCEPT_SOURCES}>
-    <div className={styles.page}>
-      <header className={styles.chrome}>
-        <h1 className={styles.chromeTitle}>Profile</h1>
-        <div className={styles.chromeAvatar} aria-hidden="true">
-          <Image
-            src={identity.avatarSrc}
-            alt=""
-            width={44}
-            height={44}
-            sizes="44px"
-            className={styles.chromeAvatarImage}
-          />
-        </div>
-        <Clock className={styles.chromeClock} />
-      </header>
-
-      <div className={styles.panel}>
-        <div className={styles.menuColumn}>
-          <MenuList
-            items={MENU_ITEMS}
-            cursorIndex={cursorIndex}
-            onCursorChange={handleCursorChange}
-            onActivate={activateItem}
-          />
-        </div>
-
-        <div className={styles.rightPane}>
-          <section id={sectionDomId('profile')} className={styles.identitySection}>
-            <IdentityPanel
-              onSaveContact={handleSaveContact}
-              onHoverSound={() => playSound('hover')}
+      <div className={styles.page}>
+        <header className={styles.chrome}>
+          <h1 className={styles.chromeTitle}>Profile</h1>
+          <div className={styles.chromeAvatar} aria-hidden="true">
+            <Image
+              src={identity.avatarSrc}
+              alt=""
+              width={44}
+              height={44}
+              sizes="44px"
+              className={styles.chromeAvatarImage}
             />
-          </section>
+          </div>
+          <Clock className={styles.chromeClock} />
+        </header>
 
-          <div className={styles.paneViewport}>
-            <section id={sectionDomId('experience')} className={sectionClass('experience')}>
-              <ExperiencePane />
+        <div className={styles.panel}>
+          <div className={styles.menuColumn}>
+            <MenuList
+              items={MENU_ITEMS}
+              cursorIndex={cursorIndex}
+              onCursorChange={handleCursorChange}
+              onActivate={activateItem}
+            />
+          </div>
+
+          <div className={styles.rightPane}>
+            <section id={sectionDomId('profile')} className={styles.identitySection}>
+              <IdentityPanel
+                onSaveContact={handleSaveContact}
+                onHoverSound={() => playSound('hover')}
+              />
             </section>
-            <section id={sectionDomId('work')} className={sectionClass('work')}>
-              <WorkPane />
-            </section>
-            <section id={sectionDomId('skills')} className={sectionClass('skills')}>
-              <SkillsPane />
-            </section>
-            <section id={sectionDomId('about')} className={sectionClass('about')}>
-              <AboutPane />
-            </section>
-            <section id={sectionDomId('contact')} className={sectionClass('contact')}>
-              <ContactPane />
-            </section>
+
+            <div className={styles.paneViewport}>
+              <section id={sectionDomId('experience')} className={sectionClass('experience')}>
+                <ExperiencePane />
+              </section>
+              <section id={sectionDomId('work')} className={sectionClass('work')}>
+                <WorkPane />
+              </section>
+              <section id={sectionDomId('skills')} className={sectionClass('skills')}>
+                <SkillsPane />
+              </section>
+              <section id={sectionDomId('about')} className={sectionClass('about')}>
+                <AboutPane />
+              </section>
+              <section id={sectionDomId('contact')} className={sectionClass('contact')}>
+                <ContactPane />
+              </section>
+            </div>
           </div>
         </div>
+
+        <footer className={styles.chromeFooter}>
+          <button
+            type="button"
+            className={styles.controlButton}
+            onClick={() => activateItem(MENU_ITEMS[cursorIndex])}
+            onMouseEnter={() => playSound('owawa')}
+          >
+            <span className={`${styles.buttonIcon} ${styles.buttonIconGreen}`}>A</span>
+            <span className={styles.buttonText}>Select</span>
+          </button>
+          <button
+            type="button"
+            className={styles.controlButton}
+            onClick={handleBack}
+            onMouseEnter={() => playSound('owawa')}
+          >
+            <span className={`${styles.buttonIcon} ${styles.buttonIconRed}`}>B</span>
+            <span className={styles.buttonText}>Back</span>
+          </button>
+        </footer>
+
+        <TabBar activeId={spySection} onSelect={handleTabSelect} />
       </div>
-
-      <footer className={styles.chromeFooter}>
-        <button
-          type="button"
-          className={styles.controlButton}
-          onClick={() => activateItem(MENU_ITEMS[cursorIndex])}
-          onMouseEnter={() => playSound('owawa')}
-        >
-          <span className={`${styles.buttonIcon} ${styles.buttonIconGreen}`}>A</span>
-          <span className={styles.buttonText}>Select</span>
-        </button>
-        <button
-          type="button"
-          className={styles.controlButton}
-          onClick={handleBack}
-          onMouseEnter={() => playSound('owawa')}
-        >
-          <span className={`${styles.buttonIcon} ${styles.buttonIconRed}`}>B</span>
-          <span className={styles.buttonText}>Back</span>
-        </button>
-      </footer>
-
-      <TabBar activeId={spySection} onSelect={handleTabSelect} />
-    </div>
     </ConceptGraphProvider>
   );
 };

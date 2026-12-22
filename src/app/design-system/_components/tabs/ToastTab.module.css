@@ -38,7 +38,11 @@
 }
 
 .buttonAchievement:hover {
-  background: linear-gradient(135deg, var(--color-brand-primary-light) 0%, var(--color-brand-primary) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-primary-light) 0%,
+    var(--color-brand-primary) 100%
+  );
 }
 
 .buttonSuccess {
@@ -46,11 +50,15 @@
 }
 
 .buttonSuccess:hover {
-  background: linear-gradient(135deg, var(--color-brand-primary-light) 0%, var(--color-brand-primary) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-primary-light) 0%,
+    var(--color-brand-primary) 100%
+  );
 }
 
 .buttonError {
-  background: linear-gradient(135deg, #FD2525 0%, #d91f1f 100%);
+  background: linear-gradient(135deg, #fd2525 0%, #d91f1f 100%);
 }
 
 .buttonError:hover {
@@ -58,7 +66,7 @@
 }
 
 .buttonInfo {
-  background: linear-gradient(135deg, #2F25FD 0%, #251dc8 100%);
+  background: linear-gradient(135deg, #2f25fd 0%, #251dc8 100%);
 }
 
 .buttonInfo:hover {
@@ -66,7 +74,7 @@
 }
 
 .buttonWarning {
-  background: linear-gradient(135deg, #F4CC00 0%, #c9a700 100%);
+  background: linear-gradient(135deg, #f4cc00 0%, #c9a700 100%);
 }
 
 .buttonWarning:hover {
@@ -210,27 +218,27 @@
   letter-spacing: 0.05em;
 }
 
-.toastBadge[data-ring="success"] {
+.toastBadge[data-ring='success'] {
   background: hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 20%);
   color: var(--color-brand-primary);
   border: 1px solid hsl(var(--color-brand-hue) var(--color-brand-saturation) 45% / 30%);
 }
 
-.toastBadge[data-ring="error"] {
+.toastBadge[data-ring='error'] {
   background: rgb(253 37 37 / 20%);
-  color: #FD2525;
+  color: #fd2525;
   border: 1px solid rgb(253 37 37 / 30%);
 }
 
-.toastBadge[data-ring="info"] {
+.toastBadge[data-ring='info'] {
   background: rgb(47 37 253 / 20%);
-  color: #2F25FD;
+  color: #2f25fd;
   border: 1px solid rgb(47 37 253 / 30%);
 }
 
-.toastBadge[data-ring="warning"] {
+.toastBadge[data-ring='warning'] {
   background: rgb(244 204 0 / 20%);
-  color: #F4CC00;
+  color: #f4cc00;
   border: 1px solid rgb(244 204 0 / 30%);
 }
 
@@ -246,7 +254,7 @@
 }
 
 .dismissButton:hover {
-  color: #FD2525;
+  color: #fd2525;
   background: rgb(253 37 37 / 10%);
   border-color: rgb(253 37 37 / 30%);
 }
@@ -263,7 +271,7 @@
   display: block;
 }
 
-.tabPanel[data-hidden="true"] {
+.tabPanel[data-hidden='true'] {
   display: none;
 }
 

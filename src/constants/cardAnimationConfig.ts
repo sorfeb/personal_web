@@ -2,11 +2,11 @@ import type { CardAnimationConfig } from '@/types/cardAnimation';
 
 /**
  * Default animation configuration for Xbox Dashboard cards
- * 
+ *
  * Usage:
  * ```tsx
  * import { ANIMATION_CONFIG } from '@/constants/cardAnimationConfig';
- * 
+ *
  * // In your component
  * card.style.transform = `translateX(${offset}px) scale(${1 - position * ANIMATION_CONFIG.SCALE_DECREMENT_PER_POSITION})`;
  * ```

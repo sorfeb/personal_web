@@ -38,16 +38,15 @@ export interface UseThemePreviewStateReturn {
 }
 
 export const useThemePreviewState = (): UseThemePreviewStateReturn => {
-  const {
-    currentBackground,
-    animationLayers,
-    setBackground,
-    setAnimationLayerEnabled,
-  } = useBackground();
+  const { currentBackground, animationLayers, setBackground, setAnimationLayerEnabled } =
+    useBackground();
 
   // Initialize preview state from current saved state
   const getInitialState = useCallback((): ThemePreviewState => {
-    const animationStates: Record<AnimationLayerId, boolean> = {} as Record<AnimationLayerId, boolean>;
+    const animationStates: Record<AnimationLayerId, boolean> = {} as Record<
+      AnimationLayerId,
+      boolean
+    >;
     animationLayers.forEach((layer) => {
       animationStates[layer.id] = layer.enabled;
     });
@@ -95,7 +94,7 @@ export const useThemePreviewState = (): UseThemePreviewStateReturn => {
     (layerId: AnimationLayerId): boolean => {
       return previewState.animationStates[layerId] ?? false;
     },
-    [previewState.animationStates]
+    [previewState.animationStates],
   );
 
   // Apply changes to the actual background context
@@ -112,7 +111,13 @@ export const useThemePreviewState = (): UseThemePreviewStateReturn => {
         setAnimationLayerEnabled(layerId as AnimationLayerId, enabled);
       }
     });
-  }, [previewState, currentBackground.id, animationLayers, setBackground, setAnimationLayerEnabled]);
+  }, [
+    previewState,
+    currentBackground.id,
+    animationLayers,
+    setBackground,
+    setAnimationLayerEnabled,
+  ]);
 
   // Reset to saved state
   const resetToSaved = useCallback(() => {

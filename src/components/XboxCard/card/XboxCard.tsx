@@ -34,120 +34,118 @@ export interface XboxCardProps {
   offscreen?: boolean;
 }
 
-const XboxCard: React.FC<XboxCardProps> = memo(({
-  title,
-  iconUrl,
-  route,
-  images,
-  variant = 'icon',
-  artUrl,
-  offscreen = false,
-}) => {
-  const cardRef = useRef<HTMLAnchorElement>(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  /**
-   * Art that 404s or fails to decode drops back to the placeholder panel rather
-   * than leaving the browser's broken-image glyph on the card. Cards remount per
-   * blade (keyed by section and title), so this never needs resetting.
-   */
-  const [artFailed, setArtFailed] = useState(false);
-  const { playSound } = useAudioManager();
-  const { playNavigationSound } = useNavigationSound();
+const XboxCard: React.FC<XboxCardProps> = memo(
+  ({ title, iconUrl, route, images, variant = 'icon', artUrl, offscreen = false }) => {
+    const cardRef = useRef<HTMLAnchorElement>(null);
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    /**
+     * Art that 404s or fails to decode drops back to the placeholder panel rather
+     * than leaving the browser's broken-image glyph on the card. Cards remount per
+     * blade (keyed by section and title), so this never needs resetting.
+     */
+    const [artFailed, setArtFailed] = useState(false);
+    const { playSound } = useAudioManager();
+    const { playNavigationSound } = useNavigationSound();
 
-  // Spotlight follows the pointer via CSS custom properties — written straight to
-  // the element so pointer movement never triggers a React render.
-  useEventListener(cardRef, 'mousemove', (event) => {
-    const element = cardRef.current;
-    if (!element) return;
-    const rect = element.getBoundingClientRect();
-    element.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`);
-    element.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);
-  });
+    // Spotlight follows the pointer via CSS custom properties — written straight to
+    // the element so pointer movement never triggers a React render.
+    useEventListener(cardRef, 'mousemove', (event) => {
+      const element = cardRef.current;
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      element.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`);
+      element.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);
+    });
 
-  // Slideshow
-  useInterval(
-    () => {
-      if (images && images.length > 1) {
-        setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
-      }
-    },
-    images && images.length > 1 ? 2000 : null,
-  );
+    // Slideshow
+    useInterval(
+      () => {
+        if (images && images.length > 1) {
+          setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+        }
+      },
+      images && images.length > 1 ? 2000 : null,
+    );
 
-  // Link performs the navigation; we only supply the audio.
-  const playHoverSound = useCallback(() => playSound('hover'), [playSound]);
+    // Link performs the navigation; we only supply the audio.
+    const playHoverSound = useCallback(() => playSound('hover'), [playSound]);
 
-  const isGame = variant === 'game';
+    const isGame = variant === 'game';
 
-  return (
-    <Link
-      href={route}
-      className={`${styles.card} ${styles.cardReflection} ${isGame ? styles.gameCard : ''}`}
-      ref={cardRef}
-      onClick={playNavigationSound}
-      onMouseEnter={playHoverSound}
-      onFocus={playHoverSound}
-      tabIndex={offscreen ? -1 : undefined}
-      aria-hidden={offscreen || undefined}
-      style={images ? { backgroundImage: `url(${images[currentImageIndex]})`, backgroundSize: 'cover' } : {}}
-    >
-      {/* The game variant's own scrim replaces this one — stacking both would
+    return (
+      <Link
+        href={route}
+        className={`${styles.card} ${styles.cardReflection} ${isGame ? styles.gameCard : ''}`}
+        ref={cardRef}
+        onClick={playNavigationSound}
+        onMouseEnter={playHoverSound}
+        onFocus={playHoverSound}
+        tabIndex={offscreen ? -1 : undefined}
+        aria-hidden={offscreen || undefined}
+        style={
+          images
+            ? { backgroundImage: `url(${images[currentImageIndex]})`, backgroundSize: 'cover' }
+            : {}
+        }
+      >
+        {/* The game variant's own scrim replaces this one — stacking both would
           darken the bottom third twice over. */}
-      {!isGame && <div className={styles.shadowWrapper}></div>}
-      <div className={styles.glow}></div>
+        {!isGame && <div className={styles.shadowWrapper}></div>}
+        <div className={styles.glow}></div>
 
-      {isGame && (
-        <>
-          <div className={styles.artWrapper}>
-            {artUrl && !artFailed && (
-              <>
-                {/* Same src as the foreground, so this costs one decode and no
+        {isGame && (
+          <>
+            <div className={styles.artWrapper}>
+              {artUrl && !artFailed && (
+                <>
+                  {/* Same src as the foreground, so this costs one decode and no
                     extra request. Fills the gutters that `contain` leaves when a
                     portrait box scan sits in a landscape card. */}
-                <Image
-                  src={artUrl}
-                  alt=""
-                  fill
-                  sizes="(max-width: 768px) 45vw, 30vw"
-                  className={styles.artBackdrop}
-                  priority={!offscreen}
-                />
-                <Image
-                  src={artUrl}
-                  alt=""
-                  fill
-                  sizes="(max-width: 768px) 45vw, 30vw"
-                  className={styles.art}
-                  // Cover art is heavy; only the cards actually on screen are worth
-                  // pre-loading. The parked ones lazy-load as they scroll in.
-                  priority={!offscreen}
-                  onError={() => setArtFailed(true)}
-                />
-              </>
-            )}
+                  <Image
+                    src={artUrl}
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 45vw, 30vw"
+                    className={styles.artBackdrop}
+                    priority={!offscreen}
+                  />
+                  <Image
+                    src={artUrl}
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 45vw, 30vw"
+                    className={styles.art}
+                    // Cover art is heavy; only the cards actually on screen are worth
+                    // pre-loading. The parked ones lazy-load as they scroll in.
+                    priority={!offscreen}
+                    onError={() => setArtFailed(true)}
+                  />
+                </>
+              )}
+            </div>
+            <div className={styles.artScrim}></div>
+          </>
+        )}
+
+        {!isGame && !images && (
+          <div className={`${styles.iconWrapper} ${styles.reflection}`}>
+            <Image
+              src={iconUrl || ''}
+              alt=""
+              width={40}
+              height={40}
+              sizes="40px"
+              className={styles.icon}
+              priority
+            />
           </div>
-          <div className={styles.artScrim}></div>
-        </>
-      )}
+        )}
 
-      {!isGame && !images && (
-        <div className={`${styles.iconWrapper} ${styles.reflection}`}>
-          <Image
-            src={iconUrl || ''}
-            alt=""
-            width={40}
-            height={40}
-            sizes="40px"
-            className={styles.icon}
-            priority
-          />
-        </div>
-      )}
-
-      <h2 className={styles.title}>{title}</h2>
-    </Link>
-  );
-});
+        <h2 className={styles.title}>{title}</h2>
+      </Link>
+    );
+  },
+);
 
 XboxCard.displayName = 'XboxCard';
 

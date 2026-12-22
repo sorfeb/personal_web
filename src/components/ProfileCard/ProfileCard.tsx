@@ -17,25 +17,25 @@ interface ProfileCardProps {
 
 /**
  * ProfileCard Component
- * 
+ *
  * Displays authenticated user profile:
  * - Fetches user data via tRPC with guest fallback
  * - Shows gamerscore
  * - Displays selected avatar from avatar collection
  * - Provides audio feedback on interaction
  * - Shows welcome toast once per browser session (persisted via sessionStorage)
- * 
+ *
  */
-export const ProfileCard: React.FC<ProfileCardProps> = ({ 
-  name: overrideName, 
+export const ProfileCard: React.FC<ProfileCardProps> = ({
+  name: overrideName,
   gamerscore: overrideGamerscore,
   avatar: overrideAvatar,
-  onClick
+  onClick,
 }) => {
   const { playSound } = useAudioManager();
   const { showToast } = useToast();
   const [avatarLoaded, setAvatarLoaded] = useState(false);
-  
+
   const { data: profile, isLoading, error } = trpc.user.getProfile.useQuery();
 
   // effect:audited — run-once welcome toast gated on async tRPC query state.
@@ -60,8 +60,8 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             isGuest ? 'Browsing as Guest' : `Welcome back, ${profile.name}!`,
             'success',
             undefined,
-            3000
-          )
+            3000,
+          ),
         );
       }
     }
@@ -112,31 +112,24 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
       onFocus={playHoverSound}
     >
       {/* Animated text container - expands on load */}
-      <motion.div 
+      <motion.div
         className={styles.infoContainer}
         initial={{ width: 0, opacity: 0 }}
-        animate={{ 
+        animate={{
           width: isContentLoaded ? 'auto' : 0,
-          opacity: isContentLoaded ? 1 : 0
+          opacity: isContentLoaded ? 1 : 0,
         }}
-        transition={{ 
-          duration: 0.5, 
-          ease: [0.25, 0.8, 0.25, 1]
+        transition={{
+          duration: 0.5,
+          ease: [0.25, 0.8, 0.25, 1],
         }}
       >
         {/* span/em rather than h2/p: <button> only permits phrasing content, and
             this is a nav widget rather than a section heading. */}
-        <span className={styles.name}>
-          {displayName}
-        </span>
+        <span className={styles.name}>{displayName}</span>
         <span className={styles.gamerscore}>
           {displayGamerscore?.toLocaleString()}
-          <Image
-            src="/assets/icons/Gamerscore.gif"
-            alt="Gamerscore"
-            width={20}
-            height={20}
-          />
+          <Image src="/assets/icons/Gamerscore.gif" alt="Gamerscore" width={20} height={20} />
         </span>
       </motion.div>
 
@@ -156,7 +149,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
                 style={{
                   position: 'absolute',
                   opacity: avatarLoaded ? 0 : 1,
-                  transition: 'opacity 0.3s ease'
+                  transition: 'opacity 0.3s ease',
                 }}
               />
               {/* Actual user avatar */}

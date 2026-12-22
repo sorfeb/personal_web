@@ -50,7 +50,7 @@ const ThemePage = forwardRef<ThemePageRef>((_, ref) => {
       reset: resetToSaved,
       isDirty,
     }),
-    [applyChanges, resetToSaved, isDirty]
+    [applyChanges, resetToSaved, isDirty],
   );
 
   // Toggle control panel expansion
@@ -64,7 +64,7 @@ const ThemePage = forwardRef<ThemePageRef>((_, ref) => {
     (imageId: string) => {
       setBaseImage(imageId);
     },
-    [setBaseImage]
+    [setBaseImage],
   );
 
   // Handle animation toggle
@@ -72,7 +72,7 @@ const ThemePage = forwardRef<ThemePageRef>((_, ref) => {
     (layerId: AnimationLayerId) => {
       toggleAnimationLayer(layerId);
     },
-    [toggleAnimationLayer]
+    [toggleAnimationLayer],
   );
 
   // Handle animation selection (when clicking the carousel item)
@@ -83,7 +83,7 @@ const ThemePage = forwardRef<ThemePageRef>((_, ref) => {
         setAnimationEnabled(layerId, true);
       }
     },
-    [isAnimationEnabled, setAnimationEnabled]
+    [isAnimationEnabled, setAnimationEnabled],
   );
 
   return (
@@ -110,9 +110,7 @@ const ThemePage = forwardRef<ThemePageRef>((_, ref) => {
                   exit={{ opacity: 0, height: 0 }}
                 >
                   <span className={styles.dirtyDot} />
-                  <span className={styles.dirtyText}>
-                    Unsaved changes — press Apply to save
-                  </span>
+                  <span className={styles.dirtyText}>Unsaved changes — press Apply to save</span>
                 </motion.div>
               )}
             </AnimatePresence>

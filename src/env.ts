@@ -20,7 +20,7 @@ if (typeof window !== 'undefined') {
   throw new Error(
     'src/env.ts is server-only and was imported from client code. ' +
       'Read the variable through a server component, a tRPC procedure, or ' +
-      'process.env directly if it is a NEXT_PUBLIC_ value.'
+      'process.env directly if it is a NEXT_PUBLIC_ value.',
   );
 }
 
@@ -42,10 +42,9 @@ const schema = z.object({
   DATABASE_URL: z
     .string()
     .min(1)
-    .refine(
-      (v) => v.startsWith('postgres://') || v.startsWith('postgresql://'),
-      { message: 'must be a postgres:// or postgresql:// connection string' }
-    ),
+    .refine((v) => v.startsWith('postgres://') || v.startsWith('postgresql://'), {
+      message: 'must be a postgres:// or postgresql:// connection string',
+    }),
   GITHUB_CLIENT_ID: z.string().min(1),
   GITHUB_CLIENT_SECRET: z.string().min(1),
 
@@ -96,9 +95,7 @@ const schema = z.object({
  * over a variable that is allowed to be unset. Deleting the key first makes
  * blank and unset mean the same thing, which is what a reader expects.
  */
-function withoutBlanks(
-  source: NodeJS.ProcessEnv
-): Record<string, string | undefined> {
+function withoutBlanks(source: NodeJS.ProcessEnv): Record<string, string | undefined> {
   // Deliberately not typed as `NodeJS.ProcessEnv`: Next declares `NODE_ENV` as
   // a required key on it, so an object built up from `{}` can never satisfy it.
   // This value only ever feeds the parser, so a plain record is the honest type.

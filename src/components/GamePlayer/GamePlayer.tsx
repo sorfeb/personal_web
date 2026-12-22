@@ -79,8 +79,8 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
       <div className={styles.mobileNotice}>
         <h1 className={styles.mobileTitle}>{game.title}</h1>
         <p className={styles.mobileText}>
-          The DOS corner is a desktop-only affair — these games want a keyboard
-          (or a controller). Come back on a bigger screen.
+          The DOS corner is a desktop-only affair — these games want a keyboard (or a controller).
+          Come back on a bigger screen.
         </p>
         <Link href="/" className={styles.mobileLink} onClick={() => playSound('back')}>
           Back to the dashboard
@@ -123,7 +123,9 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
           label={`${game.title} volume`}
         />
         <div className={styles.actions}>
-          <span className={styles.hint}>Hold <b>B</b> to power off</span>
+          <span className={styles.hint}>
+            Hold <b>B</b> to power off
+          </span>
           <Button variant="ghost" badge="B" onClick={quit}>
             Power off
           </Button>

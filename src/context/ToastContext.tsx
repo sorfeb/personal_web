@@ -1,7 +1,11 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { ToastConfig, ShowToastConfig, ToastContextValue } from '../components/ToastNotification/types';
+import {
+  ToastConfig,
+  ShowToastConfig,
+  ToastContextValue,
+} from '../components/ToastNotification/types';
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
@@ -35,52 +39,55 @@ export function ToastProvider({ children }: ToastProviderProps) {
    * Show a new toast notification
    * Returns the toast ID for manual dismissal
    */
-  const showToast = useCallback((config: ShowToastConfig): string => {
-    const id = generateToastId();
-    const handleDismiss = () => {
-      removeToast(id);
-      config.onDismiss?.();
-    };
+  const showToast = useCallback(
+    (config: ShowToastConfig): string => {
+      const id = generateToastId();
+      const handleDismiss = () => {
+        removeToast(id);
+        config.onDismiss?.();
+      };
 
-    const newToast: ToastConfig = {
-      ...config,
-      id,
-      onDismiss: handleDismiss,
-    };
+      const newToast: ToastConfig = {
+        ...config,
+        id,
+        onDismiss: handleDismiss,
+      };
 
-    setToasts((prev) => {
-      // Limit to MAX_TOASTS, remove oldest if necessary
-      const updated = [...prev, newToast];
-      return updated.length > MAX_TOASTS
-        ? updated.slice(updated.length - MAX_TOASTS)
-        : updated;
-    });
+      setToasts((prev) => {
+        // Limit to MAX_TOASTS, remove oldest if necessary
+        const updated = [...prev, newToast];
+        return updated.length > MAX_TOASTS ? updated.slice(updated.length - MAX_TOASTS) : updated;
+      });
 
-    return id;
-  }, [removeToast]);
+      return id;
+    },
+    [removeToast],
+  );
 
   /**
    * Manually dismiss a toast by ID
    * Triggers exit animation before removal
    */
-  const dismissToast = useCallback((id: string) => {
-    const toast = toasts.find((t) => t.id === id);
-    if (toast?.onDismiss) {
-      toast.onDismiss();
-    }
-  }, [toasts]);
-
-  const value: ToastContextValue = useMemo(() => ({
-    showToast,
-    dismissToast,
-    toasts,
-  }), [showToast, dismissToast, toasts]);
-
-  return (
-    <ToastContext.Provider value={value}>
-      {children}
-    </ToastContext.Provider>
+  const dismissToast = useCallback(
+    (id: string) => {
+      const toast = toasts.find((t) => t.id === id);
+      if (toast?.onDismiss) {
+        toast.onDismiss();
+      }
+    },
+    [toasts],
   );
+
+  const value: ToastContextValue = useMemo(
+    () => ({
+      showToast,
+      dismissToast,
+      toasts,
+    }),
+    [showToast, dismissToast, toasts],
+  );
+
+  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
 }
 
 /**

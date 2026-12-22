@@ -20,7 +20,12 @@
 
 .dialogAccent {
   height: 6px;
-  background: linear-gradient(90deg, var(--color-brand-primary) 0%, var(--color-brand-primary-light) 50%, var(--color-brand-primary) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-primary) 0%,
+    var(--color-brand-primary-light) 50%,
+    var(--color-brand-primary) 100%
+  );
 }
 
 .dialogHeader {

@@ -79,9 +79,7 @@ export function buildPlayerModel(state: WMPPlayerState): Record<string, unknown>
       enableSplineTension: false,
       truBassLevel: 0,
       wowLevel: 0,
-      ...Object.fromEntries(
-        state.eq.gains.map((gain, index) => [`gainLevel${index + 1}`, gain])
-      ),
+      ...Object.fromEntries(state.eq.gains.map((gain, index) => [`gainLevel${index + 1}`, gain])),
     },
 
     mediacenter: {

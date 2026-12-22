@@ -33,9 +33,7 @@ export function WMPSlider({
   onEqGainChange,
 }: WMPSliderProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [thumbState, setThumbState] = useState<'default' | 'hover' | 'down'>(
-    'default'
-  );
+  const [thumbState, setThumbState] = useState<'default' | 'hover' | 'down'>('default');
   const sliderRef = useRef<HTMLDivElement>(null);
 
   const isHorizontal = element.direction !== 'vertical';
@@ -88,11 +86,7 @@ export function WMPSlider({
   // Calculate thumb position
   const calculateThumbPosition = useCallback(() => {
     // Guard against invalid values - use Number.isFinite for strict checking
-    if (
-      !Number.isFinite(currentValue) ||
-      !Number.isFinite(min) ||
-      !Number.isFinite(max)
-    ) {
+    if (!Number.isFinite(currentValue) || !Number.isFinite(min) || !Number.isFinite(max)) {
       return 0;
     }
 
@@ -125,9 +119,6 @@ export function WMPSlider({
 
   const thumbPosition = calculateThumbPosition();
 
-  // Additional safety check
-  const safeThumbPosition = isNaN(thumbPosition) ? 0 : thumbPosition;
-
   // Handle value changes
   const updateValue = useCallback(
     (newValue: number) => {
@@ -147,7 +138,7 @@ export function WMPSlider({
         }
       }
     },
-    [element.id, min, max, onSeek, onVolumeChange, onBalanceChange, onEqGainChange]
+    [element.id, min, max, onSeek, onVolumeChange, onBalanceChange, onEqGainChange],
   );
 
   // Handle mouse/drag events
@@ -177,7 +168,7 @@ export function WMPSlider({
 
       updateValue(newValue);
     },
-    [element.borderSize, element.dimensions, isHorizontal, min, max, updateValue]
+    [element.borderSize, element.dimensions, isHorizontal, min, max, updateValue],
   );
 
   // Drag tracking — only bound while actively dragging the thumb.

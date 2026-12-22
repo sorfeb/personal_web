@@ -9,8 +9,7 @@
   padding: var(--spacing-4);
   background:
     radial-gradient(ellipse at 25% 12%, hsl(95deg 28% 15% / 90%), transparent 60%),
-    radial-gradient(ellipse at 80% 95%, hsl(95deg 22% 10% / 80%), transparent 55%),
-    hsl(0deg 0% 5%);
+    radial-gradient(ellipse at 80% 95%, hsl(95deg 22% 10% / 80%), transparent 55%), hsl(0deg 0% 5%);
   color: var(--color-text-primary);
   font-family: var(--font-primary);
   overflow-x: hidden;

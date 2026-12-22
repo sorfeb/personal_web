@@ -1,8 +1,8 @@
 /**
  * Card Animation Type Definitions
- * 
+ *
  * TypeScript interfaces for dashboard card navigation animations.
- * 
+ *
  * @see ANIMATION_CONFIG - Configuration implementation
  * @see useCardNavigation - Primary consumer
  */
@@ -16,14 +16,14 @@ export interface CardAnimationConfig {
    * @default 250
    */
   readonly STACK_OFFSET_INITIAL: number;
-  
+
   /**
    * Exponential decay factor applied to each subsequent card's offset
    * Creates the visual perspective effect where cards get closer together
    * @default 0.78
    */
   readonly STACK_OFFSET_DECREMENT_FACTOR: number;
-  
+
   /**
    * Scale reduction per card position (0.1 = 10% smaller per position)
    * Position 0 (active): scale(1.0)
@@ -32,13 +32,13 @@ export interface CardAnimationConfig {
    * @default 0.1
    */
   readonly SCALE_DECREMENT_PER_POSITION: number;
-  
+
   /**
    * Duration of card transform animations in milliseconds
    * @default 500
    */
   readonly ANIMATION_DURATION: number;
-  
+
   /**
    * Delay before updating React state after animation starts (in milliseconds)
    * Ensures smooth visual transitions before state changes

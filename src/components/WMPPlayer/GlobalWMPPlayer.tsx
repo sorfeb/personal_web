@@ -5,12 +5,17 @@ import { createPortal } from 'react-dom';
 import Button from '@/components/ui/Button';
 import { WMPPlayer } from './WMPPlayer';
 import { WMPSkinPicker } from './WMPSkinPicker';
-import { useWMPPlayerContext, PLAYER_DIMENSIONS } from '@/context/WMPPlayerContext';
+import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useEventListener, useMountEffect } from '@/hooks';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { useSpatialNavigation } from '@/hooks/useSpatialNavigation';
-import { constrainPosition, calculateDragOffset, calculateDragPosition, setUserSelectNone } from '@/utils/windowUtils';
+import {
+  constrainPosition,
+  calculateDragOffset,
+  calculateDragPosition,
+  setUserSelectNone,
+} from '@/utils/windowUtils';
 import styles from './GlobalWMPPlayer.module.css';
 
 /**
@@ -126,17 +131,20 @@ export const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   });
 
   // Drag handlers
-  const handleDragStart = useCallback((e: React.MouseEvent) => {
-    if (isMinimized) return; // Don't drag when minimized
+  const handleDragStart = useCallback(
+    (e: React.MouseEvent) => {
+      if (isMinimized) return; // Don't drag when minimized
 
-    const rect = windowRef.current?.getBoundingClientRect();
-    if (!rect) return;
+      const rect = windowRef.current?.getBoundingClientRect();
+      if (!rect) return;
 
-    // Calculate precise offset to prevent window jumping
-    dragOffsetRef.current = calculateDragOffset(e, rect);
-    setIsDragging(true);
-    cleanupRef.current = setUserSelectNone();
-  }, [isMinimized]);
+      // Calculate precise offset to prevent window jumping
+      dragOffsetRef.current = calculateDragOffset(e, rect);
+      setIsDragging(true);
+      cleanupRef.current = setUserSelectNone();
+    },
+    [isMinimized],
+  );
 
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
@@ -150,7 +158,7 @@ export const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
       setPosition(constrained);
     },
-    [isDragging, setPosition]
+    [isDragging, setPosition],
   );
 
   const handleMouseUp = useCallback(() => {
@@ -179,10 +187,10 @@ export const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
       {currentPlaylist.length > 0 ? (
         <>
           {/*
-            * The skin stays mounted while minimized — its audio element and
-            * the Spotify embed iframe live inside it, so unmounting would cut
-            * playback. display:none hides it; the chip below restores it.
-            */}
+           * The skin stays mounted while minimized — its audio element and
+           * the Spotify embed iframe live inside it, so unmounting would cut
+           * playback. display:none hides it; the chip below restores it.
+           */}
           {/* Window dragging is a pointer-only affordance — repositioning a
               floating window has no keyboard equivalent to lose. */}
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
@@ -207,11 +215,11 @@ export const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
           </div>
 
           {/*
-            * Docked above the window rather than nested inside it: the window
-            * is the drag surface, so a control living in it would start a drag
-            * on mousedown, and its drop-shadow filter reads the skin's alpha
-            * silhouette which the picker is not part of.
-            */}
+           * Docked above the window rather than nested inside it: the window
+           * is the drag surface, so a control living in it would start a drag
+           * on mousedown, and its drop-shadow filter reads the skin's alpha
+           * silhouette which the picker is not part of.
+           */}
           {!isMinimized && (
             <div
               className={styles.skinPickerDock}

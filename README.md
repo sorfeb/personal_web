@@ -19,7 +19,6 @@ personal_web/
 │   ├── context/           # React context providers (global state, volume, tours)
 │   ├── data/              # Static data files (JSON, TypeScript lists)
 │   ├── hooks/             # Custom React hooks
-│   ├── pages/             # API route handlers (Next.js API)
 │   ├── stories/           # Storybook stories and related assets
 │   └── utils/             # Utility/helper functions
 ├── .storybook/            # Storybook configuration files
@@ -27,7 +26,7 @@ personal_web/
 ├── package.json           # Project dependencies and scripts
 ├── next.config.mjs        # Next.js configuration
 ├── next-sitemap.config.js # Sitemap generation config
-├── .eslintrc.json         # ESLint configuration
+├── .oxlintrc.json         # oxlint configuration
 ├── .stylelintrc.json      # Stylelint configuration
 ├── .hintrc                # Webhint configuration
 ├── .gitignore             # Git ignore rules
@@ -38,19 +37,18 @@ personal_web/
 
 - All source code is under `src/`, organized by feature and type (components, data, hooks, etc.).
 - Static assets are in `public/`.
-- Configuration files for tools like Next.js, Storybook, ESLint, and Stylelint are at the root.
+- Configuration files for tools like Next.js, Storybook, oxlint, and Stylelint are at the root.
 - Storybook stories and related assets are in `src/stories/`.
-- API routes are handled in `src/pages/api/`.
 - Utility functions and React contexts are separated for clarity and reuse.
 
 ## Installation
 
 ```bash
 # INSTALL REQUIRED DEPENDENCIES:
-npm install
+pnpm install
 
 # LAUNCH THE DASHBOARD:
-npm run dev
+pnpm dev
 ```
 
 Then navigate your web browser to [http://localhost:3000](http://localhost:3000)
@@ -65,7 +63,7 @@ Storybook provides an isolated environment to develop, test, and review UI compo
 ### Launch Storybook
 
 ```bash
-npm run storybook
+pnpm storybook
 ```
 
 Then open [http://localhost:6006](http://localhost:6006) in your browser.

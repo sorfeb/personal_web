@@ -38,8 +38,5 @@ export function useIsIdle(timeoutMs: number): () => boolean {
     };
   }, []);
 
-  return useCallback(
-    () => Date.now() - lastActivityRef.current > timeoutMs,
-    [timeoutMs]
-  );
+  return useCallback(() => Date.now() - lastActivityRef.current > timeoutMs, [timeoutMs]);
 }

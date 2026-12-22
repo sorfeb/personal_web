@@ -9,52 +9,52 @@ import { useIsMobile } from '../../utils/responsiveUtils';
 import { PAGE_SCOPE_ID } from '../../constants/pageNavigation';
 import { PageLayoutProps } from './PageLayout.types';
 import { PageLayoutProvider } from './PageLayout.context';
-import { 
-  PageLayoutHeader, 
-  PageLayoutCloseButton, 
-  PageLayoutBody, 
-  PageLayoutFooter 
+import {
+  PageLayoutHeader,
+  PageLayoutCloseButton,
+  PageLayoutBody,
+  PageLayoutFooter,
 } from './PageLayout.parts';
 import styles from './PageLayout.module.css';
 
 /**
  * PageLayout component - Modular layout system using Composition pattern
- * 
+ *
  * @description
  * Layout component that provides consistent page structure across
  * the application. Implements multiple design patterns for flexibility and maintainability:
- * 
+ *
  * **Layout Variants:**
  * - `windowed`: Standard windowed layout with container styling
  * - `fullscreen`: Full viewport coverage for immersive content
  * - `minimal`: Lightweight layout with minimal styling
- * 
+ *
  * **Size Options:**
  * - `compact`: Small forms and dialogs (50% width, 600px max)
  * - `default`: Standard content pages (70% width, 900px max)
  * - `wide`: Content-heavy pages (90% width, 1400px max)
  * - `full`: Dashboards and data displays (98% width, no max)
  * - `custom`: Custom dimensions via customDimensions prop
- * 
+ *
  * @example
  * ```tsx
  * // Standard windowed layout
  * <PageLayout title="About" size="default" variant="windowed">
  *   <p>Page content here</p>
  * </PageLayout>
- * 
+ *
  * // Wide layout for content-heavy pages
  * <PageLayout title="Gallery" size="wide" variant="windowed">
  *   <ImageGallery />
  * </PageLayout>
- * 
+ *
  * // Fullscreen layout
  * <PageLayout title="Game" variant="fullscreen" showCloseButton={false}>
  *   <GameComponent />
  * </PageLayout>
- * 
+ *
  * // Custom dimensions
- * <PageLayout 
+ * <PageLayout
  *   title="Dashboard"
  *   size="custom"
  *   customDimensions={{ width: '95%', maxWidth: '1600px' }}
@@ -62,13 +62,13 @@ import styles from './PageLayout.module.css';
  *   <Dashboard />
  * </PageLayout>
  * ```
- * 
+ *
  * @param props - The component props
  * @returns JSX element representing the page layout
- * 
+ *
  * @since 2.0.0 - Refactored to compound component pattern
  * @author Soros Febriano
- * 
+ *
  * @see {@link PageLayoutHeader} - Title section compound component
  * @see {@link PageLayoutBody} - Content area compound component
  * @see {@link PageLayoutCloseButton} - Close button compound component
@@ -78,7 +78,7 @@ import styles from './PageLayout.module.css';
 
 /**
  * PageLayout Root Component
- * 
+ *
  * @description
  * The root component of the PageLayout compound component system.
  * Uses compound component pattern - children must be PageLayout sub-components
@@ -179,10 +179,10 @@ const PageLayoutRoot: React.FC<PageLayoutProps> = ({
 
 /**
  * PageLayout Compound Component
- * 
+ *
  * @description
  * Main export with attached sub-components for compound component pattern.
- * 
+ *
  * @example
  * ```tsx
  * <PageLayout title="About">

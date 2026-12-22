@@ -13,12 +13,12 @@ interface TooltipProps {
 }
 
 /**
- * 
+ *
  * A reusable tooltip component that provides contextual information:
  * - Triggers on hover with configurable delay
  * - Configurable positioning (top, bottom, left, right)
  * - Can be disabled conditionally
- * 
+ *
  * @param children - The element that triggers the tooltip
  * @param content - The text content to display in the tooltip
  * @param position - Position relative to the trigger element
@@ -30,7 +30,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   content,
   position = 'top',
   disabled = false,
-  delay = 100
+  delay = 100,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [showTimeout, setShowTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -38,11 +38,11 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
   const showTooltip = () => {
     if (disabled) return;
-    
+
     if (showTimeout) {
       clearTimeout(showTimeout);
     }
-    
+
     const timeout = setTimeout(() => {
       setIsVisible(true);
     }, delay);
@@ -73,7 +73,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
       onBlur={hideTooltip}
     >
       {children}
-      
+
       <AnimatePresence>
         {isVisible && !disabled && (
           <motion.div
@@ -83,9 +83,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
-            <div className={styles.tooltipContent}>
-              {content}
-            </div>
+            <div className={styles.tooltipContent}>{content}</div>
             <div className={styles.tooltipArrow} />
           </motion.div>
         )}

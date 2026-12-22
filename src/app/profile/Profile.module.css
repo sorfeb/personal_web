@@ -44,7 +44,7 @@
 }
 
 .reflection img {
-  display: block; 
+  display: block;
   margin: 0 auto;
   -webkit-box-reflect: below -1px
     -webkit-gradient(
@@ -56,8 +56,6 @@
       to(rgb(250 250 250 / 50%))
     );
 }
-
-
 
 .icon {
   width: 32px;
@@ -71,25 +69,31 @@
 }
 
 @keyframes text-glow {
-  0%, 100% {
+  0%,
+  100% {
     filter: brightness(100%);
-    text-shadow: 0 0 5px rgb(255 255 255 / 30%), 
-                 0 0 10px rgb(255 255 255 / 20%);
+    text-shadow:
+      0 0 5px rgb(255 255 255 / 30%),
+      0 0 10px rgb(255 255 255 / 20%);
   }
 
   50% {
     filter: brightness(140%);
-    text-shadow: 0 0 10px rgb(255 255 255 / 80%), 
-                 0 0 20px rgb(255 255 255 / 60%);
+    text-shadow:
+      0 0 10px rgb(255 255 255 / 80%),
+      0 0 20px rgb(255 255 255 / 60%);
   }
 }
 
 .linkedinIcon {
-  animation: icon-pulse 3s infinite ease-in-out, text-glow 3s infinite ease-in-out;
+  animation:
+    icon-pulse 3s infinite ease-in-out,
+    text-glow 3s infinite ease-in-out;
 }
 
 @keyframes icon-pulse {
-  0%, 100% {
+  0%,
+  100% {
     filter: brightness(100%);
   }
 
@@ -99,11 +103,14 @@
 }
 
 .linkedinIcon:hover {
-  animation: icon-pulse-hover 1.5s infinite ease-in-out, bop 0.3s ease-in-out;
+  animation:
+    icon-pulse-hover 1.5s infinite ease-in-out,
+    bop 0.3s ease-in-out;
 }
 
 @keyframes icon-pulse-hover {
-  0%, 100% {
+  0%,
+  100% {
     filter: brightness(120%);
   }
 
@@ -113,7 +120,8 @@
 }
 
 @keyframes bop {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
 

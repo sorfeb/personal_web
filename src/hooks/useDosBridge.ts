@@ -120,10 +120,26 @@ export const useDosBridge = ({
       const { buttons, axes } = snapshot;
       const button = (index: number) => (buttons[index] ?? 0) > PRESSED;
 
-      send('up', button(GAMEPAD_BUTTON.DPAD_UP) || (axes[GAMEPAD_AXIS.LEFT_Y] ?? 0) < -GAMEPAD_TIMING.DEADZONE);
-      send('down', button(GAMEPAD_BUTTON.DPAD_DOWN) || (axes[GAMEPAD_AXIS.LEFT_Y] ?? 0) > GAMEPAD_TIMING.DEADZONE);
-      send('left', button(GAMEPAD_BUTTON.DPAD_LEFT) || (axes[GAMEPAD_AXIS.LEFT_X] ?? 0) < -GAMEPAD_TIMING.DEADZONE);
-      send('right', button(GAMEPAD_BUTTON.DPAD_RIGHT) || (axes[GAMEPAD_AXIS.LEFT_X] ?? 0) > GAMEPAD_TIMING.DEADZONE);
+      send(
+        'up',
+        button(GAMEPAD_BUTTON.DPAD_UP) ||
+          (axes[GAMEPAD_AXIS.LEFT_Y] ?? 0) < -GAMEPAD_TIMING.DEADZONE,
+      );
+      send(
+        'down',
+        button(GAMEPAD_BUTTON.DPAD_DOWN) ||
+          (axes[GAMEPAD_AXIS.LEFT_Y] ?? 0) > GAMEPAD_TIMING.DEADZONE,
+      );
+      send(
+        'left',
+        button(GAMEPAD_BUTTON.DPAD_LEFT) ||
+          (axes[GAMEPAD_AXIS.LEFT_X] ?? 0) < -GAMEPAD_TIMING.DEADZONE,
+      );
+      send(
+        'right',
+        button(GAMEPAD_BUTTON.DPAD_RIGHT) ||
+          (axes[GAMEPAD_AXIS.LEFT_X] ?? 0) > GAMEPAD_TIMING.DEADZONE,
+      );
       send('ctrl', button(GAMEPAD_BUTTON.A)); // fire
       send('space', button(GAMEPAD_BUTTON.X)); // use / open doors
       send('alt', button(GAMEPAD_BUTTON.Y)); // strafe / pogo

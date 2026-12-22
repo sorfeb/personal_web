@@ -52,11 +52,7 @@ const BackgroundComposer: React.FC = () => {
         const isEnabled = layerState?.enabled ?? animConfig.enabled;
 
         return (
-          <AnimationComponent
-            key={animConfig.id}
-            enabled={isEnabled}
-            isHomePage={isHomePage}
-          />
+          <AnimationComponent key={animConfig.id} enabled={isEnabled} isHomePage={isHomePage} />
         );
       })}
     </>

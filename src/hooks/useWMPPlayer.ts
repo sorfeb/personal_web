@@ -6,11 +6,7 @@
 'use client';
 
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import type {
-  Track,
-  WMPPlayerState,
-  WMPPlayerAction,
-} from '@/types/wmp';
+import type { Track, WMPPlayerState, WMPPlayerAction } from '@/types/wmp';
 import { useVolume } from '@/context/VolumeContext';
 import { YouTubeEngine } from '@/lib/wmp/youtubeEngine';
 
@@ -51,10 +47,7 @@ const initialState: WMPPlayerState = {
 };
 
 // Reducer function
-function playerReducer(
-  state: WMPPlayerState,
-  action: WMPPlayerAction
-): WMPPlayerState {
+function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlayerState {
   switch (action.type) {
     case 'PLAY': {
       const track = action.track || state.currentTrack;
@@ -329,7 +322,7 @@ export function useWMPPlayer() {
       onError: (error) => dispatch({ type: 'SET_ERROR', error }),
     });
     youtubeEngineRef.current = engine;
-    engine.init();
+    void engine.init();
 
     return () => {
       engine.destroy();
@@ -368,11 +361,7 @@ export function useWMPPlayer() {
       if (audio) {
         audio.src = track.url;
         if (state.isPlaying) {
-          audio
-            .play()
-            .catch(() =>
-              dispatch({ type: 'SET_ERROR', error: 'Failed to play audio' })
-            );
+          audio.play().catch(() => dispatch({ type: 'SET_ERROR', error: 'Failed to play audio' }));
         }
       }
       return;
@@ -411,26 +400,25 @@ export function useWMPPlayer() {
     if (!audio) return;
 
     if (shouldPlay) {
-      audio
-        .play()
-        .catch(() =>
-          dispatch({ type: 'SET_ERROR', error: 'Failed to play audio' })
-        );
+      audio.play().catch(() => dispatch({ type: 'SET_ERROR', error: 'Failed to play audio' }));
     } else {
       audio.pause();
     }
   }, [state.isPlaying, state.isPaused]);
 
   // Playback controls
-  const play = useCallback((track?: Track) => {
-    if (track) {
-      dispatch({ type: 'PLAY', track });
-    } else if (state.isPaused) {
-      dispatch({ type: 'RESUME' });
-    } else {
-      dispatch({ type: 'PLAY' });
-    }
-  }, [state.isPaused]);
+  const play = useCallback(
+    (track?: Track) => {
+      if (track) {
+        dispatch({ type: 'PLAY', track });
+      } else if (state.isPaused) {
+        dispatch({ type: 'RESUME' });
+      } else {
+        dispatch({ type: 'PLAY' });
+      }
+    },
+    [state.isPaused],
+  );
 
   const pause = useCallback(() => {
     dispatch({ type: 'PAUSE' });

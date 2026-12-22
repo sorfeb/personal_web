@@ -1,6 +1,6 @@
 .dashboardContainer {
   display: flex;
-  align-items: center; 
+  align-items: center;
   width: 100%;
   height: 350px;
   padding: 0 10%;
@@ -23,7 +23,9 @@
   cursor: pointer;
   padding: 0 1rem;
   opacity: 0.8;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
 }
 
 .navArrow:hover:not(.disabled) {
@@ -62,28 +64,32 @@
 
 .card {
   height: 40vh;
-  position: absolute; 
+  position: absolute;
   left: 0;
   right: 0;
   transform-origin: center;
-  transition: transform 0.3s ease, z-index 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    z-index 0.3s ease;
 }
 
 .card:first-child {
-  z-index: 1; 
-  transform: scale(1.1); 
+  z-index: 1;
+  transform: scale(1.1);
 }
 
 .card.selected {
   border: 2px solid rgb(255 255 255 / 50%);
-  box-shadow: 0 0 20px 10px rgb(255 255 255 / 70%), 
-              0 0 40px 20px rgb(255 255 255 / 50%), 
-              0 0 60px 30px rgb(255 255 255 / 30%);
+  box-shadow:
+    0 0 20px 10px rgb(255 255 255 / 70%),
+    0 0 40px 20px rgb(255 255 255 / 50%),
+    0 0 60px 30px rgb(255 255 255 / 30%);
   animation: pulse 1.5s infinite ease-in-out;
 }
 
 @keyframes jiggle {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1.2) rotate(0deg); /* Normal hover size */
   }
 
@@ -102,21 +108,24 @@
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 10px 5px rgb(255 255 255 / 60%), 
-    0 0 20px 10px rgb(255 255 255 / 40%), 
-                0 0 30px 15px rgb(255 255 255 / 20%);
-              }
+    box-shadow:
+      0 0 10px 5px rgb(255 255 255 / 60%),
+      0 0 20px 10px rgb(255 255 255 / 40%),
+      0 0 30px 15px rgb(255 255 255 / 20%);
+  }
 
   50% {
-    box-shadow: 0 0 20px 10px rgb(255 255 255 / 80%), 
-    0 0 40px 20px rgb(255 255 255 / 60%), 
-                0 0 60px 30px rgb(255 255 255 / 40%);
-              }
-              
+    box-shadow:
+      0 0 20px 10px rgb(255 255 255 / 80%),
+      0 0 40px 20px rgb(255 255 255 / 60%),
+      0 0 60px 30px rgb(255 255 255 / 40%);
+  }
+
   100% {
-    box-shadow: 0 0 10px 5px rgb(255 255 255 / 60%), 
-                0 0 20px 10px rgb(255 255 255 / 40%), 
-                0 0 30px 15px rgb(255 255 255 / 20%);
+    box-shadow:
+      0 0 10px 5px rgb(255 255 255 / 60%),
+      0 0 20px 10px rgb(255 255 255 / 40%),
+      0 0 30px 15px rgb(255 255 255 / 20%);
   }
 }
 
@@ -130,7 +139,6 @@
     height: 100%;
     width: auto;
     padding-top: 50px;
-    padding-bottom:100px;
+    padding-bottom: 100px;
   }
 }
-

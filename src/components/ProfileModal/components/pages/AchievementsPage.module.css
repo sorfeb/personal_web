@@ -57,7 +57,8 @@
   background: var(--color-bg-hover);
   border: 1px solid var(--color-border-primary);
   border-radius: var(--radius-base);
-  transition: background var(--duration-normal) var(--ease-smooth),
+  transition:
+    background var(--duration-normal) var(--ease-smooth),
     opacity var(--duration-normal) var(--ease-smooth);
 }
 

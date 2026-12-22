@@ -16,11 +16,13 @@ const meta: Meta<typeof ScrollingMenu> = {
     layout: 'centered',
     docs: {
       description: {
-        component: 'A scrollable menu component with Xbox-themed styling, sound effects on navigation, and wheel scroll support.',
+        component:
+          'A scrollable menu component with Xbox-themed styling, sound effects on navigation, and wheel scroll support.',
       },
     },
   },
-  tags: ['autodocs'],  decorators: [
+  tags: ['autodocs'],
+  decorators: [
     (Story) => (
       <VolumeProvider>
         <div style={{ height: '300px', width: '200px' }}>

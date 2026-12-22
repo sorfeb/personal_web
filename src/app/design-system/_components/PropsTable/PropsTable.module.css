@@ -7,7 +7,7 @@
   /* Depressed container effect */
   background: rgb(0 0 0 / 20%);
   border: 1px solid rgb(255 255 255 / 8%);
-  box-shadow: 
+  box-shadow:
     inset 0 2px 4px rgb(0 0 0 / 30%),
     inset 0 -1px 2px rgb(255 255 255 / 3%);
 }
@@ -61,7 +61,7 @@
 }
 
 .required {
-  color: #FD2525;
+  color: #fd2525;
   font-weight: 700;
   margin-left: 0.25rem;
 }

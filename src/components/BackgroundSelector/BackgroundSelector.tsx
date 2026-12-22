@@ -11,10 +11,10 @@ import styles from './BackgroundSelector.module.css';
 
 /**
  * BackgroundSelector Component
- * 
+ *
  * User interface for browsing and selecting different backgrounds.
  * Displays background thumbnails in a grid with audio feedback on selection.
- * 
+ *
  * Features:
  * - Grid layout with background thumbnails
  * - Visual indication of current selection
@@ -104,7 +104,9 @@ const BackgroundSelector: React.FC<BackgroundSelectorProps> = ({ isOpen, onClose
     >
       <div className={styles.container}>
         <div className={styles.header}>
-          <h2 className={styles.title} id="background-selector-title">Select Background</h2>
+          <h2 className={styles.title} id="background-selector-title">
+            Select Background
+          </h2>
           <button
             className={styles.closeButton}
             onClick={handleClose}
@@ -145,7 +147,7 @@ const BackgroundSelector: React.FC<BackgroundSelectorProps> = ({ isOpen, onClose
                       <span>✓</span>
                     </div>
                   )}
-                  {background.animations?.some(a => a.enabled) && (
+                  {background.animations?.some((a) => a.enabled) && (
                     <div className={styles.animatedBadge}>
                       <span>🎬</span>
                     </div>

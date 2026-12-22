@@ -25,12 +25,7 @@
  * back, which keeps this honest rather than silently wrong.
  */
 
-export type ExpressionKind =
-  | 'literal'
-  | 'jscript'
-  | 'wmpprop'
-  | 'wmpenabled'
-  | 'wmpdisabled';
+export type ExpressionKind = 'literal' | 'jscript' | 'wmpprop' | 'wmpenabled' | 'wmpdisabled';
 
 export interface AttributeExpression {
   kind: ExpressionKind;
@@ -58,7 +53,10 @@ export function parseAttributeExpression(raw: string): AttributeExpression {
     if (lower.startsWith(prefix)) {
       return {
         kind,
-        source: trimmed.slice(prefix.length).trim().replace(/;+\s*$/, ''),
+        source: trimmed
+          .slice(prefix.length)
+          .trim()
+          .replace(/;+\s*$/, ''),
       };
     }
   }
@@ -105,7 +103,7 @@ function tokenize(source: string): Token[] | null {
     }
 
     const path = /^[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*/.exec(
-      source.slice(cursor)
+      source.slice(cursor),
     );
     if (path) {
       tokens.push({ type: 'path', value: path[0] });
@@ -127,10 +125,7 @@ function tokenize(source: string): Token[] | null {
  * depends on is still unresolved. Callers treat both as "try again later or
  * fall back", which is what makes the fixpoint pass in `layout.ts` work.
  */
-export function evaluateLayoutExpression(
-  source: string,
-  resolve: PathResolver
-): number | null {
+export function evaluateLayoutExpression(source: string, resolve: PathResolver): number | null {
   const tokens = tokenize(source);
   if (!tokens) return null;
 
@@ -169,10 +164,7 @@ export function evaluateLayoutExpression(
  * Used for `wmpprop:` / `wmpenabled:` lookups against the player model, where
  * skins disagree on casing for the same member.
  */
-export function readModelPath(
-  model: Record<string, unknown>,
-  path: string
-): unknown {
+export function readModelPath(model: Record<string, unknown>, path: string): unknown {
   let current: unknown = model;
 
   for (const segment of path.split('.')) {
@@ -180,7 +172,7 @@ export function readModelPath(
 
     const record = current as Record<string, unknown>;
     const key = Object.keys(record).find(
-      (candidate) => candidate.toLowerCase() === segment.toLowerCase()
+      (candidate) => candidate.toLowerCase() === segment.toLowerCase(),
     );
     if (key === undefined) return undefined;
 

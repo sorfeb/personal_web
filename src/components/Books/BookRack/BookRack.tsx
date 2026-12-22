@@ -9,7 +9,7 @@ import { groupItemsIntoRows, useResponsiveItemsPerRow } from '../../../utils/res
 
 /**
  * Article data structure matching Medium RSS feed format
- * 
+ *
  * @interface Article
  * @since 1.0.0
  */
@@ -23,7 +23,7 @@ export interface Article {
 
 /**
  * Props for the BookRack component
- * 
+ *
  * @interface BookRackProps
  * @since 1.0.0
  */
@@ -42,11 +42,11 @@ export interface BookRackProps {
 
 /**
  * BookRack component for displaying Medium articles as books on a wooden bookshelf
- * 
+ *
  * @description
  * A sophisticated skeumorphic component that renders Medium articles as 3D books
  * arranged on realistic wooden bookshelves. Features include:
- * 
+ *
  * - **Realistic 3D Design**: Wooden shelves with grain patterns, shadows, and depth
  * - **Responsive Grid**: Automatically adjusts books per row based on screen size
  * - **Search Functionality**: Real-time filtering of articles by title and content
@@ -54,21 +54,21 @@ export interface BookRackProps {
  * - **Audio Feedback**: Sound effects for hover and click interactions
  * - **Smooth Animations**: Staggered book appearances and shelf transitions
  * - **Color Generation**: Dynamic book colors based on article title hashing
- * 
+ *
  * The component follows responsive design principles:
  * - Desktop (≥1400px): 6 books per row
  * - Large (≥1200px): 5 books per row  
  * - Medium (≥992px): 4 books per row
  * - Tablet (≥768px): 3 books per row
  * - Mobile (<768px): 2 books per row
- * 
- * 
+ *
+ *
  * @param props - The component props
  * @returns JSX element representing a wooden bookshelf with article books
- * 
+ *
  * @since 1.0.0
  * @author Soros Febriano
- * 
+ *
  * @see {@link Book} - Individual book component
  * @see {@link BookSkeleton} - Loading state component
  * @see {@link useVolume} - Audio volume context hook
@@ -86,8 +86,8 @@ export const BookRack: React.FC<BookRackProps> = ({
   const playClickSound = () => playSound('click');
 
   /** Filter articles based on search */
-  const filteredArticles = articles.filter(article => 
-    article.title.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredArticles = articles.filter((article) =>
+    article.title.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleBookClick = (article: Article) => {
@@ -121,7 +121,7 @@ export const BookRack: React.FC<BookRackProps> = ({
             />
           </div>
         )}
-        
+
         <div className={styles.bookshelfContainer}>
           {skeletonRows}
           <div className={styles.rightPanel}></div>
@@ -162,17 +162,17 @@ export const BookRack: React.FC<BookRackProps> = ({
         ) : (
           <AnimatePresence mode="wait">
             {bookRows.map((row, rowIndex) => (
-              <motion.div 
-                key={`shelf-${rowIndex}-${row.length}`} 
+              <motion.div
+                key={`shelf-${rowIndex}-${row.length}`}
                 className={styles.bookshelf}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ 
-                  duration: 0.5, 
-                  delay: rowIndex * 0.1 
+                transition={{
+                  duration: 0.5,
+                  delay: rowIndex * 0.1,
                 }}
               >
-                {/* Books on this shelf */}              
+                {/* Books on this shelf */}
                 <div className={styles.booksRow}>
                   {row.map((article, bookIndex) => {
                     const globalIndex = rowIndex * itemsPerRow + bookIndex;
@@ -189,7 +189,7 @@ export const BookRack: React.FC<BookRackProps> = ({
                     );
                   })}
                 </div>
-                
+
                 {/* Horizontal shelf plank - where books rest */}
                 <div className={styles.shelfPlank}></div>
                 <div className={styles.shelfFront}></div>
@@ -197,7 +197,7 @@ export const BookRack: React.FC<BookRackProps> = ({
             ))}
           </AnimatePresence>
         )}
-        
+
         {/* Right side panel */}
         <div className={styles.rightPanel}></div>
       </div>

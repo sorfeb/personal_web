@@ -18,11 +18,7 @@ const WikilinkText: React.FC<WikilinkTextProps> = ({ text }) => {
         segment.kind === 'text' ? (
           <React.Fragment key={index}>{segment.text}</React.Fragment>
         ) : (
-          <ConceptMention
-            key={index}
-            conceptId={segment.conceptId}
-            display={segment.display}
-          />
+          <ConceptMention key={index} conceptId={segment.conceptId} display={segment.display} />
         ),
       )}
     </>

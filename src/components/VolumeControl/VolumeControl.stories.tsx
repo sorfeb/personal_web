@@ -16,11 +16,13 @@ const meta: Meta<typeof VolumeControl> = {
     layout: 'centered',
     docs: {
       description: {
-        component: 'A volume control component with speaker icon and slider for adjusting audio levels throughout the application.',
+        component:
+          'A volume control component with speaker icon and slider for adjusting audio levels throughout the application.',
       },
     },
   },
-  tags: ['autodocs'],  decorators: [
+  tags: ['autodocs'],
+  decorators: [
     (Story) => (
       <VolumeProvider>
         <Story />

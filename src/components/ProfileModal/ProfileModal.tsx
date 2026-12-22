@@ -86,7 +86,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   const { data: avatars } = trpc.user.getAvailableAvatars.useQuery();
   const updateProfileMutation = trpc.user.updateProfile.useMutation({
     onSuccess: () => {
-      utils.user.getProfile.invalidate();
+      void utils.user.getProfile.invalidate();
       unlock('new-you');
       playSound('navigation');
       onClose();
@@ -137,9 +137,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
       variant: 'green',
       onClick: handleSave,
       disabled: profile.isGuest,
-      tooltip: profile.isGuest
-        ? 'Sign in to save changes'
-        : 'Save changes',
+      tooltip: profile.isGuest ? 'Sign in to save changes' : 'Save changes',
     };
 
     // Shared sign-in action (for guests)
@@ -228,9 +226,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           showClock: true,
         },
         externalFooter: {
-          actions: profile.isGuest
-            ? [signInAction, backAction]
-            : [saveAction, logoutAction],
+          actions: profile.isGuest ? [signInAction, backAction] : [saveAction, logoutAction],
         },
       },
       {
@@ -270,7 +266,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
         },
       },
     ];
-  }, [profile, avatars, selectedAvatar, handleAvatarSelect, handleSave, handleLogout, handleClose, playSound, showToast, unlock]);
+  }, [
+    profile,
+    avatars,
+    selectedAvatar,
+    handleAvatarSelect,
+    handleSave,
+    handleLogout,
+    handleClose,
+    playSound,
+    showToast,
+    unlock,
+  ]);
 
   // Handle page change - track active page ID
   const handlePageChange = useCallback((pageId: string) => {
@@ -278,7 +285,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   }, []);
 
   // Derive active page's external header/footer from current state
-  const activePage = bladePages.find(p => p.id === activePageId);
+  const activePage = bladePages.find((p) => p.id === activePageId);
   const activeExternalHeader = activePage?.externalHeader || null;
   const activeExternalFooter = activePage?.externalFooter || null;
 
@@ -289,10 +296,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   // Helper to get button variant class
   const getButtonVariantClass = (variant?: 'green' | 'red' | 'blue' | 'yellow') => {
     switch (variant) {
-      case 'red': return styles.buttonIconRed;
-      case 'blue': return styles.buttonIconBlue;
-      case 'yellow': return styles.buttonIconYellow;
-      default: return styles.buttonIconGreen;
+      case 'red':
+        return styles.buttonIconRed;
+      case 'blue':
+        return styles.buttonIconBlue;
+      case 'yellow':
+        return styles.buttonIconYellow;
+      default:
+        return styles.buttonIconGreen;
     }
   };
 
@@ -335,18 +346,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                     className={styles.headerImageIcon}
                   />
                 ) : activeExternalHeader?.icon ? (
-                  <span className={styles.headerIconWrapper}>
-                    {activeExternalHeader.icon}
-                  </span>
+                  <span className={styles.headerIconWrapper}>{activeExternalHeader.icon}</span>
                 ) : null}
                 <h1 id="modal-title" className={styles.title}>
                   {activeExternalHeader?.title || 'Xbox Dashboard'}
                 </h1>
               </motion.div>
             </AnimatePresence>
-            {(activeExternalHeader?.showClock !== false) && (
-              <Clock className={styles.time} />
-            )}
+            {activeExternalHeader?.showClock !== false && <Clock className={styles.time} />}
           </div>
 
           <motion.div
@@ -367,7 +374,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           <div className={styles.externalFooter}>
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeExternalFooter?.actions.map(a => a.key).join('-') || 'default'}
+                key={activeExternalFooter?.actions.map((a) => a.key).join('-') || 'default'}
                 className={styles.footerActions}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -387,7 +394,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                       disabled={action.disabled}
                       onMouseEnter={() => playSound('owawa')}
                     >
-                      <span className={`${styles.buttonIcon} ${getButtonVariantClass(action.variant)}`}>
+                      <span
+                        className={`${styles.buttonIcon} ${getButtonVariantClass(action.variant)}`}
+                      >
                         {action.buttonIcon}
                       </span>
                       <span className={styles.buttonText}>{action.label}</span>

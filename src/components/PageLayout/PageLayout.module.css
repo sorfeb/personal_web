@@ -1,208 +1,210 @@
-  .pageContainer {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background-color: rgb(30 30 30 / 30%);
-    position: relative;
-    transition: background-color 0.5s ease-in-out;
-  }
-  
-  .pageContainer.exiting {
-    background-color: rgb(30 30 30 / 0%);
-  }
-  
-  /* Variant-specific container styles */
-  .pageContainer--fullscreen {
-    padding: 0;
-  }
-  
-  .pageContainer--minimal {
-    background-color: transparent;
-  }
-  
-  .animationContainer {
-    align-items: center;
-    display: flex;
-    justify-content: center;
-  }
-  
-  .headerContainer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 3rem 8rem;
-    margin-bottom: 2rem;
-    z-index: 10;
-  }
-    
-  .titleContainer {
-    padding: 10px 20px;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    transition: background-color 0.3s ease;
-  }
-  
-  .title {
-    margin: 0;
-    font-size: 2.1rem;
-    font-weight: 600;
-  }
-  
-  /* Base window styles using CSS custom properties */
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: rgb(30 30 30 / 30%);
+  position: relative;
+  transition: background-color 0.5s ease-in-out;
+}
+
+.pageContainer.exiting {
+  background-color: rgb(30 30 30 / 0%);
+}
+
+/* Variant-specific container styles */
+.pageContainer--fullscreen {
+  padding: 0;
+}
+
+.pageContainer--minimal {
+  background-color: transparent;
+}
+
+.animationContainer {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.headerContainer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3rem 8rem;
+  margin-bottom: 2rem;
+  z-index: 10;
+}
+
+.titleContainer {
+  padding: 10px 20px;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.title {
+  margin: 0;
+  font-size: 2.1rem;
+  font-weight: 600;
+}
+
+/* Base window styles using CSS custom properties */
+.window {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  width: var(--layout-width, 70%);
+  max-width: var(--layout-max-width, 900px);
+  height: var(--layout-height, 65%);
+  background: linear-gradient(135deg, #222c33, rgb(70 83 88));
+  border-radius: 10px;
+  border: 3px solid rgb(255 255 255 / 10%);
+  box-shadow: 0 0 15px rgb(0 0 0 / 20%);
+  padding: var(--layout-padding, 20px);
+  color: white;
+  overflow: hidden auto;
+}
+
+/* Size-specific window variants */
+.window--compact {
+  /* Optimized for forms, dialogs */
+}
+
+.window--default {
+  /* Standard content pages */
+}
+
+.window--wide {
+  /* Content-heavy pages like BookRack */
+}
+
+.window--full {
+  /* Dashboards, data displays */
+  border-radius: 5px;
+}
+
+.window--custom {
+  /* Custom dimensions handled via CSS properties */
+}
+
+.windowReflection {
+  -webkit-box-reflect: below 15px
+    -webkit-gradient(
+      linear,
+      left top,
+      left bottom,
+      from(transparent),
+      color-stop(85%, transparent),
+      to(rgb(250 250 250 / 20%))
+    );
+}
+
+/* Fullscreen content variant */
+.fullscreenContent {
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* Minimal content variant */
+.minimalContent {
+  width: 90%;
+  max-width: 1200px;
+  padding: 20px;
+}
+
+.closeButtonWrapper {
+  background: rgb(0 0 0 / 0%);
+}
+
+.closeButton {
+  background: rgb(0 0 0 / 0%);
+  border: none;
+  cursor: pointer;
+  height: 50px;
+  width: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: box-shadow 0.3s ease;
+}
+
+.closeIcon {
+  fill: rgb(255 255 255 / 50%);
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 8px rgb(255 255 255 / 50%));
+  transition:
+    stroke-width 0.3s ease-in-out,
+    filter 0.3s ease-in-out,
+    fill 0.3s ease-in-out;
+  stroke-width: 1.5;
+}
+
+.closeButton:hover .closeIcon {
+  filter: drop-shadow(0 0 15px rgb(255 255 255 / 100%));
+  stroke-width: 3;
+}
+
+/* Footer section for compound component */
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0 0;
+  margin-top: auto;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+@media (width <= 1400px) {
   .window {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-    width: var(--layout-width, 70%);
-    max-width: var(--layout-max-width, 900px);
-    height: var(--layout-height, 65%);
-    background: linear-gradient(135deg, #222C33, rgb(70 83 88));
-    border-radius: 10px;
-    border: 3px solid rgb(255 255 255 / 10%);
-    box-shadow: 0 0 15px rgb(0 0 0 / 20%);
-    padding: var(--layout-padding, 20px);
-    color: white;
-    overflow: hidden auto;
+    width: var(--layout-width-xl, calc(var(--layout-width, 70%) + 5%));
   }
-  
-  /* Size-specific window variants */
-  .window--compact {
-    /* Optimized for forms, dialogs */
+}
+
+@media (width <= 1200px) {
+  .window {
+    width: var(--layout-width-lg, calc(var(--layout-width, 70%) + 10%));
   }
-  
-  .window--default {
-    /* Standard content pages */
-  }
-  
-  .window--wide {
-    /* Content-heavy pages like BookRack */
-  }
-  
-  .window--full {
-    /* Dashboards, data displays */
-    border-radius: 5px;
-  }
-  
-  .window--custom {
-    /* Custom dimensions handled via CSS properties */
-  }
-  
-  .windowReflection {
-    -webkit-box-reflect: below 15px
-      -webkit-gradient(
-        linear,
-        left top,
-        left bottom,
-        from(transparent),
-        color-stop(85%, transparent),
-        to(rgb(250 250 250 / 20%))
-      );
-  }
-  
-  /* Fullscreen content variant */
-  .fullscreenContent {
-    width: 100vw;
-    height: 100vh;
-    padding: 0;
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-  }
-  
-  /* Minimal content variant */
-  .minimalContent {
-    width: 90%;
-    max-width: 1200px;
-    padding: 20px;
-  }
-  
-  .closeButtonWrapper {
-    background: rgb(0 0 0 / 0%);
-  }
-  
-  .closeButton {
-    background: rgb(0 0 0 / 0%);
-    border: none;
-    cursor: pointer;
-    height: 50px;
-    width: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transition: box-shadow 0.3s ease;
-  }
-  
-  
-  .closeIcon {
-    fill: rgb(255 255 255 / 50%);
-    width: 100%;
-    height: 100%;
-    filter: drop-shadow(0 0 8px rgb(255 255 255 / 50%));
-    transition: stroke-width 0.3s ease-in-out, filter 0.3s ease-in-out, fill 0.3s ease-in-out;
-    stroke-width: 1.5;
-  }
-  
-  .closeButton:hover .closeIcon {
-    filter: drop-shadow(0 0 15px rgb(255 255 255 / 100%));
-    stroke-width: 3;
+}
+
+@media (width <= 768px) {
+  .window {
+    width: var(--layout-width-md, 98%);
+    padding: calc(var(--layout-padding, 20px) * 0.75);
   }
 
-  /* Footer section for compound component */
-  .footer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 0 0;
-    margin-top: auto;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+  .headerContainer {
+    padding: 1.5rem 2rem;
   }
-  
-  @media (width <= 1400px) {
-    .window {
-      width: var(--layout-width-xl, calc(var(--layout-width, 70%) + 5%));
-    }
+
+  .titleContainer {
+    font-size: 14px;
   }
-  
-  @media (width <= 1200px) {
-    .window {
-      width: var(--layout-width-lg, calc(var(--layout-width, 70%) + 10%));
-    }
+
+  .title {
+    font-size: 1.25rem;
   }
-  
-  @media (width <= 768px) {
-    .window {
-      width: var(--layout-width-md, 98%);
-      padding: calc(var(--layout-padding, 20px) * 0.75);
-    }
-    
-    .headerContainer {
-      padding: 1.5rem 2rem;
-    }
-    
-    .titleContainer {
-      font-size: 14px;
-    }
-    
-    .title {
-      font-size: 1.25rem;
-    }
+}
+
+@media (width <= 480px) {
+  .window {
+    width: var(--layout-width-sm, 80%);
+    padding: calc(var(--layout-padding, 20px) * 0.5);
+    border-radius: 5px;
   }
-  
-  @media (width <= 480px) {
-    .window {
-      width: var(--layout-width-sm, 80%);
-      padding: calc(var(--layout-padding, 20px) * 0.5);
-      border-radius: 5px;
-    }
-  }
+}

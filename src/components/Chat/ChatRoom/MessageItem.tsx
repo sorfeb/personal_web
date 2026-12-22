@@ -19,10 +19,10 @@ interface MessageDisplayProps {
 
 /**
  * MessageItem Component
- * 
+ *
  * Individual message display component with author info and timestamp.
  * Memoized to prevent unnecessary re-renders when other messages change.
- * 
+ *
  * Features:
  * - Author avatar with fallback initials
  * - Formatted timestamp
@@ -45,7 +45,7 @@ const MessageItem = memo<MessageDisplayProps>(({ text, createdAt, author }) => {
     if (!author.name) return '?';
     return author.name
       .split(' ')
-      .map(word => word[0])
+      .map((word) => word[0])
       .join('')
       .toUpperCase()
       .slice(0, 2);
@@ -67,9 +67,7 @@ const MessageItem = memo<MessageDisplayProps>(({ text, createdAt, author }) => {
         )}
       </div>
       <div className={styles.messageContent}>
-        <div className={styles.messageAuthor}>
-          {author.name || 'Anonymous'}
-        </div>
+        <div className={styles.messageAuthor}>{author.name || 'Anonymous'}</div>
         <div className={styles.messageText}>{text}</div>
         <div className={styles.messageTime}>{formattedTime}</div>
       </div>

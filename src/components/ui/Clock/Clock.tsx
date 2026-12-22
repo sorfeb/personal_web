@@ -12,7 +12,7 @@ interface ClockProps {
 
 /**
  * Clock Component - Real-time Digital Clock
- * 
+ *
  * Features:
  * - Real-time updates every second
  * - Configurable 12h/24h format
@@ -20,10 +20,10 @@ interface ClockProps {
  * - Custom styling support
  * - Proper cleanup on unmount
  */
-export const Clock: React.FC<ClockProps> = ({ 
+export const Clock: React.FC<ClockProps> = ({
   className = '',
   format = '12h',
-  showSeconds = false
+  showSeconds = false,
 }) => {
   const [currentTime, setCurrentTime] = useState('');
 
@@ -51,11 +51,7 @@ export const Clock: React.FC<ClockProps> = ({
   // next tick (up to 1s later) without tearing down the interval.
   useInterval(updateTime, 1000);
 
-  return (
-    <div className={`${styles.clock} ${className}`}>
-      {currentTime}
-    </div>
-  );
+  return <div className={`${styles.clock} ${className}`}>{currentTime}</div>;
 };
 
 export default Clock;

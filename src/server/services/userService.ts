@@ -2,7 +2,9 @@ import { PrismaClient, Prisma } from '@/generated/prisma/client';
 import { GUEST_PROFILE, DEFAULT_AVATAR } from '../config/userConfig';
 import { computeGamerscore, isAchievementId } from '../../constants/achievements';
 
-type DbClient = PrismaClient | Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">;
+type DbClient =
+  | PrismaClient
+  | Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>;
 
 /**
  * UserService encapsulates all database logic for user profiles.

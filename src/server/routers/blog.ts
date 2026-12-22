@@ -27,9 +27,8 @@ export const blogRouter = createTRPCRouter({
    */
   getMediumFeed: publicProcedure.query(async () => {
     try {
-
       const feed = await parser.parseURL('https://medium.com/feed/@soros21febriano');
-      
+
       const articles = feed.items.map((item) => {
         const content = item['content:encoded'] ?? '';
         const imageMatch = content.match(/<img[^>]+src="([^">]+)"/);
@@ -45,8 +44,7 @@ export const blogRouter = createTRPCRouter({
       });
 
       return articles;
-    } catch (error) {
-      
+    } catch {
       throw new TRPCError({
         code: 'INTERNAL_SERVER_ERROR',
         message: 'Failed to fetch Medium RSS feed',

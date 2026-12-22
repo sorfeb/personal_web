@@ -19,7 +19,9 @@ const DigitalGemsPage = () => {
       <PageLayout.Header />
       <PageLayout.Body>
         <div className={styles.textContainer}>
-          <p><i>Check these websites out!</i></p>
+          <p>
+            <i>Check these websites out!</i>
+          </p>
         </div>
         <div className={styles.scatteredContainer}>
           {linksData.links.map((link, index) => {

@@ -1,12 +1,6 @@
 'use client';
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { useEventListener } from '@/hooks';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import type { ConceptSource } from '@/data/concepts';
@@ -50,10 +44,7 @@ interface ConceptGraphProviderProps {
   children: React.ReactNode;
 }
 
-const ConceptGraphProvider: React.FC<ConceptGraphProviderProps> = ({
-  sources,
-  children,
-}) => {
+const ConceptGraphProvider: React.FC<ConceptGraphProviderProps> = ({ sources, children }) => {
   const { playSound } = useAudioManager();
   const [popover, setPopover] = useState<PopoverState | null>(null);
 
@@ -76,8 +67,7 @@ const ConceptGraphProvider: React.FC<ConceptGraphProviderProps> = ({
         Math.max(rect.left, VIEWPORT_MARGIN),
         Math.max(window.innerWidth - POPOVER_WIDTH - VIEWPORT_MARGIN, VIEWPORT_MARGIN),
       );
-      const top =
-        placement === 'below' ? rect.bottom + POPOVER_GAP : rect.top - POPOVER_GAP;
+      const top = placement === 'below' ? rect.bottom + POPOVER_GAP : rect.top - POPOVER_GAP;
       playSound('unfold');
       setPopover({ conceptId, top, left, placement });
     },

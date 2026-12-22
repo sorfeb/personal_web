@@ -7,7 +7,7 @@ const meta: Meta<typeof Clock> = {
   parameters: {
     layout: 'centered',
   },
-  tags: ['autodocs']
+  tags: ['autodocs'],
 };
 
 export default meta;
@@ -16,13 +16,13 @@ type Story = StoryObj<typeof Clock>;
 export const Default: Story = {
   args: {
     format: '12h',
-    showSeconds: false
-  }
+    showSeconds: false,
+  },
 };
 
 export const WithSeconds: Story = {
   args: {
     format: '12h',
-    showSeconds: true
-  }
+    showSeconds: true,
+  },
 };

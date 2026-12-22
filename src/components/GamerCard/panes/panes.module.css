@@ -17,9 +17,7 @@
 
 .paneHeaderIcon {
   color: #a8a8a8;
-  filter:
-    drop-shadow(0 0 1px rgb(255 255 255 / 30%))
-    drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 30%)) drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
 }
 
 .paneTitle {
@@ -49,7 +47,8 @@
   border: 1px solid var(--color-border-primary);
   border-radius: var(--radius-base);
   box-shadow: var(--shadow-inset-light);
-  transition: background var(--duration-normal) var(--ease-smooth),
+  transition:
+    background var(--duration-normal) var(--ease-smooth),
     transform var(--duration-normal) var(--ease-smooth);
 }
 
@@ -382,7 +381,8 @@
   border-radius: var(--radius-sm);
   color: var(--color-text-tertiary);
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-smooth),
+  transition:
+    color var(--duration-fast) var(--ease-smooth),
     border-color var(--duration-fast) var(--ease-smooth),
     background var(--duration-fast) var(--ease-smooth);
 }

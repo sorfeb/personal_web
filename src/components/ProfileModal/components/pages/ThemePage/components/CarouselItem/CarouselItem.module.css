@@ -12,11 +12,7 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Base container styling */
-  background: linear-gradient(
-    135deg,
-    hsl(0deg 0% 18%) 0%,
-    hsl(0deg 0% 12%) 100%
-  );
+  background: linear-gradient(135deg, hsl(0deg 0% 18%) 0%, hsl(0deg 0% 12%) 100%);
   border: 2px solid hsl(0deg 0% 25%);
   box-shadow:
     0 2px 8px rgb(0 0 0 / 40%),
@@ -118,12 +114,7 @@
   text-overflow: ellipsis;
 
   /* Gradient overlay for readability */
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 85%) 0%,
-    rgb(0 0 0 / 40%) 60%,
-    transparent 100%
-  );
+  background: linear-gradient(to top, rgb(0 0 0 / 85%) 0%, rgb(0 0 0 / 40%) 60%, transparent 100%);
 }
 
 /* Animation preview container */
@@ -135,11 +126,7 @@
   overflow: hidden;
 
   /* Dark background for animations to show against */
-  background: linear-gradient(
-    135deg,
-    hsl(200deg 30% 8%) 0%,
-    hsl(200deg 20% 5%) 100%
-  );
+  background: linear-gradient(135deg, hsl(200deg 30% 8%) 0%, hsl(200deg 20% 5%) 100%);
 }
 
 /* Circle ripples preview */
@@ -201,11 +188,7 @@
 .waterRipplesPreview {
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgb(100 180 255 / 10%) 100%
-  );
+  background: linear-gradient(180deg, transparent 0%, rgb(100 180 255 / 10%) 100%);
   position: relative;
   overflow: hidden;
 }

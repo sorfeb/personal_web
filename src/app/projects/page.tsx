@@ -3,15 +3,27 @@
 import React from 'react';
 import PageLayout from '../../components/PageLayout/PageLayout';
 import { useMountEffect } from '@/hooks';
-import styles from "./Projects.module.css";
+import styles from './Projects.module.css';
 import projects from '../../data/projects.json';
 
 const ProjectsPage = () => {
   const technologies = [
-    { name: 'Python', logo: 'https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white' },
-    { name: 'Java', logo: 'https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white' },
-    { name: 'HTML & CSS', logo: 'https://img.shields.io/badge/HTML%20%26%20CSS-E34F26?style=for-the-badge&logo=html5&logoColor=white' },
-    { name: 'JavaScript', logo: 'https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black' }
+    {
+      name: 'Python',
+      logo: 'https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white',
+    },
+    {
+      name: 'Java',
+      logo: 'https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white',
+    },
+    {
+      name: 'HTML & CSS',
+      logo: 'https://img.shields.io/badge/HTML%20%26%20CSS-E34F26?style=for-the-badge&logo=html5&logoColor=white',
+    },
+    {
+      name: 'JavaScript',
+      logo: 'https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black',
+    },
   ];
 
   useMountEffect(() => {
@@ -43,10 +55,16 @@ const ProjectsPage = () => {
             {projects.map((project, index) => (
               <div key={index} className={styles.projectCard}>
                 <h3>{project.projectName}</h3>
-                <p><strong>Role:</strong> {project.role}</p>
-                <p><strong>Date:</strong> {project.date}</p>
+                <p>
+                  <strong>Role:</strong> {project.role}
+                </p>
+                <p>
+                  <strong>Date:</strong> {project.date}
+                </p>
                 <p>{project.description}</p>
-                <p><strong>Technologies:</strong> {project.keyTechnologies.join(', ')}</p>
+                <p>
+                  <strong>Technologies:</strong> {project.keyTechnologies.join(', ')}
+                </p>
               </div>
             ))}
           </div>

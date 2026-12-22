@@ -5,7 +5,7 @@ import { useMountEffect } from '../hooks';
 
 /**
  * CRTFilterContext
- * 
+ *
  * Manages the CRT filter visibility state across the application.
  * Provides functionality to toggle the retro CRT screen effect on/off.
  * Persists user preference to localStorage.
@@ -27,7 +27,7 @@ interface CRTFilterProviderProps {
 
 /**
  * CRTFilterProvider Component
- * 
+ *
  * Wraps the application to provide CRT filter state management.
  * Loads saved preference from localStorage on mount.
  */
@@ -58,13 +58,13 @@ export const CRTFilterProvider: React.FC<CRTFilterProviderProps> = ({ children }
   const toggleCRTFilter = () => {
     setIsEnabled((prev) => {
       const newValue = !prev;
-      
+
       try {
         localStorage.setItem(STORAGE_KEY, String(newValue));
       } catch (error) {
         console.error('Failed to save CRT filter preference:', error);
       }
-      
+
       return newValue;
     });
   };
@@ -74,7 +74,7 @@ export const CRTFilterProvider: React.FC<CRTFilterProviderProps> = ({ children }
    */
   const setEnabled = (enabled: boolean) => {
     setIsEnabled(enabled);
-    
+
     try {
       localStorage.setItem(STORAGE_KEY, String(enabled));
     } catch (error) {
@@ -88,26 +88,22 @@ export const CRTFilterProvider: React.FC<CRTFilterProviderProps> = ({ children }
       toggleCRTFilter,
       setEnabled,
     }),
-    [isEnabled]
+    [isEnabled],
   );
 
   if (isLoading) {
     return <>{children}</>;
   }
 
-  return (
-    <CRTFilterContext.Provider value={value}>
-      {children}
-    </CRTFilterContext.Provider>
-  );
+  return <CRTFilterContext.Provider value={value}>{children}</CRTFilterContext.Provider>;
 };
 
 /**
  * Hook to access CRT filter context
- * 
+ *
  * @example
  * const { isEnabled, toggleCRTFilter } = useCRTFilter();
- * 
+ *
  * // Toggle the filter
  * <button onClick={toggleCRTFilter}>
  *   {isEnabled ? 'Disable' : 'Enable'} CRT Effect
@@ -115,10 +111,10 @@ export const CRTFilterProvider: React.FC<CRTFilterProviderProps> = ({ children }
  */
 export const useCRTFilter = (): CRTFilterContextType => {
   const context = useContext(CRTFilterContext);
-  
+
   if (context === undefined) {
     throw new Error('useCRTFilter must be used within a CRTFilterProvider');
   }
-  
+
   return context;
 };

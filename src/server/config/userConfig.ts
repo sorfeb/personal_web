@@ -22,7 +22,15 @@ export const DEFAULT_AVATAR = 'guest_gamerpic.svg';
  * List of available avatar filenames.
  */
 export const AVAILABLE_AVATARS = [
-  '20001.png', '20002.png', '20003.png', '20004.png', '20006.png',
-  '20008.png', '2000a.png', '2000b.png', '2000c.png', '2803d.png',
+  '20001.png',
+  '20002.png',
+  '20003.png',
+  '20004.png',
+  '20006.png',
+  '20008.png',
+  '2000a.png',
+  '2000b.png',
+  '2000c.png',
+  '2803d.png',
   'guest_gamerpic.svg',
 ];

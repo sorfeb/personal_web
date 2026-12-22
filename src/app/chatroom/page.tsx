@@ -52,7 +52,7 @@ export default function ChatroomPage() {
         // The bare number reads as nonsense in a screen reader without this.
         badgeLabel: `${room._count.messages} messages`,
       })),
-    [rooms]
+    [rooms],
   );
 
   /*

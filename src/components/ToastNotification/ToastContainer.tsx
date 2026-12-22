@@ -25,6 +25,6 @@ export default function ToastContainer() {
         <ToastNotification key={toast.id} {...toast} />
       ))}
     </div>,
-    document.body
+    document.body,
   );
 }

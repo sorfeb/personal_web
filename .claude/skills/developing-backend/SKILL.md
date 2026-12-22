@@ -108,5 +108,5 @@ Schema changes need `.env.local` loaded explicitly; the Prisma CLI does not read
 - [ ] TRPCError with the right code; no raw Prisma errors reaching the client
 - [ ] select used; relations projected, not spread
 - [ ] New router registered in _app.ts
-- [ ] npm run compile and npm run lint pass
+- [ ] pnpm typecheck and pnpm lint pass
 ```

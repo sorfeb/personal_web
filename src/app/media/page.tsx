@@ -14,11 +14,11 @@ const modalVariants = {
   exit: { scale: 0, rotateY: 0 },
 };
 
- // Reverse animation on close
+// Reverse animation on close
 const backgroundVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 0.9 },
-  exit: { opacity: 0 }, 
+  exit: { opacity: 0 },
 };
 
 const MediaPage = () => {
@@ -41,7 +41,7 @@ const MediaPage = () => {
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
       audioRef.current.volume = volume;
-      audioRef.current.play();
+      void audioRef.current.play();
     }
   };
 
@@ -49,7 +49,7 @@ const MediaPage = () => {
     if (selectAudioRef.current) {
       selectAudioRef.current.currentTime = 0;
       selectAudioRef.current.volume = volume;
-      selectAudioRef.current.play();
+      void selectAudioRef.current.play();
     }
   };
 
@@ -60,7 +60,9 @@ const MediaPage = () => {
         <audio ref={audioRef} src={hoverSound} />
         <audio ref={selectAudioRef} src={selectSound} />
         <div className={styles.textContainer}>
-          <p><i>Intriguing medias I found or made</i></p>
+          <p>
+            <i>Intriguing medias I found or made</i>
+          </p>
         </div>
         <div className={styles.imageGrid}>
           {imageList.map((src) => (

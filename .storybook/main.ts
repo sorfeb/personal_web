@@ -1,25 +1,16 @@
 import type { StorybookConfig } from '@storybook/nextjs';
 
 const config: StorybookConfig = {
-  "stories": [
-    "../src/**/*.mdx",
-    "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
-  ],
-  "addons": [
-    "@storybook/addon-docs",
-    "@chromatic-com/storybook",
-    "@storybook/addon-onboarding"
-  ],
-  "framework": {
-    "name": "@storybook/nextjs",
-    "options": {}
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  addons: ['@storybook/addon-docs', '@chromatic-com/storybook', '@storybook/addon-onboarding'],
+  framework: {
+    name: '@storybook/nextjs',
+    options: {},
   },
-  "staticDirs": [
-    "..\\public"
-  ],
-  "docs": {
-    "docsMode": true,
-    },
+  staticDirs: ['..\\public'],
+  docs: {
+    docsMode: true,
+  },
 };
 
 export default config;

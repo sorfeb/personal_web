@@ -31,7 +31,7 @@ export default function ComponentShowcase({
   className = '',
 }: ComponentShowcaseProps) {
   const [openSections, setOpenSections] = useState<Set<string>>(
-    new Set(sections.filter((s) => s.defaultOpen).map((s) => s.title))
+    new Set(sections.filter((s) => s.defaultOpen).map((s) => s.title)),
   );
 
   const toggleSection = (title: string) => {
@@ -81,9 +81,7 @@ export default function ComponentShowcase({
                   type="button"
                 >
                   <span className={styles.sectionTitle}>{section.title}</span>
-                  <span className={`${styles.sectionIcon} ${isOpen ? styles.open : ''}`}>
-                    ▼
-                  </span>
+                  <span className={`${styles.sectionIcon} ${isOpen ? styles.open : ''}`}>▼</span>
                 </button>
                 {isOpen && <div className={styles.sectionContent}>{section.children}</div>}
               </div>

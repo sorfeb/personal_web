@@ -96,14 +96,14 @@ export function WMPPlayer({
          * ref at click time instead of baking in this render's closures.
          */
         const liveHandlers = new Map<string, () => void>(
-          CLICK_HANDLER_KEYS.map((key) => [key, () => clickHandlersRef.current.get(key)?.()])
+          CLICK_HANDLER_KEYS.map((key) => [key, () => clickHandlersRef.current.get(key)?.()]),
         );
 
         // Parse buttongroups to create clickable regions
         const regions = parseAllButtonGroups(
           definition.view.elements,
           skinAssets.mappings,
-          liveHandlers
+          liveHandlers,
         );
 
         // A skin switch mid-load must not paint the losing skin's tree.
@@ -120,7 +120,7 @@ export function WMPPlayer({
       }
     }
 
-    loadSkinData();
+    void loadSkinData();
 
     return () => {
       cancelled = true;
@@ -236,7 +236,7 @@ export function WMPPlayer({
    */
   const hasHeadspaceDrawer = useMemo(
     () => (skinDef ? findElementById(skinDef, 'sPlEar') !== null : false),
-    [skinDef]
+    [skinDef],
   );
 
   if (isLoading) {
@@ -250,9 +250,7 @@ export function WMPPlayer({
   if (error || !skinDef || !assets) {
     return (
       <div className={styles.playerShell}>
-        <div className={styles.error}>
-          {error || 'Failed to load skin'}
-        </div>
+        <div className={styles.error}>{error || 'Failed to load skin'}</div>
       </div>
     );
   }

@@ -1,0 +1,21 @@
+# Git hooks (lefthook, wired on `pnpm install`). Same shape as tailorcv: fix the
+# staged files at the commit boundary and restage them, so CI confirms
+# formatting instead of discovering it.
+pre-commit:
+  jobs:
+    - name: format
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs,css,json,jsonc,yml,yaml}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs}'
+      run: pnpm exec oxlint --type-aware --fix --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: typecheck
+      run: pnpm typecheck
+    - name: useeffect-policy
+      run: pnpm lint:useeffect

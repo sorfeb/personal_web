@@ -152,10 +152,10 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
         unlocked: { ...current.unlocked, [id]: new Date().toISOString() },
       });
       showToast(
-        createAchievementToast('Achievement unlocked', `${def.score}G – ${def.title}`, def.icon)
+        createAchievementToast('Achievement unlocked', `${def.score}G – ${def.title}`, def.icon),
       );
     },
-    [ensureLoaded, commit, showToast]
+    [ensureLoaded, commit, showToast],
   );
 
   const recordProgress = useCallback(
@@ -176,7 +176,7 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
         if (count >= rule.threshold) unlock(rule.unlocks);
       }
     },
-    [ensureLoaded, commit, unlock]
+    [ensureLoaded, commit, unlock],
   );
 
   const reset = useCallback(() => {
@@ -195,7 +195,7 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
 
   const unlockedIds = useMemo(
     () => Object.keys(store.unlocked) as AchievementId[],
-    [store.unlocked]
+    [store.unlocked],
   );
 
   useAchievementSync({
@@ -224,7 +224,7 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
       localGamerscore,
       reset,
     }),
-    [store, unlockedIds, localGamerscore, unlock, recordProgress, reset]
+    [store, unlockedIds, localGamerscore, unlock, recordProgress, reset],
   );
 
   return <AchievementContext.Provider value={value}>{children}</AchievementContext.Provider>;

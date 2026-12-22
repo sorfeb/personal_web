@@ -31,9 +31,7 @@ export function buildVCard(): string {
 }
 
 function toTitleCase(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/(^|\s)\S/g, (char) => char.toUpperCase());
+  return value.toLowerCase().replace(/(^|\s)\S/g, (char) => char.toUpperCase());
 }
 
 /**

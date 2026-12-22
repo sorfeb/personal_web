@@ -37,26 +37,26 @@ function ColorsTab({ isActive }: ColorsTabProps) {
         children: (
           <div className={styles.guidelinesList}>
             <div className={styles.guideline}>
-              <strong>Xbox Green (#0CF700):</strong> Primary brand color, use for success states, achievements, and
-              active elements. High contrast on dark backgrounds.
+              <strong>Xbox Green (#0CF700):</strong> Primary brand color, use for success states,
+              achievements, and active elements. High contrast on dark backgrounds.
             </div>
             <div className={styles.guideline}>
-              <strong>Error Red (#FD2525):</strong> Destructive actions, error states, and warnings. Pair with dark
-              red (#d91f1f) for gradients.
+              <strong>Error Red (#FD2525):</strong> Destructive actions, error states, and warnings.
+              Pair with dark red (#d91f1f) for gradients.
             </div>
             <div className={styles.guideline}>
-              <strong>Info Blue (#2F25FD):</strong> Informational states, links, and neutral actions. High visibility
-              without urgency.
+              <strong>Info Blue (#2F25FD):</strong> Informational states, links, and neutral
+              actions. High visibility without urgency.
             </div>
             <div className={styles.guideline}>
-              <strong>Warning Yellow (#F4CC00):</strong> Caution states, pending actions, and alerts. Use sparingly
-              for maximum impact.
+              <strong>Warning Yellow (#F4CC00):</strong> Caution states, pending actions, and
+              alerts. Use sparingly for maximum impact.
             </div>
           </div>
         ),
       },
     ],
-    []
+    [],
   );
 
   return (

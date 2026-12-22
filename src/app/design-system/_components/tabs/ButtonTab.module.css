@@ -31,6 +31,6 @@
   display: block;
 }
 
-.tabPanel[data-hidden="true"] {
+.tabPanel[data-hidden='true'] {
   display: none;
 }

@@ -1,11 +1,11 @@
 /**
  * Convenience hook for accessing toast functionality
  * Re-exports the context hook for cleaner imports
- * 
+ *
  * @example
  * ```tsx
  * const { showToast } = useToast();
- * 
+ *
  * showToast({
  *   type: 'achievement',
  *   badge: { ... },
@@ -15,4 +15,3 @@
  * ```
  */
 export { useToastContext as useToast } from '../context/ToastContext';
-

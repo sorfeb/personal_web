@@ -25,30 +25,38 @@ export default function ToastDemoPage() {
         'Achievement unlocked',
         '15G – Explorer Badge',
         '/favicon.svg',
-        customDuration
-      )
+        customDuration,
+      ),
     );
     setLastToastId(id);
   };
 
   // System toasts with different statuses
   const handleSuccess = () => {
-    const id = showToast(createSystemToast('Profile updated successfully', 'success', undefined, customDuration));
+    const id = showToast(
+      createSystemToast('Profile updated successfully', 'success', undefined, customDuration),
+    );
     setLastToastId(id);
   };
 
   const handleError = () => {
-    const id = showToast(createSystemToast('Connection failed', 'error', undefined, customDuration));
+    const id = showToast(
+      createSystemToast('Connection failed', 'error', undefined, customDuration),
+    );
     setLastToastId(id);
   };
 
   const handleInfo = () => {
-    const id = showToast(createSystemToast('New message received', 'info', undefined, customDuration));
+    const id = showToast(
+      createSystemToast('New message received', 'info', undefined, customDuration),
+    );
     setLastToastId(id);
   };
 
   const handleWarning = () => {
-    const id = showToast(createSystemToast('Storage almost full', 'warning', undefined, customDuration));
+    const id = showToast(
+      createSystemToast('Storage almost full', 'warning', undefined, customDuration),
+    );
     setLastToastId(id);
   };
 
@@ -93,8 +101,10 @@ export default function ToastDemoPage() {
         secondaryIcon: '/favicon.svg',
         ringColor: 'success',
       },
-      title: 'This is a very long title that will be truncated if it exceeds the maximum character limit',
-      subtitle: 'And this is an extremely long subtitle that describes something in excessive detail and should also be truncated appropriately to prevent UI overflow issues',
+      title:
+        'This is a very long title that will be truncated if it exceeds the maximum character limit',
+      subtitle:
+        'And this is an extremely long subtitle that describes something in excessive detail and should also be truncated appropriately to prevent UI overflow issues',
       duration: customDuration,
       showProgressBar: true,
     });
@@ -122,7 +132,7 @@ export default function ToastDemoPage() {
 
   // Dismiss all toasts
   const handleDismissAll = () => {
-    toasts.forEach(toast => dismissToast(toast.id));
+    toasts.forEach((toast) => dismissToast(toast.id));
     setLastToastId(null);
   };
 
@@ -142,14 +152,16 @@ export default function ToastDemoPage() {
           </div>
           <div className={styles.statusItem}>
             <span className={styles.statusLabel}>Last Toast ID:</span>
-            <span className={styles.statusValue}>{lastToastId ? lastToastId.substring(0, 20) + '...' : 'None'}</span>
+            <span className={styles.statusValue}>
+              {lastToastId ? lastToastId.substring(0, 20) + '...' : 'None'}
+            </span>
           </div>
         </div>
 
         {/* Configuration Controls */}
         <div className={styles.controlsSection}>
           <h2 className={styles.sectionTitle}>⚙️ Configuration</h2>
-          
+
           <div className={styles.controlGroup}>
             <label htmlFor="duration" className={styles.label}>
               Duration: {customDuration}ms ({(customDuration / 1000).toFixed(1)}s)
@@ -186,23 +198,23 @@ export default function ToastDemoPage() {
             <button onClick={handleAchievement} className={styles.buttonAchievement}>
               🏆 Achievement
             </button>
-            
+
             <button onClick={handleSuccess} className={styles.buttonSuccess}>
               ✓ Success
             </button>
-            
+
             <button onClick={handleError} className={styles.buttonError}>
               ✕ Error
             </button>
-            
+
             <button onClick={handleInfo} className={styles.buttonInfo}>
               ℹ Info
             </button>
-            
+
             <button onClick={handleWarning} className={styles.buttonWarning}>
               ⚠ Warning
             </button>
-            
+
             <button onClick={handleCustomWithProgress} className={styles.buttonCustom}>
               ⚙ Custom Config
             </button>
@@ -216,11 +228,11 @@ export default function ToastDemoPage() {
             <button onClick={handlePersistent} className={styles.buttonInfo}>
               📌 Persistent (30s)
             </button>
-            
+
             <button onClick={handleLongText} className={styles.buttonWarning}>
               📝 Long Text
             </button>
-            
+
             <button onClick={handleMultipleToasts} className={styles.buttonCustom}>
               🎯 Queue Test (3x)
             </button>
@@ -229,19 +241,16 @@ export default function ToastDemoPage() {
 
         {/* Achievement Engine QA */}
         <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>🏆 Achievement Engine ({localGamerscore}/{TOTAL_GAMERSCORE}G · {unlockedIds.length}/{ACHIEVEMENTS.length})</h2>
+          <h2 className={styles.sectionTitle}>
+            🏆 Achievement Engine ({localGamerscore}/{TOTAL_GAMERSCORE}G · {unlockedIds.length}/
+            {ACHIEVEMENTS.length})
+          </h2>
           <div className={styles.buttonGrid}>
-            <button
-              onClick={() => unlock('scanline-purist')}
-              className={styles.buttonAchievement}
-            >
+            <button onClick={() => unlock('scanline-purist')} className={styles.buttonAchievement}>
               🔓 Unlock Test (scanline-purist)
             </button>
 
-            <button
-              onClick={() => unlock('completionist')}
-              className={styles.buttonAchievement}
-            >
+            <button onClick={() => unlock('completionist')} className={styles.buttonAchievement}>
               🔓 Unlock Test (completionist)
             </button>
 
@@ -255,16 +264,16 @@ export default function ToastDemoPage() {
         <div className={styles.section}>
           <h2 className={styles.sectionTitle}>🚪 Exit Controls</h2>
           <div className={styles.buttonGrid}>
-            <button 
-              onClick={handleDismissLast} 
+            <button
+              onClick={handleDismissLast}
               className={styles.buttonDanger}
               disabled={!lastToastId}
             >
               ❌ Dismiss Last
             </button>
-            
-            <button 
-              onClick={handleDismissAll} 
+
+            <button
+              onClick={handleDismissAll}
               className={styles.buttonDanger}
               disabled={toasts.length === 0}
             >
@@ -290,10 +299,7 @@ export default function ToastDemoPage() {
                       {toast.badge.ringColor}
                     </span>
                   </div>
-                  <button
-                    onClick={() => dismissToast(toast.id)}
-                    className={styles.dismissButton}
-                  >
+                  <button onClick={() => dismissToast(toast.id)} className={styles.dismissButton}>
                     ✕
                   </button>
                 </div>
@@ -304,9 +310,9 @@ export default function ToastDemoPage() {
 
         <div className={styles.note}>
           <p>
-            <strong>💡 Tips:</strong> Adjust duration with the slider, toggle progress bar, and test different combinations. 
-            Watch the animations for entrance (250ms fade-in), active state, and exit sequence (500ms collapse). 
-            Max 3 toasts can be queued simultaneously.
+            <strong>💡 Tips:</strong> Adjust duration with the slider, toggle progress bar, and test
+            different combinations. Watch the animations for entrance (250ms fade-in), active state,
+            and exit sequence (500ms collapse). Max 3 toasts can be queued simultaneously.
           </p>
         </div>
       </div>

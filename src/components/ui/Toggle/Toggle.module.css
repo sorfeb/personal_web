@@ -121,11 +121,7 @@
   top: 3px;
   left: 3px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgb(255 255 255 / 40%) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgb(255 255 255 / 40%) 0%, transparent 70%);
 }
 
 .toggle.md .thumb::after {

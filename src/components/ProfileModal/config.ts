@@ -10,13 +10,7 @@ import type { BladePageHeader, BladePageFooter } from './types';
  * Pages are displayed in this order from left to right.
  * The page with initialPageId will be shown in the center.
  */
-export const BLADE_PAGE_ORDER = [
-  'settings',
-  'games',
-  'profile',
-  'media',
-  'theme',
-] as const;
+export const BLADE_PAGE_ORDER = ['settings', 'games', 'profile', 'media', 'theme'] as const;
 
 export type BladePageId = (typeof BLADE_PAGE_ORDER)[number];
 
@@ -82,7 +76,7 @@ export function createBladePages(
   pageContents: Record<BladePageId, ReactNode>,
   labelOverrides?: Partial<Record<BladePageId, string>>,
   headerOverrides?: Partial<Record<BladePageId, Partial<BladePageHeader>>>,
-  footerConfigs?: Partial<Record<BladePageId, BladePageFooter>>
+  footerConfigs?: Partial<Record<BladePageId, BladePageFooter>>,
 ): BladePageConfig[] {
   return BLADE_PAGE_ORDER.map((id) => ({
     id,

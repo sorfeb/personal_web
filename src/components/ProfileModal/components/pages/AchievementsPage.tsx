@@ -91,9 +91,7 @@ const AchievementsPage = memo(() => {
                 )}
               </span>
 
-              <span className={styles.score}>
-                {masked ? '??G' : `${achievement.score}G`}
-              </span>
+              <span className={styles.score}>{masked ? '??G' : `${achievement.score}G`}</span>
             </motion.li>
           );
         })}

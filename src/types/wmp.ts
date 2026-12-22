@@ -187,8 +187,8 @@ export interface BaseTrack {
 /** Plays via the HTMLAudioElement engine. Real seeking, real duration. */
 export interface AudioTrack extends BaseTrack {
   source: 'audio';
-  url: string;       // Direct media URL (MP3/OGG/etc.)
-  duration: number;  // Seconds
+  url: string; // Direct media URL (MP3/OGG/etc.)
+  duration: number; // Seconds
 }
 
 /**
@@ -199,7 +199,7 @@ export interface AudioTrack extends BaseTrack {
 export interface SpotifyEmbedTrack extends BaseTrack {
   source: 'spotify-embed';
   spotifyTrackId: string; // For https://open.spotify.com/embed/track/{id}
-  spotifyUrl: string;     // Canonical https://open.spotify.com/track/{id} link
+  spotifyUrl: string; // Canonical https://open.spotify.com/track/{id} link
 }
 
 /**
@@ -212,7 +212,7 @@ export interface SpotifyEmbedTrack extends BaseTrack {
 export interface YouTubeTrack extends BaseTrack {
   source: 'youtube';
   youtubeVideoId: string; // 11-char YouTube video id
-  spotifyUrl?: string;    // Optional deep-link back to the original Spotify track
+  spotifyUrl?: string; // Optional deep-link back to the original Spotify track
 }
 
 export type Track = AudioTrack | SpotifyEmbedTrack | YouTubeTrack;

@@ -20,7 +20,7 @@ interface SpotifyEmbedProps {
  */
 export const SpotifyEmbed = memo<SpotifyEmbedProps>(function SpotifyEmbed({ track }) {
   const src = `https://open.spotify.com/embed/track/${encodeURIComponent(
-    track.spotifyTrackId
+    track.spotifyTrackId,
   )}?utm_source=generator&theme=0`;
 
   return (

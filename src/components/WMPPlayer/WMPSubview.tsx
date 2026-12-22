@@ -5,12 +5,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import type {
-  SkinElement,
-  SkinAssets,
-  ClickableRegion,
-  WMPPlayerState,
-} from '@/types/wmp';
+import type { SkinElement, SkinAssets, ClickableRegion, WMPPlayerState } from '@/types/wmp';
 import { parseAttributeExpression, readModelPath } from '@/lib/wmp/expression';
 import { WMPButton } from './WMPButton';
 import { WMPSlider } from './WMPSlider';
@@ -53,8 +48,7 @@ export function WMPSubview({
     element.resolved?.left ??
     (typeof element.position.left === 'number' ? element.position.left : 0);
   const top =
-    element.resolved?.top ??
-    (typeof element.position.top === 'number' ? element.position.top : 0);
+    element.resolved?.top ?? (typeof element.position.top === 'number' ? element.position.top : 0);
 
   // Get background image if any
   const backgroundImageInfo = element.images?.background
@@ -95,9 +89,7 @@ export function WMPSubview({
         element={element}
         assets={assets}
         clickRegions={
-          element.type === 'buttongroup'
-            ? clickRegions.get(element.id || '')
-            : undefined
+          element.type === 'buttongroup' ? clickRegions.get(element.id || '') : undefined
         }
         topLevelHandlers={topLevelHandlers}
         left={left}
@@ -133,7 +125,9 @@ export function WMPSubview({
     let textValue: string;
     if (expression.kind === 'wmpprop') {
       const bound = readModelPath(playerModel, expression.source);
-      textValue = bound === undefined || bound === null ? '' : String(bound);
+      // Only primitives have a readable text form.
+      const isPrimitive = ['string', 'number', 'boolean'].includes(typeof bound);
+      textValue = isPrimitive ? `${bound as string | number | boolean}` : '';
     } else {
       textValue = expression.kind === 'literal' ? expression.source : '';
     }

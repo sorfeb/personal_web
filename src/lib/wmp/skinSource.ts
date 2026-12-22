@@ -42,7 +42,9 @@ export function decodeSkinText(bytes: ArrayBuffer): string {
 export async function fetchSkinText(url: string): Promise<string> {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to load skin manifest ${url}: ${response.status} ${response.statusText}`);
+    throw new Error(
+      `Failed to load skin manifest ${url}: ${response.status} ${response.statusText}`,
+    );
   }
   return decodeSkinText(await response.arrayBuffer());
 }

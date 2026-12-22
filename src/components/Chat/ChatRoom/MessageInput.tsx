@@ -18,10 +18,10 @@ interface MessageInputProps {
 
 /**
  * MessageInput Component
- * 
+ *
  * Message input form with character limit and error handling.
  * Provides real-time feedback and accessibility features.
- * 
+ *
  * Features:
  * - Character count with warning threshold
  * - Loading state handling
@@ -29,13 +29,7 @@ interface MessageInputProps {
  * - Keyboard shortcuts
  * - Responsive design
  */
-const MessageInput = memo<MessageInputProps>(({ 
-  value, 
-  onChange, 
-  onSubmit, 
-  isLoading, 
-  error 
-}) => {
+const MessageInput = memo<MessageInputProps>(({ value, onChange, onSubmit, isLoading, error }) => {
   // Same constant the server enforces, so the counter cannot drift from the
   // limit that actually rejects a message.
   const maxChars = CHAT_LIMITS.MAX_MESSAGE_LENGTH;
@@ -62,7 +56,7 @@ const MessageInput = memo<MessageInputProps>(({
           <p>Error: {error}</p>
         </div>
       )}
-      
+
       <div className={styles.messageInputGroup}>
         <textarea
           className={styles.messageInput}
@@ -78,7 +72,7 @@ const MessageInput = memo<MessageInputProps>(({
           {charCount}/{maxChars}
         </div>
       </div>
-      
+
       <Button
         type="submit"
         variant="chrome"

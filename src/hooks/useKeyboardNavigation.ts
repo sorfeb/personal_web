@@ -41,7 +41,7 @@ interface UseKeyboardNavigationProps {
 
 /**
  * Custom hook for global keyboard navigation with arrow keys.
- * 
+ *
  * Features:
  * - Handles ArrowLeft, ArrowRight, ArrowUp, ArrowDown keys
  * - Respects boundary conditions (canGo* props)
@@ -49,9 +49,9 @@ interface UseKeyboardNavigationProps {
  * - Skips when modals/dialogs are open
  * - Prevents default scroll behavior
  * - Properly memoized for performance
- * 
+ *
  * @param props - Navigation configuration
- * 
+ *
  * @example
  * ```tsx
  * useKeyboardNavigation({
@@ -77,45 +77,50 @@ export const useKeyboardNavigation = ({
   /**
    * Check if keyboard navigation should be skipped
    */
-  const shouldSkipNavigation = useCallback((event: KeyboardEvent): boolean => {
-    if (!enabled) return true;
-    
-    // Skip if user is typing in an input field
-    const target = event.target as HTMLElement;
-    if (
-      target.tagName === 'INPUT' || 
-      target.tagName === 'TEXTAREA' || 
-      target.isContentEditable
-    ) {
-      return true;
-    }
+  const shouldSkipNavigation = useCallback(
+    (event: KeyboardEvent): boolean => {
+      if (!enabled) return true;
 
-    // Skip if a modal/dialog is open
-    return !!document.querySelector('[role="dialog"]');
-  }, [enabled]);
+      // Skip if user is typing in an input field
+      const target = event.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
+        return true;
+      }
+
+      // Skip if a modal/dialog is open
+      return !!document.querySelector('[role="dialog"]');
+    },
+    [enabled],
+  );
 
   /**
    * Handle individual arrow key press
    */
-  const handleArrowKey = useCallback((key: string, event: KeyboardEvent) => {
-    const handlers = {
-      'ArrowLeft': { callback: onLeft, canGo: canGoLeft },
-      'ArrowRight': { callback: onRight, canGo: canGoRight },
-      'ArrowUp': { callback: onUp, canGo: canGoUp },
-      'ArrowDown': { callback: onDown, canGo: canGoDown }
-    };
+  const handleArrowKey = useCallback(
+    (key: string, event: KeyboardEvent) => {
+      const handlers = {
+        ArrowLeft: { callback: onLeft, canGo: canGoLeft },
+        ArrowRight: { callback: onRight, canGo: canGoRight },
+        ArrowUp: { callback: onUp, canGo: canGoUp },
+        ArrowDown: { callback: onDown, canGo: canGoDown },
+      };
 
-    const handler = handlers[key as keyof typeof handlers];
-    if (handler?.callback && handler.canGo) {
-      event.preventDefault();
-      handler.callback();
-    }
-  }, [onLeft, onRight, onUp, onDown, canGoLeft, canGoRight, canGoUp, canGoDown]);
+      const handler = handlers[key as keyof typeof handlers];
+      if (handler?.callback && handler.canGo) {
+        event.preventDefault();
+        handler.callback();
+      }
+    },
+    [onLeft, onRight, onUp, onDown, canGoLeft, canGoRight, canGoUp, canGoDown],
+  );
 
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    if (shouldSkipNavigation(event)) return;
-    handleArrowKey(event.key, event);
-  }, [shouldSkipNavigation, handleArrowKey]);
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (shouldSkipNavigation(event)) return;
+      handleArrowKey(event.key, event);
+    },
+    [shouldSkipNavigation, handleArrowKey],
+  );
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);

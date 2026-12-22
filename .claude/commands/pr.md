@@ -49,10 +49,10 @@ gh pr create --base main --title "<title>" --body "$(cat <<'EOF'
 <What was verified and how. See the Evidence section for what counts.>
 
 ## Verification
-- [ ] `npm run typecheck`
-- [ ] `npm run lint`
-- [ ] `npm run lint:css` (no new warnings)
-- [ ] `npm run lint:useeffect`
+- [ ] `pnpm typecheck`
+- [ ] `pnpm lint`
+- [ ] `pnpm lint:css` (no new warnings)
+- [ ] `pnpm lint:useeffect`
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 EOF

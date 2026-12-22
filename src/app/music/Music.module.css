@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin:auto;
+  margin: auto;
   height: 300px;
 }
 
@@ -48,7 +48,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.3;
     transform: scale(1);
   }
@@ -60,7 +61,8 @@
 }
 
 @keyframes pulse-density {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.8;
   }
 

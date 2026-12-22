@@ -19,11 +19,9 @@ const TestPattern = () => (
       gridTemplateColumns: 'repeat(7, 1fr)',
     }}
   >
-    {['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'].map(
-      (color) => (
-        <div key={color} style={{ background: color }} />
-      ),
-    )}
+    {['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'].map((color) => (
+      <div key={color} style={{ background: color }} />
+    ))}
   </div>
 );
 

@@ -57,8 +57,7 @@ export const identity: CardIdentity = {
   title: 'Pragmatic Software Engineer',
   org: 'MisiPNS',
   statusLine: 'Online — open to interesting problems',
-  tagline:
-    'Purposeful, meticulously engineered software for real people — practical over trendy.',
+  tagline: 'Purposeful, meticulously engineered software for real people — practical over trendy.',
   location: 'Jakarta, Indonesia',
   avatarSrc: '/assets/images/myBody.webp',
 };

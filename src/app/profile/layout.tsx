@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Profile",
+  title: 'Profile',
   description: "Soros Febriano's profile — skills, experience, and contact information.",
-  alternates: { canonical: "/profile" },
-  openGraph: { url: "/profile" },
+  alternates: { canonical: '/profile' },
+  openGraph: { url: '/profile' },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

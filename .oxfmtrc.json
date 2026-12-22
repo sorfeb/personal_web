@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "printWidth": 100,
+  "trailingComma": "all",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    ".agents/**",
+    ".claude/**",
+    ".next/**",
+    "design/**",
+    "public/**",
+    "src/generated/**",
+    "src/data/**/*.json",
+    "storybook-static/**",
+    "next-env.d.ts",
+    "pnpm-lock.yaml",
+    "skills-lock.json",
+    ".release-please-manifest.json",
+    "**/*.md",
+    "**/*.mdx"
+  ]
+}

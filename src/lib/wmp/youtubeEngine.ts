@@ -55,7 +55,7 @@ interface YTNamespace {
         onStateChange?: (event: YTPlayerEvent) => void;
         onError?: (event: YTPlayerEvent) => void;
       };
-    }
+    },
   ) => YTPlayer;
   PlayerState: {
     UNSTARTED: -1;
@@ -102,9 +102,7 @@ function loadIframeApi(): Promise<YTNamespace> {
     };
 
     // Reuse an existing tag if the script is already in flight.
-    const existing = document.querySelector(
-      `script[src="${IFRAME_API_SRC}"]`
-    );
+    const existing = document.querySelector(`script[src="${IFRAME_API_SRC}"]`);
     if (!existing) {
       const tag = document.createElement('script');
       tag.src = IFRAME_API_SRC;

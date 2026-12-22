@@ -33,7 +33,6 @@ interface CarouselItemProps {
  * Shows green glow when selected, grayed when disabled.
  */
 const CarouselItem: React.FC<CarouselItemProps> = ({
-  id,
   name,
   thumbnail,
   selected,
@@ -49,7 +48,6 @@ const CarouselItem: React.FC<CarouselItemProps> = ({
     playSound('navigation');
     onClick();
   };
-
 
   const renderContent = () => {
     // Animation preview for animation layers - contained preview versions
