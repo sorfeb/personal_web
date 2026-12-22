@@ -18,6 +18,11 @@ const nextConfig = {
    * a declaration. `@prisma/adapter-pg` is not in that default list.
    */
   serverExternalPackages: ['pg', '@prisma/adapter-pg'],
+  // Public, not a secret: it is in every image URL. next-cloudinary throws at build
+  // time without it, and preview deployments and CI do not set it.
+  env: {
+    NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dnrsunknh',
+  },
   images: {
     remotePatterns: [
       {
