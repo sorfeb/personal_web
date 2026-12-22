@@ -95,6 +95,46 @@ test.describe('nothing is cut off', () => {
   }
 });
 
+// Its loading state always fits; the page only fills up once Spotify answers.
+for (const [name, viewport] of Object.entries({
+  'this device': null,
+  'a landscape phone': { width: 844, height: 390 },
+})) {
+  test(`/my-playlists with playlists loaded, on ${name}`, async ({ page }) => {
+    if (viewport) await page.setViewportSize(viewport);
+    await mockApi(page, {
+      'spotify.getPlaylists': {
+        items: Array.from({ length: 40 }, (_, i) => ({ id: `p${i}`, name: `Playlist ${i}` })),
+      },
+    });
+    await page.goto('/my-playlists');
+    await expect(page.getByText('Playlist 0', { exact: true })).toBeVisible();
+    await settle(page);
+    expect(await findUnreachable(page)).toEqual([]);
+
+    // Nothing may be painted over the legend, including its non-interactive half.
+    const covered = await page.evaluate(() => {
+      const legend = document.querySelector('[class*="_legend__"]')!;
+      return [...legend.children]
+        .filter((item) => {
+          const { left, top, width, height } = item.getBoundingClientRect();
+          return !legend.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+        })
+        .map((item) => item.textContent);
+    });
+    expect(covered).toEqual([]);
+    // The card must stay inside the window that scrolls it.
+    const [card, panel] = await page.evaluate(() =>
+      ['playerCard', 'window'].map((part) => {
+        const box = document.querySelector(`[class*="_${part}__"]`)!.getBoundingClientRect();
+        return { left: box.left, right: box.right };
+      }),
+    );
+    expect(card.left).toBeGreaterThanOrEqual(panel.left);
+    expect(card.right).toBeLessThanOrEqual(panel.right);
+  });
+}
+
 // The server's markup is the page. If hydration replaces it, visitors watch the
 // layout swap, and everything that ran before the swap runs twice.
 for (const route of ['/', '/about', '/blog', '/card']) {
