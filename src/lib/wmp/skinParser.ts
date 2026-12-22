@@ -19,13 +19,7 @@ import type {
   SkinTheme,
   SkinView,
 } from '@/types/wmp';
-import {
-  ATTRIBUTE_SCHEMA,
-  ELEMENT_TAGS,
-  NON_VISUAL_TAGS,
-  specFor,
-  type Coercion,
-} from './attributeSchema';
+import { ATTRIBUTE_SCHEMA, ELEMENT_TAGS, specFor, type Coercion } from './attributeSchema';
 import { parseAttributeExpression } from './expression';
 import { fetchSkinText } from './skinSource';
 import { parseWmsDocument, findFirst, type WmsNode } from './wmsDocument';

@@ -18,7 +18,6 @@ const EXIT_ANIMATION_MS = 400;
  * Displays in lower third of screen with immersive entrance/exit sequences
  */
 function ToastNotification({
-  type,
   badge,
   title,
   subtitle,

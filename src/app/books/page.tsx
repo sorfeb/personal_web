@@ -2,7 +2,6 @@
 
 import React from 'react';
 import PageLayout from '../../components/PageLayout/PageLayout';
-import certifications from '../../data/certifications.json';
 import styles from './Books.module.css';
 
 const BooksPage = () => {

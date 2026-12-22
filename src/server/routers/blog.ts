@@ -44,7 +44,7 @@ export const blogRouter = createTRPCRouter({
       });
 
       return articles;
-    } catch (error) {
+    } catch {
       throw new TRPCError({
         code: 'INTERNAL_SERVER_ERROR',
         message: 'Failed to fetch Medium RSS feed',

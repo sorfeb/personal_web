@@ -7,7 +7,7 @@
  * - Optional animation layers that can be toggled
  */
 
-import type { BackgroundConfig, AnimationLayerConfig } from '../components/Background/types';
+import type { BackgroundConfig } from '../components/Background/types';
 
 /**
  * Registry of all available backgrounds

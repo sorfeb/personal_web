@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import Button from '@/components/ui/Button';
 import { WMPPlayer } from './WMPPlayer';
 import { WMPSkinPicker } from './WMPSkinPicker';
-import { useWMPPlayerContext, PLAYER_DIMENSIONS } from '@/context/WMPPlayerContext';
+import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useEventListener, useMountEffect } from '@/hooks';
 import { useGamepadScope } from '@/hooks/useGamepadScope';

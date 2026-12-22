@@ -19,7 +19,7 @@
     "format": "oxfmt && oxlint --type-aware --fix",
     "format:check": "oxfmt --check",
     "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit",
-    "lint:css": "stylelint \"src/**/*.css\" --cache --cache-location node_modules/.cache/stylelint/",
+    "lint:css": "stylelint \"src/**/*.css\" --cache --cache-location node_modules/.cache/stylelint/ --max-warnings 1136",
     "lint:css:fix": "stylelint \"src/**/*.css\" --cache --cache-location node_modules/.cache/stylelint/ --fix",
     "lint:useeffect": "tsx scripts/lint-useeffect.ts",
     "enrich:lastfm": "tsx --env-file=.env.local scripts/enrich-lastfm.ts",

@@ -8,10 +8,6 @@ const trackQuerySchema = z.object({
   track: z.string().min(1),
 });
 
-function cacheKey(artist: string, track: string): string {
-  return `${normalizeKey(artist)}|${normalizeKey(track)}`;
-}
-
 type LastfmTagJson = { name: string; count: number; url?: string };
 type LastfmSimilarJson = { name: string; artist: string; match: number; url?: string };
 

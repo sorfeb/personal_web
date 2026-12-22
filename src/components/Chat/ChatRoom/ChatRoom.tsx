@@ -77,7 +77,7 @@ const ChatRoom = memo<ChatRoomProps>(
     const createMessage = trpc.messages.send.useMutation({
       onSuccess: () => {
         setMessageText('');
-        refetchMessages();
+        void refetchMessages();
         // Server granted it in messages.send; surface the toast locally
         unlock('leave-your-mark');
       },

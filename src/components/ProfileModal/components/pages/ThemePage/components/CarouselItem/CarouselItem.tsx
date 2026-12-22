@@ -33,7 +33,6 @@ interface CarouselItemProps {
  * Shows green glow when selected, grayed when disabled.
  */
 const CarouselItem: React.FC<CarouselItemProps> = ({
-  id,
   name,
   thumbnail,
   selected,

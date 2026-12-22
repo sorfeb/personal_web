@@ -322,7 +322,7 @@ export function useWMPPlayer() {
       onError: (error) => dispatch({ type: 'SET_ERROR', error }),
     });
     youtubeEngineRef.current = engine;
-    engine.init();
+    void engine.init();
 
     return () => {
       engine.destroy();

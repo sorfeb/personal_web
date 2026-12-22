@@ -119,9 +119,6 @@ export function WMPSlider({
 
   const thumbPosition = calculateThumbPosition();
 
-  // Additional safety check
-  const safeThumbPosition = isNaN(thumbPosition) ? 0 : thumbPosition;
-
   // Handle value changes
   const updateValue = useCallback(
     (newValue: number) => {

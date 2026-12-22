@@ -246,7 +246,7 @@ export async function loadMappingImage(skinPath: string, filename: string): Prom
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         resolve(imageData);
       } catch (error) {
-        reject(new Error(`Failed to extract image data: ${error}`));
+        reject(new Error(`Failed to extract image data: ${String(error)}`));
       }
     };
 

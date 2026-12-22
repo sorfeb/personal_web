@@ -1,0 +1,45 @@
+// One config for CI (`pnpm lint`, type-aware), the lefthook pre-commit hook and
+// the Claude PostToolUse hook. Replaces .eslintrc.json (next/core-web-vitals +
+// storybook); the toolchain matches tailorcv and sticker-printer.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "import", "jsx-a11y"],
+  "categories": { "correctness": "error" },
+  "env": { "browser": true, "node": true, "es2024": true },
+  "ignorePatterns": [
+    "src/generated/**",
+    "public/**",
+    ".agents/**",
+    ".claude/**",
+    ".next/**",
+    "storybook-static/**",
+    "next-env.d.ts"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "nextjs/no-img-element": "warn",
+
+    // React Compiler rules. The compiler is off here, so ref reads and manual
+    // memoization are fine. set-state-in-effect stays on as a warning: it is the
+    // "render wrong, then correct" pattern behind the viewport swap.
+    "react/refs": "off",
+    "react/immutability": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/purity": "warn",
+    "react/set-state-in-effect": "warn",
+
+    // `role="dialog"`/`role="img"` on a div is deliberate (animated windows,
+    // CSS backgrounds). The audio elements are hover sound effects.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/media-has-caption": "off",
+
+    // Keyboard/gamepad navigation depends on every interactive element being
+    // focusable. These are not in the recommended set, which is how 40+
+    // clickable divs accumulated silently. See CLAUDE.md, Input & Navigation.
+    "jsx-a11y/click-events-have-key-events": "error",
+    "jsx-a11y/no-static-element-interactions": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
+    "jsx-a11y/no-noninteractive-element-interactions": "error"
+  }
+}

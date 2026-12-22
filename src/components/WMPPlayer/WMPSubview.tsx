@@ -125,7 +125,9 @@ export function WMPSubview({
     let textValue: string;
     if (expression.kind === 'wmpprop') {
       const bound = readModelPath(playerModel, expression.source);
-      textValue = bound === undefined || bound === null ? '' : String(bound);
+      // Only primitives have a readable text form.
+      const isPrimitive = ['string', 'number', 'boolean'].includes(typeof bound);
+      textValue = isPrimitive ? `${bound as string | number | boolean}` : '';
     } else {
       textValue = expression.kind === 'literal' ? expression.source : '';
     }

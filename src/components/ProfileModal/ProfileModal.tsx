@@ -86,7 +86,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   const { data: avatars } = trpc.user.getAvailableAvatars.useQuery();
   const updateProfileMutation = trpc.user.updateProfile.useMutation({
     onSuccess: () => {
-      utils.user.getProfile.invalidate();
+      void utils.user.getProfile.invalidate();
       unlock('new-you');
       playSound('navigation');
       onClose();

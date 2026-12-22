@@ -36,7 +36,7 @@ export function useAchievementSync({
   const mergeMutation = trpc.achievements.merge.useMutation({
     onSuccess: (result) => {
       onMerged(result.unlockedIds);
-      utils.user.getProfile.invalidate();
+      void utils.user.getProfile.invalidate();
     },
   });
 

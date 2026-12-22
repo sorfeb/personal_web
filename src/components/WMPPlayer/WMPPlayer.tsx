@@ -120,7 +120,7 @@ export function WMPPlayer({
       }
     }
 
-    loadSkinData();
+    void loadSkinData();
 
     return () => {
       cancelled = true;

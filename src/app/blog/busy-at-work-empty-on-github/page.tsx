@@ -248,7 +248,7 @@ export default function BusyAtWorkEmptyOnGitHubPage() {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th></th>
+                <th>Metric</th>
                 <th>Before</th>
                 <th>After gbridge sync</th>
               </tr>

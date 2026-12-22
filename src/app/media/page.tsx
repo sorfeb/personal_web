@@ -41,7 +41,7 @@ const MediaPage = () => {
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
       audioRef.current.volume = volume;
-      audioRef.current.play();
+      void audioRef.current.play();
     }
   };
 
@@ -49,7 +49,7 @@ const MediaPage = () => {
     if (selectAudioRef.current) {
       selectAudioRef.current.currentTime = 0;
       selectAudioRef.current.volume = volume;
-      selectAudioRef.current.play();
+      void selectAudioRef.current.play();
     }
   };
 
