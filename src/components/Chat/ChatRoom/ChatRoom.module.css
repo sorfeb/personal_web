@@ -140,6 +140,7 @@
 }
 
 .messageInput {
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--chat-input-min-height);
   padding: var(--spacing-3);
