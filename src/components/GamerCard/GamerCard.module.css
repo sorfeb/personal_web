@@ -111,7 +111,7 @@
 }
 
 /* Inside the edge: the panel clips whatever its ring would paint outside. */
-.paneViewport:focus {
+:global(html[data-input]) .paneViewport:focus {
   outline-offset: calc(-1 * var(--focus-ring-width));
 }
 

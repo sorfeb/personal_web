@@ -25,6 +25,9 @@ const FOCUSABLE_SELECTOR = ['a[href]', 'button', 'input', 'select', 'textarea', 
  */
 const CROSS_AXIS_PENALTY = 3;
 
+/** Small enough that distance between centres only decides between equals. */
+const TIE_BREAKER = 0.01;
+
 /**
  * Minimum centre-to-centre travel, in px, before a candidate counts as being in
  * the requested direction. Guards against jitter between near-identical rects.
@@ -114,18 +117,31 @@ const isBeside = (a: DOMRect, b: DOMRect, direction: SpatialDirection): boolean 
   return shared > Math.min(aEnd - aStart, bEnd - bStart) / 2;
 };
 
-/** Where travel starts when moving into something the origin itself contains. */
-const nearEdge = (rect: DOMRect, direction: SpatialDirection): Point => {
-  const centre = centreOf(rect);
+/** The edge you come in by: where travel starts for something inside the origin. */
+const entryEdge = ({ left, top, width, height }: DOMRect, direction: SpatialDirection): DOMRect => {
   switch (direction) {
     case 'left':
-      return { x: rect.right, y: centre.y };
+      return new DOMRect(left + width, top, 0, height);
     case 'right':
-      return { x: rect.left, y: centre.y };
+      return new DOMRect(left, top, 0, height);
     case 'up':
-      return { x: centre.x, y: rect.bottom };
+      return new DOMRect(left, top + height, width, 0);
     case 'down':
-      return { x: centre.x, y: rect.top };
+      return new DOMRect(left, top, width, 0);
+  }
+};
+
+/** The empty space between two rects in the direction of travel. */
+const edgeGap = (from: DOMRect, to: DOMRect, direction: SpatialDirection): number => {
+  switch (direction) {
+    case 'left':
+      return Math.max(from.left - to.right, 0);
+    case 'right':
+      return Math.max(to.left - from.right, 0);
+    case 'up':
+      return Math.max(from.top - to.bottom, 0);
+    case 'down':
+      return Math.max(to.top - from.bottom, 0);
   }
 };
 
@@ -146,8 +162,10 @@ const travelTowards = (from: Point, to: Point, direction: SpatialDirection): num
 /**
  * The best target in `direction`, or undefined at a dead end.
  *
- * Scoring is `travel + crossGap * CROSS_AXIS_PENALTY`, lowest wins. Travel is
- * measured centre to centre, because neighbours may overlap a little.
+ * Scoring is `edgeGap + crossGap * CROSS_AXIS_PENALTY`, lowest wins. Edges, not
+ * centres, or a tall panel right below would lose to a small button off to the
+ * side. Centres decide which way something lies, because neighbours may overlap
+ * a little, and break ties.
  */
 const nearest = (
   origin: Candidate,
@@ -164,12 +182,14 @@ const nearest = (
     const isInside = origin.element.contains(candidate.element);
     if (!isInside && isBeside(origin.rect, candidate.rect, direction)) continue;
 
-    const start = isInside ? nearEdge(origin.rect, direction) : origin.centre;
-    const travel = travelTowards(start, candidate.centre, direction);
+    const from = isInside ? entryEdge(origin.rect, direction) : origin.rect;
+    const travel = travelTowards(centreOf(from), candidate.centre, direction);
     if (travel < MIN_TRAVEL_PX) continue;
 
-    const gap = crossAxisGap(origin.rect, candidate.rect, direction);
-    const score = travel + gap * CROSS_AXIS_PENALTY;
+    const score =
+      edgeGap(from, candidate.rect, direction) +
+      crossAxisGap(from, candidate.rect, direction) * CROSS_AXIS_PENALTY +
+      travel * TIE_BREAKER;
     if (score < bestScore) {
       bestScore = score;
       winner = candidate;

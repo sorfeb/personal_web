@@ -27,6 +27,11 @@
   transition: color var(--duration-fast) var(--ease-smooth);
 }
 
+/* The column clips a ring painted outside the row. */
+:global(html[data-input='gamepad']) .row:focus {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
 .menu li:last-child .row {
   border-bottom: none;
 }
