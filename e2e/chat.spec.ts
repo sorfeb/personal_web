@@ -170,16 +170,15 @@ test('one gesture never deletes', async ({ page }) => {
   await first.dblclick();
   await expect(first).toHaveAccessibleName('Confirm delete your message');
   // Escape is used up by the cancel: nothing further out may act on it too.
-  const claimed = page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        window.addEventListener('keydown', (event) => resolve(event.defaultPrevented), {
-          once: true,
-        }),
-      ),
+  await page.evaluate(() =>
+    window.addEventListener('keydown', (event) =>
+      Object.assign(window, { __claimed: event.defaultPrevented }),
+    ),
   );
   await page.keyboard.press('Escape');
-  expect(await claimed).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { __claimed: boolean }).__claimed)).toBe(
+    true,
+  );
   await expect(first).toHaveAccessibleName('Delete your message');
   expect(room.deletes).toEqual([]);
 });
