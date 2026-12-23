@@ -1,9 +1,7 @@
 ---
 name: Verify all
-command: npm run compile && npm run lint && npm run lint:useeffect
-description: >-
-  Fail-fast pre-PR gate: typecheck, then ESLint, then the useEffect policy
-  check. Requires a shell with && (PowerShell 7 / bash / zsh).
+command: pnpm typecheck && pnpm lint && pnpm lint:css && pnpm lint:useeffect && pnpm format:check
+description: Everything CI checks except the build and browser tests.
 tags:
   - check
   - ci

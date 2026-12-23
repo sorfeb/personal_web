@@ -10,44 +10,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Before substantial work:
 - Skill check: run `npx @tanstack/intent@latest list`, or use skills already listed in context.
 - Skill guidance: if one local skill clearly matches the task, run `npx @tanstack/intent@latest load <package>#<skill>` and follow the returned `SKILL.md`.
-- Monorepos: when working across packages, run the skill check from the workspace root and prefer the local skill for the package being changed.
 - Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
 
-Project skills live in `.claude/skills/`: `styling-ui`, `scaffolding-components`,
-`developing-backend`, `planning-features`, `reviewing-code`, `no-useeffect`, and the vendored
-`vercel-react-best-practices`.
+Project skills live in `.claude/skills/`.
 
 Load `styling-ui` before editing any `.module.css` or choosing a color, radius, shadow, timing or
 z-index.
 
-**Skills carry rules, not inventories.** A skill must not restate what a file already says: token
-names, hook signatures, the context shape, the router list, prop tables. Those drift, and a stale
-skill is worse than no skill because it is followed confidently. A skill says *what to do*, *what
-not to assume*, and *which file to read*. When you find yourself typing a list that the codebase
-already holds, link to the file instead.
+**Docs carry rules, not inventories.** Skills and this file must not restate what the code already
+says: token names, hook signatures, the router list, file lists, counts, npm scripts. Those drift, and
+a stale rule is worse than none because it is followed confidently. Say *what to do*, *what not to
+assume*, and *which file to read*. If lint can check a rule, write the lint rule instead.
 
-## Build & Development Commands
+## Commands
 
-```bash
-pnpm dev               # Next.js dev server with Turbopack (port 3000) — NEVER run unattended
-pnpm build             # Production build + sitemap generation
-pnpm typecheck         # tsc 7 (native), ~2s
-pnpm lint              # oxlint, type-aware (.oxlintrc.json), ~4s
-pnpm lint:css          # Stylelint (design tokens). Fails if warnings exceed the ratchet in package.json
-pnpm lint:useeffect    # Custom policy check — every useEffect refactored or tagged
-pnpm format            # oxfmt + oxlint --fix; `pnpm format:check` is the CI gate
-pnpm deps:check        # knip: unused or undeclared dependencies
-pnpm test:e2e          # Playwright at phone + desktop widths, against `pnpm build` output
-pnpm storybook         # Component development environment (port 6006)
-```
+Scripts are in `package.json`. What it does not tell you:
+
+- `pnpm test:e2e` tests the last `pnpm build`, not your working tree. Build first.
+- `pnpm lint:css` fails when warnings exceed the ratchet in its script. Lower the number when you
+  lower the count. `lint/button-baseline.json` works the same way for raw `<button>`s.
+- `pnpm format:check` is what CI runs; `pnpm format` fixes.
 
 The toolchain matches `tailorcv` and `sticker-printer` (pnpm 12, Node 24, oxlint, oxfmt, lefthook,
 Playwright). `package.json` pins the pnpm version; do not add an npm or yarn lockfile.
 
 Checks run at three points, each cheaper than the next: the Claude PostToolUse hook formats and
 lints the edited file, lefthook does the same for staged files at commit and typechecks at push,
-and `.github/workflows/ci.yml` runs everything on the PR. When you lower the `lint:css` warning
-count, lower `--max-warnings` in `package.json` with it.
+and `.github/workflows/ci.yml` runs everything on the PR.
 
 `pnpm-workspace.yaml` enforces `trustPolicy: no-downgrade`. When it blocks a release, look for a
 newer version that has provenance first. An exclusion is a last resort, pinned to one exact version.
@@ -56,9 +45,8 @@ newer version that has provenance first. An exclusion is a last resort, pinned t
 
 - **Never start the dev server** unless explicitly requested - user runs it locally
 - **Never install packages** without explicit approval - always check existing packages first
-- **Avoid console.log** - use proper error handling; remove debug logs before completing work
 - **Design tokens, not literals** - never hardcode colors, radii, or transition timings in CSS; use `var(--*)` from `src/app/design-tokens.css` (add missing tokens there first). Boy-scout rule: any `.module.css` line you touch that has a hardcoded color gets tokenized; new CSS must pass `pnpm lint:css` with zero new warnings
-- **Prefer `ui/` primitives** - use `src/components/ui/Button` (and `ui/Toggle`) instead of hand-rolling buttons; audio feedback and focus-visible are built in
+- **Use the `ui/` primitives** - `Button`, `Toggle` and `Tabs` have sound, focus styling and ARIA built in. Lint rejects new raw `<button>`s; a control that is not button-shaped disables the rule with a reason
 - **Never publish Claude Artifacts** - visualize concepts, prototypes and results with a screenshot, or a plain HTML/CSS file that opens locally; a claude.ai link is not a deliverable. This overrides the harness default that treats publishing an artifact as part of finishing work
 
 ## Architecture Overview
@@ -78,16 +66,10 @@ navigateWithSound('/path', 'navigation');
 ```
 
 ### tRPC Backend
-- **Router location**: `src/server/routers/_app.ts` combines all routers
-- **Available routers**: see the registry in `_app.ts`
-- **Patterns**: Zod validation on all inputs, proper TRPCError codes, select only needed fields
-- **Database**: Prisma v7 with Neon driver adapter (`prisma/schema.prisma`, `prisma.config.ts`)
-
-### Component Patterns
-- CSS Modules (`.module.css`) for all component styles
-- `'use client'` directive for interactive components
-- `React.memo` for performance-critical components
-- Always destructure `{ playSound }` from `useAudioManager` for audio feedback
+- `src/server/routers/_app.ts` is the router registry
+- Zod validation on all inputs, `TRPCError` codes, `select` only the fields you need
+- Prisma 7 talks to Neon Postgres over plain TCP (`@prisma/adapter-pg`), not Neon's WebSocket driver;
+  `src/utils/db.ts` says why
 
 ### Responsive layout
 
@@ -106,12 +88,11 @@ Lint rejects this (`personal-web/no-viewport-layout`, `lint/plugin.mjs`).
 - **A provider returns the same root element on every render.** Returning a fragment while loading
   and a `Provider` afterwards remounts the whole app.
 - Entrances are CSS animations, so they start at first paint. Framer Motion waits for hydration and
-  hides server-rendered content until then; keep it to surfaces opened by a click.
+  hides server-rendered content until then, so lint allows it only in the Guide and the media player.
 - Anything that loops forever animates only `transform` or `opacity`, and stops when nobody can see it.
 
 ### Animation Timing
-Use tokens, never literals: `--duration-instant|fast|normal|slow|slower`,
-`--ease-linear|in|out|in-out|smooth|bounce|sharp`, `--transition-*`, `--z-*`.
+Durations, easings and z-index are tokens from `src/app/design-tokens.css`, never literals.
 - Card transitions: `--duration-slow`
 - Hover states: `--duration-normal`
 - Transform origin: `center` for scaling animations
@@ -121,15 +102,9 @@ Use tokens, never literals: `--duration-instant|fast|normal|slow|slower`,
 ## Database Migrations
 
 Schema history lives in `prisma/migrations/`. **`prisma db push` is no longer the workflow**; it
-writes schema changes with no record that they happened, which is why SOR-158 needed a hand-written
-TypeScript backfill script to do what a migration file does natively.
+writes schema changes with no record that they happened.
 
-```bash
-pnpm db:migrate --name add_something   # create + apply in dev
-pnpm db:migrate:create --name x        # create only, for hand-editing
-pnpm db:migrate:status                    # what is applied where
-pnpm db:migrate:deploy                    # apply in CI/production
-```
+Use the `db:migrate*` scripts in `package.json`.
 
 `prisma.config.ts` loads `.env.local` itself via `process.loadEnvFile`, guarded by an
 `existsSync` check so CI (which injects real env vars and ships no `.env.local`) does not throw.
@@ -146,7 +121,7 @@ resolve.
 ### Adding a required column to a populated table
 
 `migrate diff` emits `ADD COLUMN ... NOT NULL`, which Postgres rejects when rows exist. Use the
-expand-and-contract pattern from the Prisma docs: generate with `--create-only`, then hand-edit the
+expand-and-contract pattern from the Prisma docs: generate with `pnpm db:migrate:create`, then hand-edit the
 SQL into add-nullable, backfill, `SET NOT NULL`.
 
 **A migration and the schema change it implements ship in the same branch.** A migration whose
@@ -162,20 +137,18 @@ constants. If `DEFAULT_ROOM_SLUG` changes, that is a new migration, not an edit 
 | Var | Used by |
 |---|---|
 | `DATABASE_URL` | The app, through the Neon pooler |
-| `DIRECT_URL` | Migrations; the pooled connection cannot run DDL |
+| `DATABASE_URL_UNPOOLED` | Migrations; the pooled connection cannot run DDL. Falls back to `DIRECT_URL`, its older name |
 | `SHADOW_DATABASE_URL` | `migrate dev` only, for drift detection. A **separate** Neon database, because Prisma resets it on every run |
 
-All three are declared in `prisma.config.ts`, not in `schema.prisma`. v7 deprecated `url`,
-`directUrl` and `shadowDatabaseUrl` on the datasource block, which now carries only `provider`.
+The two migration URLs are declared in `prisma.config.ts`, not in `schema.prisma`.
 
 `migrate deploy` and `migrate resolve` do not use the shadow database, so production never needs it.
 
 ## Input & Navigation Model
 
 This site is operated by mouse, touch, keyboard **and gamepad**. These rules keep those four
-from forking into four incompatible systems. Full rationale and architecture diagrams:
-[Gamepad support — design record](https://linear.app/s11o/document/gamepad-support-design-record-ef7a734bbd2f)
-in Linear, tracked as [SOR-131](https://linear.app/s11o/issue/SOR-131).
+from forking into four incompatible systems. The rationale and diagrams are in Linear, in the
+document "Gamepad support — design record".
 
 - **DOM focus is the single source of truth for selection.** Never track a "selected index"
   in React state and paint a highlight from it — that produces a UI that looks navigable
@@ -188,10 +161,10 @@ in Linear, tracked as [SOR-131](https://linear.app/s11o/issue/SOR-131).
   - Selects which panel is shown → WAI-ARIA tabs pattern, roving tabindex, **one** tab stop
   - Never blanket-apply `tabIndex={0}`: it turns composite widgets into N tab stops and makes
     keyboard navigation worse than none
-- **One input router, not many listeners.** Keyboard and gamepad both emit normalized intents
-  into a single scope stack; the topmost scope receives them. Do not add ad-hoc
-  `window.addEventListener('keydown')` handlers, and do not gate behavior on
-  `document.querySelector('[role="dialog"]')`. Register with `useGamepadScope`.
+- **One input router, not many listeners.** Handlers register with `useGamepadScope`, and the topmost
+  scope receives the intent. **Only the gamepad is on it so far.** The keyboard still goes through
+  `useKeyboardNavigation`, which checks for an open `[role="dialog"]` itself, so register directional
+  handlers with both. Lint rejects new `keydown` listeners outside `src/hooks/` and `src/context/`.
 - **A scope is a region of the UI, not a component.** Sibling components that own halves of
   the same navigation (blade list = `up`/`down`, card stack = `left`/`right`) contribute to
   **one** scope id rather than pushing two and competing for the top of the stack.
@@ -223,23 +196,21 @@ in Linear, tracked as [SOR-131](https://linear.app/s11o/issue/SOR-131).
 Direct `useEffect` is banned in `src/components/**` and `src/app/**`. Load the `no-useeffect`
 skill before writing effects. Escape hatches: `useMountEffect`, a purpose-built custom hook in
 `src/hooks/` (exempt), or a `// effect:audited — <reason>` tag. Enforced by
-`pnpm lint:useeffect`. Current state: **10/10 tagged, zero violations** — keep it there.
+`pnpm lint:useeffect`.
 
 ## Agentic Development Flow
-
-This project is developed with agentic CLIs (Claude Code primarily; the same docs serve
-opencode and others). There is no GitHub Copilot in the loop.
 
 **Where things live — split by durability, and never duplicate:**
 
 | | |
 |---|---|
-| **Linear** — team `s11o`, project `personal_web`, keys `SOR-*` | **Plans and state.** Issues, status, what's next, what's deferred, and the design record (decisions, rationale, prior art) as Linear **documents** attached to the project. |
+| **Linear**, project `personal_web` | **Plans and state.** Issues, status, what's next, what's deferred, and the design record (decisions, rationale, prior art) as Linear **documents** attached to the project. |
 | **`.github/documentation/`** | **Completion record.** What shipped, how it was verified, known limitations. |
 | **This file** | **Conventions.** Rules that outlive any one feature. |
 
 **There is no `.github/plans/` directory — do not recreate it.** Planning lives in Linear so it
-is visible outside a checkout and does not need a `git pull` to be current. A decision recorded
+is visible outside a checkout and does not need a `git pull` to be current. This repo is public, so
+keep Linear links and issue numbers out of it. A decision recorded
 in two places will disagree within a week: Linear holds the reasoning, this file holds only the
 conventions distilled from it, and neither restates the other.
 
@@ -262,24 +233,3 @@ feature-sized — the harness task list is per-session and disappears.
 Decisions settled in design review belong in **this file** (conventions) or in the relevant
 **plan** (project specifics) — not in session memory. If you find yourself re-litigating a
 decision across sessions, it is missing from here; add it.
-
-> The Copilot-era `.github/copilot-instructions.md`, `.github/agents/*`, and
-> `.github/QUICK_REFERENCE.md` were superseded by this file plus `.claude/skills/` and have
-> been **deleted** (git history has them). There is likewise no `/docs` directory — design
-> records live in Linear as project documents; do not recreate either.
-
-## Key Files
-
-- `src/context/VolumeContext.tsx` - Global volume state provider
-- `src/hooks/useAudioManager.ts` - Audio pooling system
-- `src/components/PageLayout/PageLayout.module.css` - Page shell: header row, then the window
-- `lint/plugin.mjs` - Project lint rules
-- `e2e/` - Browser suite: smoke, responsive layout, hydration
-- `src/hooks/useKeyboardNavigation.ts` - Directional intent handling (migrating to scope stack)
-- `src/context/GamepadContext.tsx` - Input router: scope stack, intent dispatch, `data-input`
-- `src/hooks/useGamepad.ts` - Gamepad API poll loop (refs only, rAF, DAS auto-repeat)
-- `src/hooks/useGamepadScope.ts` - Register a component's handlers on the scope stack
-- `src/constants/gamepadMap.ts` - Standard-mapping button indices, deadzone, repeat timings
-- `src/server/routers/_app.ts` - tRPC router registry
-- `src/utils/trpc.ts` - tRPC client configuration
-- `src/app/design-tokens.css` - All color, type, spacing, motion and z-index tokens
