@@ -120,20 +120,21 @@ Timing rules live in `CLAUDE.md` (card transitions slow, hover normal, exits fas
 entrances, `transform-origin: center` for scaling). The durations and easings are tokens; there
 are prebuilt `--transition-*` shorthands for the common cases.
 
-**Every animated component must honor reduced motion.** Most currently do not, so assume the file
-you are editing needs the block added:
+**Every animated component must honor the visitor's motion choice.** Never write a
+`prefers-reduced-motion` block; use the two tokens and the same rule covers both cases:
 
 ```css
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    transition-duration: 0.01ms;
-    animation: none;
-  }
+.card:hover {
+  transform: translateY(calc(-4px * var(--motion)));
+}
+
+.spinner {
+  animation: spin 1s linear var(--motion-loop);
 }
 ```
 
-Framer Motion is available for orchestrated sequences. Gate it on `useReducedMotion()` and keep
-its durations aligned with the token scale so CSS and JS stay in step.
+Transitions need nothing: `globals.css` cuts them down to fades. Framer Motion is only for surfaces
+opened by a click. Wrap them in `MotionProvider` and keep durations aligned with the token scale.
 
 ## Focus and Selection
 
@@ -159,7 +160,7 @@ a `tabIndex={0}` div.
 - **Hand-rolling a button, toggle or tooltip.** Check `src/components/ui/` first.
 - **Normalizing a deliberate off-brand color to brand green.** The comments say which are intentional.
 - **A raw `hsl()`/`rgb()` in a `.module.css`.** Those belong only in the token file and `globals.css`.
-- **Shipping an animation without a `prefers-reduced-motion` block.**
+- **Shipping an offset without `--motion` or an `infinite` animation.**
 
 ## Checklist
 
@@ -169,7 +170,7 @@ a `tabIndex={0}` div.
 - [ ] Every color, radius, shadow, duration, easing, z-index is var(--*)
 - [ ] New tokens added to design-tokens.css with a comment on why
 - [ ] Interactive elements have audio feedback and a visible focus style
-- [ ] Animations honor prefers-reduced-motion
+- [ ] Offsets use --motion, endless animations --motion-loop
 - [ ] pnpm lint:css warning count did not increase
 - [ ] pnpm typecheck and pnpm lint pass
 ```

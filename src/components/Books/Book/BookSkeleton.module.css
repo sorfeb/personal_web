@@ -6,7 +6,7 @@
   width: var(--book-width, 140px);
   aspect-ratio: 0.7;
   margin-bottom: 25px;
-  animation: pulse 2s infinite ease-in-out;
+  animation: pulse 2s var(--motion-loop) ease-in-out;
 }
 
 /* Skeleton Cover - Dotted outline */
@@ -30,7 +30,7 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent);
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 1.5s var(--motion-loop);
 }
 
 /* Username skeleton */
@@ -133,12 +133,5 @@
 
   to {
     transform: translateX(100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bookSkeleton,
-  .skeletonCover::before {
-    animation: none;
   }
 }

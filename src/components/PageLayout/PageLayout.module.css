@@ -99,7 +99,7 @@
 
 @keyframes window-in {
   from {
-    transform: scale(0.96);
+    transform: scale(calc(1 - 0.04 * var(--motion)));
   }
 }
 
@@ -183,17 +183,5 @@
 
   .windowReflection {
     -webkit-box-reflect: unset;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pageContainer,
-  .window {
-    animation: none;
-  }
-
-  .pageContainer,
-  .closeIcon {
-    transition: none;
   }
 }

@@ -97,7 +97,13 @@ Durations, easings and z-index are tokens from `src/app/design-tokens.css`, neve
 - Card transitions: `--duration-slow`
 - Hover states: `--duration-normal`
 - Transform origin: `center` for scaling animations
-- Every animated component must honor `prefers-reduced-motion: reduce`
+- **Movement follows `<html data-motion>`, never `prefers-reduced-motion`.** The visitor can overrule
+  the system in the Guide's settings (`src/lib/motion.ts`). In CSS, multiply every offset, scale
+  change and rotation by `var(--motion)` and end endless animations with `var(--motion-loop)`; no
+  per-file block is needed. In JS use `useMotionReduced`, `scrollBehavior`, and `MotionProvider`
+  around framer-motion
+- Reduced keeps opacity and colour fades and stops the rest. Nothing may be hidden because its
+  animation did not run. `e2e/motion.spec.ts` checks every route
 - Exits animate faster than entrances (`--duration-fast` out, `--duration-normal` in)
 
 ## Database Migrations

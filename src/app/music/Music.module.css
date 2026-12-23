@@ -60,7 +60,7 @@
 .loading {
   color: #aaa;
   font-size: 14px;
-  animation: pulse-density 1.5s infinite;
+  animation: pulse-density 1.5s var(--motion-loop);
 }
 
 .error {

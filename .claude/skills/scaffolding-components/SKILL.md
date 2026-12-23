@@ -87,7 +87,7 @@ contribute to **one** scope id, not two.
 - [ ] Focus style covers :focus-visible and gamepad input mode
 - [ ] CSS uses design tokens; no literals, no var(--token, #fallback)
 - [ ] Responsive at 768px using (width <= 768px) range syntax
-- [ ] prefers-reduced-motion block if anything animates
+- [ ] Offsets use --motion, endless animations --motion-loop
 - [ ] pnpm lint:css warning count did not increase
 - [ ] pnpm typecheck and pnpm lint pass
 ```

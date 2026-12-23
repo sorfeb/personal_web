@@ -110,6 +110,8 @@
 
 /* --- CRT power on / off ---------------------------------------------------- */
 
+/* Reduced motion leaves a plain fade from black and back to it. */
+
 .tv[data-powered='on'] .screen {
   animation: crt-on var(--duration-normal) var(--ease-sharp) both;
 }
@@ -120,13 +122,13 @@
 
 @keyframes crt-on {
   0% {
-    filter: brightness(6);
-    transform: scaleY(0.004);
+    filter: brightness(calc(6 * var(--motion)));
+    transform: scaleY(calc(1 - 0.996 * var(--motion)));
   }
 
   55% {
-    filter: brightness(2.4);
-    transform: scaleY(1.02);
+    filter: brightness(calc(1 + 1.4 * var(--motion)));
+    transform: scaleY(calc(1 + 0.02 * var(--motion)));
   }
 
   100% {
@@ -142,24 +144,13 @@
   }
 
   60% {
-    filter: brightness(3);
-    transform: scaleY(0.006);
+    filter: brightness(calc(3 * var(--motion)));
+    transform: scaleY(calc(1 - 0.994 * var(--motion)));
   }
 
   100% {
     filter: brightness(0);
-    transform: scaleY(0.002) scaleX(0.1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tv[data-powered='on'] .screen,
-  .tv[data-powered='off'] .screen {
-    animation: none;
-  }
-
-  .tv[data-powered='off'] .screen {
-    filter: brightness(0);
+    transform: scaleY(calc(1 - 0.998 * var(--motion))) scaleX(calc(1 - 0.9 * var(--motion)));
   }
 }
 

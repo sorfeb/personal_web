@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useCallback, memo } from 'react';
-import { motion, AnimatePresence, useReducedMotionConfig } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
+import { useMotionReduced } from '../../../../hooks/useMotionReduced';
+import MotionProvider from '../../../Providers/MotionProvider';
 import BladeTab from '../BladeTab';
 import PageLayout from '../PageLayout';
 import type { BladeNavigationProps } from '../../types';
@@ -28,7 +30,7 @@ const contentVariants = {
   }),
 };
 
-// MotionConfig alone would snap to the exit offset and fade out from there.
+// Reduced motion.
 const fadeVariants = {
   enter: { opacity: 0 },
   center: { opacity: 1 },
@@ -38,7 +40,7 @@ const fadeVariants = {
 const BladeNavigation = memo<BladeNavigationProps>(
   ({ pages, activePageId, onPageChange, panelRef }) => {
     const { playSound } = useAudioManager();
-    const reduceMotion = useReducedMotionConfig();
+    const reduceMotion = useMotionReduced();
     const [direction, setDirection] = useState<'left' | 'right'>('right');
 
     const activeIndex = pages.findIndex((page) => page.id === activePageId);
@@ -93,9 +95,11 @@ const BladeNavigation = memo<BladeNavigationProps>(
                 ease: [0.25, 0.8, 0.25, 1],
               }}
             >
-              <PageLayout header={activePage.header} footer={activePage.footer}>
-                {activePage.content}
-              </PageLayout>
+              <MotionProvider>
+                <PageLayout header={activePage.header} footer={activePage.footer}>
+                  {activePage.content}
+                </PageLayout>
+              </MotionProvider>
             </motion.div>
           </AnimatePresence>
         </section>

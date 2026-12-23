@@ -57,7 +57,7 @@
    enough to read its name and hit it with a finger. */
 @media (width > 768px) and (height > 500px) {
   .left {
-    --blade-from: 60px;
+    --blade-from: calc(60px * var(--motion));
 
     right: calc(100% + var(--blade-depth) * var(--spacing-5));
     justify-content: flex-start;
@@ -67,7 +67,7 @@
   }
 
   .right {
-    --blade-from: -60px;
+    --blade-from: calc(-60px * var(--motion));
 
     left: calc(100% + var(--blade-depth) * var(--spacing-5));
     justify-content: flex-end;
@@ -77,11 +77,11 @@
   }
 
   .left:hover {
-    translate: calc(-1 * var(--spacing-1)) 0;
+    translate: calc(-1 * var(--spacing-1) * var(--motion)) 0;
   }
 
   .right:hover {
-    translate: var(--spacing-1) 0;
+    translate: calc(var(--spacing-1) * var(--motion)) 0;
   }
 
   /* The window itself is the open blade. */
@@ -156,18 +156,5 @@
   from {
     opacity: 0;
     transform: translateX(var(--blade-from));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bladeTab {
-    --blade-from: 0;
-
-    transition: none;
-  }
-
-  .left:hover,
-  .right:hover {
-    translate: none;
   }
 }

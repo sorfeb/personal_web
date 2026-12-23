@@ -6,7 +6,7 @@ import styles from './TVFrame.module.css';
 interface TVFrameProps {
   /**
    * Whether the set is switched on. Flipping this plays the CRT power-on /
-   * power-off animation (a plain cut under prefers-reduced-motion). Parents
+   * power-off animation (a plain fade with reduced motion). Parents
    * that navigate away after powering off should wait --duration-fast.
    */
   powered?: boolean;

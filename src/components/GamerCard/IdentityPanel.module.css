@@ -154,7 +154,7 @@
 
 .saveButton:hover,
 .saveButton:focus-visible {
-  transform: translateY(-2px);
+  transform: translateY(calc(-2px * var(--motion)));
   box-shadow: var(--shadow-glow-green-hover), var(--shadow-inset-light);
   filter: brightness(1.08);
 }
@@ -172,12 +172,5 @@
   .saveButton {
     align-self: stretch;
     justify-content: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .saveButton,
-  .saveButton:hover {
-    transform: none;
   }
 }

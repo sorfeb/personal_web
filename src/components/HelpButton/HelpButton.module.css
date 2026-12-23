@@ -39,7 +39,7 @@
     inset 0 1px 2px rgb(255 255 255 / 50%),
     inset 0 -1px 2px rgb(0 0 0 / 15%);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  animation: helpGlow 3s infinite ease-in-out;
+  animation: helpGlow 3s var(--motion-loop) ease-in-out;
   position: relative;
   overflow: visible;
 }
@@ -64,7 +64,7 @@
 }
 
 .helpButton:hover {
-  transform: scale(1.1);
+  transform: scale(calc(1 + 0.1 * var(--motion)));
   border-color: rgb(220 235 245);
   box-shadow:
     0 4px 8px rgb(0 0 0 / 20%),
@@ -85,7 +85,7 @@
 }
 
 .helpButton:active {
-  transform: scale(1.05);
+  transform: scale(calc(1 + 0.05 * var(--motion)));
   box-shadow:
     0 1px 3px rgb(0 0 0 / 30%),
     inset 0 2px 4px rgb(0 0 0 / 30%),
@@ -111,7 +111,7 @@
     0 0 8px rgb(255 255 255 / 60%),
     0 1px 2px rgb(0 0 0 / 50%),
     0 2px 4px rgb(0 0 0 / 30%);
-  transform: scale(1.5);
+  transform: scale(calc(1 + 0.5 * var(--motion)));
 }
 
 @media (width <= 768px) {

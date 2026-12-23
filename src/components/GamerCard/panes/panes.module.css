@@ -54,7 +54,7 @@
 
 .achievement:hover {
   background: hsl(0deg 0% 100% / 7%);
-  transform: translateY(-2px);
+  transform: translateY(calc(-2px * var(--motion)));
 }
 
 .achievementIcon {

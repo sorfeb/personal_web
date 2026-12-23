@@ -140,7 +140,7 @@
   border-radius: 50%;
   background: hsl(45deg 80% 55%);
   box-shadow: 0 0 8px hsl(45deg 80% 55% / 50%);
-  animation: pulseDirty 1.5s ease-in-out infinite;
+  animation: pulseDirty 1.5s ease-in-out var(--motion-loop);
   flex-shrink: 0;
 }
 
@@ -187,11 +187,5 @@
 
   .previewSection {
     padding: var(--spacing-2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dirtyDot {
-    animation: none;
   }
 }

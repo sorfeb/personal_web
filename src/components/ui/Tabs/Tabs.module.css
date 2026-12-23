@@ -259,12 +259,3 @@
     width: 100%;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .tab,
-  .indicator,
-  .guide .tab[aria-selected='false'] .label,
-  .guide .tab[aria-selected='true'] .label {
-    transition: none;
-  }
-}

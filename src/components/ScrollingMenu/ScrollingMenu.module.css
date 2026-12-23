@@ -48,7 +48,7 @@
 .menuItem:hover,
 .menuItem:focus-visible {
   opacity: 0.8;
-  transform: translateZ(var(--menu-transform-z-hover)) scale(1.05);
+  transform: translateZ(var(--menu-transform-z-hover)) scale(calc(1 + 0.05 * var(--motion)));
   text-shadow: var(--shadow-text-strong);
 }
 
@@ -64,13 +64,5 @@
 
 .menuItem.selected:hover,
 .menuItem.selected:focus-visible {
-  transform: translateZ(var(--menu-transform-z-selected)) scale(1.05);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu,
-  .dotIndicator,
-  .menuItem {
-    transition: none;
-  }
+  transform: translateZ(var(--menu-transform-z-selected)) scale(calc(1 + 0.05 * var(--motion)));
 }

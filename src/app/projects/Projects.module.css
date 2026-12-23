@@ -15,7 +15,18 @@
   gap: 10px;
   white-space: nowrap;
   width: max-content;
-  animation: scroll 25s linear infinite;
+  animation: scroll 25s linear var(--motion-loop);
+}
+
+/* Standing still, the loop would hide what is past the edge: show every badge
+   once, on as many lines as it takes. */
+:global(html[data-motion='reduced']) .carousel {
+  flex-wrap: wrap;
+  width: auto;
+}
+
+:global(html[data-motion='reduced']) .techItem[aria-hidden='true'] {
+  display: none;
 }
 
 .techItem {

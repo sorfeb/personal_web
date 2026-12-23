@@ -57,7 +57,8 @@ Spend review attention here, because the gates already cover the rest.
 `src/components/ui/` should use the primitive instead. The primitives carry audio, focus-visible
 and ARIA that a hand-rolled element silently drops.
 
-**Motion.** Anything animated needs a `prefers-reduced-motion: reduce` block.
+**Motion.** Offsets are multiplied by `var(--motion)`, endless animations end with
+`var(--motion-loop)`, and nothing asks for `prefers-reduced-motion`.
 
 **Authorization, not just authentication.** A `protectedProcedure` proves who the caller is. It
 does not prove the row is theirs. Look for the ownership comparison before every update and delete.

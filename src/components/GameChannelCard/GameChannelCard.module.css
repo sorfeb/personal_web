@@ -13,7 +13,7 @@
 .card:hover,
 .card:focus-visible {
   background: var(--color-bg-hover);
-  transform: translateY(-4px);
+  transform: translateY(calc(-4px * var(--motion)));
 }
 
 .card:focus-visible {
@@ -56,11 +56,4 @@
   color: var(--color-text-secondary);
   font-size: 0.85rem;
   text-align: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card:hover,
-  .card:focus-visible {
-    transform: none;
-  }
 }
