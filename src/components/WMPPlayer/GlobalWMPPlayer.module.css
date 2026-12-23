@@ -15,6 +15,9 @@
   pointer-events: auto;
   cursor: move;
 
+  /* A finger drags the window, not the page behind it. */
+  touch-action: none;
+
   /*
    * drop-shadow (not box-shadow) — the headspace skin has transparent pixels
    * around its irregular silhouette, and box-shadow would draw around the
@@ -22,16 +25,27 @@
    * shadow follows the actual skin shape.
    */
   filter: drop-shadow(0 10px 20px rgb(0 0 0 / 80%));
-  animation: fadeInScale 0.3s ease-out;
+  animation: fadeInScale var(--duration-normal) var(--ease-out);
   user-select: none;
+
+  /* Stepping aside for a drawer. */
+  transition: translate var(--duration-fast) var(--ease-out);
 }
 
 .playerWindow.dragging {
   cursor: grabbing;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playerWindow {
+    animation: none;
+    transition: none;
+  }
 }
 
 /*
- * Skin picker strip. Shares the window's translate so it tracks dragging, but
+ * Skin picker strip. Follows the window's translate so it tracks dragging, but
  * sits outside .playerWindow so it is neither a drag surface nor inside that
  * element's alpha-reading drop-shadow.
  */
@@ -81,13 +95,23 @@
 /* Empty state window */
 .emptyWindow {
   position: absolute;
-  width: 400px;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(90%, 400px);
+  height: fit-content;
+  margin: auto;
   pointer-events: auto;
   background: #1a1a1a;
   border: 2px solid #444;
   border-radius: 8px;
   box-shadow: 0 10px 40px rgb(0 0 0 / 60%);
-  animation: fadeInScale 0.3s ease-out;
+  animation: fadeInScale var(--duration-normal) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emptyWindow {
+    animation: none;
+  }
 }
 
 /* Empty State */
@@ -142,36 +166,8 @@
   }
 }
 
-/* Phones: centred, not dragged. `!important` beats the inline drag position. */
 @media (width <= 768px) {
-  .playerWindow,
-  .emptyWindow {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) !important;
-    animation: none;
-  }
-
-  /* The skin's full canvas, even though it is wider than the screen: the artwork
-     is in the middle of it. Capping the width centred the box, not the art. */
-  .playerWindow {
-    width: max-content;
-    cursor: default;
-  }
-
-  .emptyWindow {
-    box-sizing: border-box;
-    width: min(90%, 400px);
-  }
-
   .emptyState {
     padding: 30px;
-  }
-
-  .skinPickerDock {
-    top: var(--spacing-10);
-    left: 50%;
-    transform: translateX(-50%) !important;
-    animation: none;
   }
 }

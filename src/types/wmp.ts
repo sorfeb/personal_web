@@ -92,6 +92,8 @@ export interface SkinElement {
   toolTip?: string;
   visible?: boolean | string; // Can be "wmpenabled:..." expression
   enabled?: boolean | string; // Can be "wmpenabled:..." expression
+  /** Whether it can be focused. headspace drops Play while Pause covers it. */
+  tabStop?: boolean | string;
 
   /**
    * Geometry with every `jscript:` expression resolved to a pixel value.
@@ -162,11 +164,15 @@ export interface SkinAssets {
 
 export interface ClickableRegion {
   id: string;
-  elementId?: string;
-  color: string; // hex color from mappingColor attribute
-  bounds?: DOMRect | { x: number; y: number; width: number; height: number };
+  /** Which handler it runs. Absent on controls that do nothing here. */
+  control?: string;
   onClick?: () => void;
   toolTip?: string;
+  tabStop?: boolean | string;
+  /** Its box inside the group. */
+  bounds?: { x: number; y: number; width: number; height: number };
+  /** Its real shape inside that box, as a CSS `clip-path`. */
+  outline?: string;
 }
 
 // Playback state types

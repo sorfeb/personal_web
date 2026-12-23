@@ -67,3 +67,9 @@
   outline: 2px solid #5a7fa5;
   outline-offset: 2px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

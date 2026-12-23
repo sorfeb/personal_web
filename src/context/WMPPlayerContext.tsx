@@ -10,7 +10,7 @@ import React, {
   ReactNode,
 } from 'react';
 import type { Track } from '@/types/wmp';
-import { constrainPosition } from '@/utils/windowUtils';
+import type { WindowPosition } from '@/utils/windowUtils';
 import { DEFAULT_SKIN_ID, getSkin, type SkinManifest } from '@/lib/wmp/skinRegistry';
 import { useMountEffect } from '@/hooks';
 
@@ -27,7 +27,8 @@ interface WMPPlayerContextValue {
   // State
   isVisible: boolean;
   isMinimized: boolean;
-  position: { x: number; y: number };
+  /** Where the window was dragged to. Null until then: it opens in the centre. */
+  position: WindowPosition | null;
   currentPlaylist: Track[];
   isLoading: boolean;
   /** The installed skin currently rendered. Persisted across sessions. */
@@ -39,7 +40,7 @@ interface WMPPlayerContextValue {
   togglePlayer: () => void;
   minimize: () => void;
   restore: () => void;
-  setPosition: (pos: { x: number; y: number }) => void;
+  setPosition: (pos: WindowPosition) => void;
   setCurrentPlaylist: (tracks: Track[]) => void;
   /** Atomic: load a playlist AND show the player in one step. */
   openWithPlaylist: (tracks: Track[]) => void;
@@ -60,28 +61,6 @@ const STORAGE_KEYS = {
   // and opens when the user explicitly loads a playlist.
 };
 
-const PLAYER_DIMENSIONS = {
-  WIDTH: 760,
-  HEIGHT: 394,
-  TITLE_BAR: 32,
-  TOTAL_HEIGHT: 426, // 394 + 32
-};
-
-/**
- * Calculate default centered position
- */
-const getDefaultPosition = (): { x: number; y: number } => {
-  if (typeof window === 'undefined') {
-    return { x: 0, y: 0 };
-  }
-
-  // Center of screen (user preference)
-  return {
-    x: Math.max(0, (window.innerWidth - PLAYER_DIMENSIONS.WIDTH) / 2),
-    y: Math.max(0, (window.innerHeight - PLAYER_DIMENSIONS.TOTAL_HEIGHT) / 2),
-  };
-};
-
 interface WMPPlayerProviderProps {
   children: ReactNode;
 }
@@ -89,7 +68,7 @@ interface WMPPlayerProviderProps {
 export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [position, setPositionState] = useState<{ x: number; y: number }>(getDefaultPosition());
+  const [position, setPositionState] = useState<WindowPosition | null>(null);
   const [currentPlaylist, setCurrentPlaylist] = useState<Track[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   /*
@@ -111,11 +90,8 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
     try {
       const savedPosition = localStorage.getItem(STORAGE_KEYS.POSITION);
       if (savedPosition) {
-        const parsed = JSON.parse(savedPosition);
-        // Saved in a window that may have been larger than this one.
-        setPositionState(constrainPosition(parsed));
-      } else {
-        setPositionState(getDefaultPosition());
+        const { x, y } = JSON.parse(savedPosition);
+        if (Number.isFinite(x) && Number.isFinite(y)) setPositionState({ x, y });
       }
 
       const savedMinimized = localStorage.getItem(STORAGE_KEYS.MINIMIZED);
@@ -168,17 +144,6 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
   }, []);
 
   /**
-   * Toggle player visibility
-   */
-  const togglePlayer = useCallback(() => {
-    if (isVisible) {
-      hidePlayer();
-    } else {
-      showPlayer();
-    }
-  }, [isVisible, hidePlayer, showPlayer]);
-
-  /**
    * Minimize player (hide content, keep title bar)
    */
   const minimize = useCallback(() => {
@@ -195,9 +160,19 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
   }, []);
 
   /**
+   * What the show/hide buttons do. A minimised player is still playing, so the
+   * button brings it back rather than stopping it.
+   */
+  const togglePlayer = useCallback(() => {
+    if (!isVisible) showPlayer();
+    else if (isMinimized) restore();
+    else hidePlayer();
+  }, [isVisible, isMinimized, hidePlayer, showPlayer, restore]);
+
+  /**
    * Set position and persist to localStorage
    */
-  const setPosition = useCallback((pos: { x: number; y: number }) => {
+  const setPosition = useCallback((pos: WindowPosition) => {
     setPositionState(pos);
     try {
       localStorage.setItem(STORAGE_KEYS.POSITION, JSON.stringify(pos));
@@ -280,6 +255,3 @@ export function useWMPPlayerContext(): WMPPlayerContextValue {
 
   return context;
 }
-
-// Export constants for use in components
-export { PLAYER_DIMENSIONS };

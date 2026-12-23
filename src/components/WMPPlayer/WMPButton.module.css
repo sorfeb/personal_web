@@ -1,8 +1,85 @@
 .button {
+  /* Set per element: the skin's bitmaps for each state. */
+  --art: none;
+  --art-hover: none;
+  --art-down: none;
+
   position: absolute;
+  background: var(--art) no-repeat;
+  background-size: contain;
   user-select: none;
 }
 
-.button:active {
-  opacity: 0.95;
+.control,
+.piece {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.control:active {
+  background-image: var(--art-down);
+}
+
+.region {
+  position: absolute;
+
+  /* Only the shapes inside take the pointer, not the box around them. */
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none no-repeat;
+  pointer-events: auto;
+}
+
+/* Touch keeps :hover after a tap, which would leave the button lit. */
+@media (hover: hover) {
+  .control:hover:not(:active) {
+    background-image: var(--art-hover);
+  }
+
+  .region .piece:hover {
+    background-image: var(--art-hover);
+  }
+}
+
+.region .piece:active {
+  background-image: var(--art-down);
+}
+
+/* The ring is the button itself, lit, with its silhouette traced. */
+.ring {
+  position: absolute;
+  inset: 0;
+  filter: var(--focus-ring-wmp);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ring .piece {
+  background-image: var(--art-hover);
+  pointer-events: none;
+}
+
+.piece:focus-visible + .ring,
+:global(html[data-input='gamepad']) .piece:focus + .ring {
+  visibility: visible;
+}
+
+/* Two classes, to win over the site's own ring in globals.css. */
+.button.control:focus-visible,
+:global(html[data-input='gamepad']) .button.control:focus {
+  background-image: var(--art-hover);
+  outline: none;
+  box-shadow: none;
+  filter: var(--focus-ring-wmp);
+}
+
+.piece:focus {
+  outline: none;
 }

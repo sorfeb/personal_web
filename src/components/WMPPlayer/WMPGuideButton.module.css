@@ -87,6 +87,44 @@
   cursor: wait;
 }
 
+/* The controller's shortcut, shown to whoever is holding one. */
+.hint {
+  position: absolute;
+  right: calc(var(--spacing-1) * -1);
+  bottom: calc(var(--spacing-1) * -1);
+  display: none;
+  place-items: center;
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    circle at 32% 26%,
+    var(--color-glyph-x-light) 0%,
+    var(--color-glyph-x-base) 42%,
+    var(--color-glyph-x-shade) 92%
+  );
+  color: var(--color-glyph-x-ink);
+  font-size: calc(var(--spacing-4) * 0.75);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+:global(html[data-input='gamepad']) .hint {
+  display: grid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guideButton,
+  .icon {
+    transition: none;
+  }
+
+  .active,
+  .spinner {
+    animation: none;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

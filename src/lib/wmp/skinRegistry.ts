@@ -20,11 +20,16 @@ export interface SkinManifest {
   /** Author credit, shown in the picker so attribution travels with the art. */
   credit: string;
   /**
-   * Nominal view size from the manifest, used to size the window shell before
-   * the skin has finished parsing. The parsed view is authoritative afterwards.
+   * Nominal view size from the manifest, used to centre the window and to size
+   * its shell before the skin has finished parsing. The parsed view is authoritative afterwards.
    */
   width: number;
   height: number;
+  /**
+   * The part of the view that is always drawn, without drawers. The rest can be
+   * transparent, so this is what has to stay on screen when the window is dragged.
+   */
+  body: { left: number; top: number; width: number; height: number };
 }
 
 export const SKINS: SkinManifest[] = [
@@ -35,6 +40,7 @@ export const SKINS: SkinManifest[] = [
     credit: 'Microsoft Corporation',
     width: 760,
     height: 394,
+    body: { left: 261, top: 0, width: 234, height: 394 },
   },
   {
     id: 'cerulean',
@@ -43,6 +49,7 @@ export const SKINS: SkinManifest[] = [
     credit: 'Microsoft Corporation',
     width: 237,
     height: 412,
+    body: { left: 0, top: 106, width: 237, height: 306 },
   },
 ];
 

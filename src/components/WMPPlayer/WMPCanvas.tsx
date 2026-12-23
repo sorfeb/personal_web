@@ -13,6 +13,7 @@ import type {
   WMPPlayerState,
 } from '@/types/wmp';
 import { buildPlayerModel } from '@/lib/wmp/playerModel';
+import type { SkinControl } from './WMPButton';
 import { WMPSubview } from './WMPSubview';
 import styles from './WMPCanvas.module.css';
 
@@ -20,24 +21,20 @@ interface WMPCanvasProps {
   skinDef: SkinDefinition;
   assets: SkinAssets;
   clickRegions: Map<SkinElement, ClickableRegion[]>;
-  topLevelHandlers: Map<string, () => void>;
+  topLevelControls: Map<string, SkinControl>;
   playerState: WMPPlayerState;
   onSeek: (time: number) => void;
   onVolumeChange: (volume: number) => void;
-  onBalanceChange: (balance: number) => void;
-  onEqGainChange: (band: number, gain: number) => void;
 }
 
 export function WMPCanvas({
   skinDef,
   assets,
   clickRegions,
-  topLevelHandlers,
+  topLevelControls,
   playerState,
   onSeek,
   onVolumeChange,
-  onBalanceChange,
-  onEqGainChange,
 }: WMPCanvasProps) {
   /*
    * The object graph every `wmpprop:` binding in the tree reads from. Built
@@ -69,13 +66,11 @@ export function WMPCanvas({
             element={element}
             assets={assets}
             clickRegions={clickRegions}
-            topLevelHandlers={topLevelHandlers}
+            topLevelControls={topLevelControls}
             playerState={playerState}
             playerModel={playerModel}
             onSeek={onSeek}
             onVolumeChange={onVolumeChange}
-            onBalanceChange={onBalanceChange}
-            onEqGainChange={onEqGainChange}
           />
         ))}
     </div>

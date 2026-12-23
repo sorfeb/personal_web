@@ -168,6 +168,7 @@ export const ATTRIBUTE_SCHEMA: Record<string, AttributeSpec | AttributeSpec[]> =
   visible: { target: 'visible', coerce: 'booleanOrBinding' },
   enabled: { target: 'enabled', coerce: 'booleanOrBinding' },
   sticky: { target: 'sticky', coerce: 'boolean' },
+  tabstop: { target: 'tabStop', coerce: 'booleanOrBinding' },
 
   // Tooltips. WMP used `uptooltip` on buttongroup members.
   tooltip: { target: 'toolTip', coerce: 'string' },

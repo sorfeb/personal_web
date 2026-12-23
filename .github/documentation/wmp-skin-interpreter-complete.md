@@ -90,16 +90,14 @@ are covered by the harness; visual fidelity of cerulean is not.
 - **No script host.** `scriptFile` is parsed out of the manifest and ignored.
   Drawer animations, visualiser toggles and preset buttons that live in skin JS
   are inert. Headspace's drawers still work because they are driven by React
-  state keyed on element ids, not by its JS.
+  state keyed on element ids, not by its JS. Cerulean's audio and playlist panes
+  do not open, so that skin has no volume slider or playlist on any device.
 - **Only the main view renders.** `definition.views` holds all of them
   (`wood.wms` has four) but detached playlist/equalizer/video windows are not
   drawn.
 - **Cerulean is phase 1.** It parses, lays out and renders; its transport
   resolves through the same region mapper. Its equalizer and visualiser
   subviews are inert for the reason above.
-- **`PLAYER_DIMENSIONS` is still 760x394**, used for initial centering and drag
-  constraints. For cerulean (237x412) the constraint is merely conservative, but
-  the centering is off.
 - **Unresolved `jscript:` positions fall back to 0.** In Corona and MediaBay a
   portion reference script globals (`BarLeftOffset`, `HovHighlightColor`) that
   only exist once the script host runs.

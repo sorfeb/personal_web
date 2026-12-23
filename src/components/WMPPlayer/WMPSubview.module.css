@@ -2,8 +2,29 @@
   position: absolute;
 }
 
+.drawer {
+  transition: left var(--duration-instant) var(--ease-in-out);
+}
+
+/* Controls behind the head: gone once the drawer has slid shut, back as soon as
+   it moves. The artwork stays, because it shows through the visor. */
+.tucked :is(button, input) {
+  visibility: hidden;
+  transition: visibility 0s var(--duration-instant);
+}
+
 .text {
   position: absolute;
-  white-space: nowrap;
   font-family: Verdana, sans-serif;
+  white-space: nowrap;
+
+  /* Cerulean lays its readouts over the seek bar. */
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .tucked :is(button, input) {
+    transition: none;
+  }
 }

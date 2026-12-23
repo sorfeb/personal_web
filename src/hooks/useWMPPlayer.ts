@@ -8,15 +8,8 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { Track, WMPPlayerState, WMPPlayerAction } from '@/types/wmp';
 import { useVolume } from '@/context/VolumeContext';
+import { formatTime } from '@/lib/wmp/playerModel';
 import { YouTubeEngine } from '@/lib/wmp/youtubeEngine';
-
-// Helper to format time in M:SS format
-function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
 
 // Initial state
 const initialState: WMPPlayerState = {
@@ -112,6 +105,7 @@ function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlaye
       return {
         ...state,
         currentTime: action.time,
+        positionString: formatTime(action.time),
       };
 
     case 'SET_VOLUME':

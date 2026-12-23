@@ -4,50 +4,78 @@
 
 'use client';
 
-import { motion } from 'framer-motion';
 import type { SkinElement, SkinAssets, ClickableRegion, WMPPlayerState } from '@/types/wmp';
 import {
   evaluateModelCondition,
   parseAttributeExpression,
   readModelPath,
 } from '@/lib/wmp/expression';
-import { WMPButton } from './WMPButton';
+import { WMPButton, type SkinControl } from './WMPButton';
 import { WMPSlider } from './WMPSlider';
 import styles from './WMPSubview.module.css';
+
+type DrawerState = 'eqDrawerOpen' | 'playlistDrawerOpen';
+
+/** headspace's drawers. Its script slides them; here the player's state does. */
+const DRAWERS: Partial<Record<string, { state: DrawerState; closed: number; open: number }>> = {
+  sEqEar: { state: 'eqDrawerOpen', closed: 207, open: 0 },
+  sPlEar: { state: 'playlistDrawerOpen', closed: 277, open: 488 },
+};
+
+/** What a closed drawer holds behind the head, out of sight and so out of reach. */
+const INSIDE_DRAWER: Partial<Record<string, DrawerState>> = {
+  sEqView: 'eqDrawerOpen',
+  bEqClose: 'eqDrawerOpen',
+  bPlClose: 'playlistDrawerOpen',
+};
+
+/**
+ * headspace declares Pause last but draws it over Play, so Tab has to find it
+ * among the transport buttons. Its z-index is explicit: the picture is the same.
+ */
+const inTabOrder = (children: SkinElement[]): SkinElement[] => {
+  const pause = children.find((child) => child.type === 'pausebutton');
+  const transport = children.find((child) =>
+    child.children?.some((button) => button.type === 'playelement'),
+  );
+  if (!pause || !transport) return children;
+  return children
+    .filter((child) => child !== pause)
+    .flatMap((child) => (child === transport ? [pause, child] : [child]));
+};
 
 interface WMPSubviewProps {
   element: SkinElement;
   assets: SkinAssets;
   clickRegions: Map<SkinElement, ClickableRegion[]>;
-  topLevelHandlers: Map<string, () => void>;
+  topLevelControls: Map<string, SkinControl>;
   playerState: WMPPlayerState;
   /** WMP object graph that `wmpprop:` bindings resolve against. Built once per
    *  state change in WMPCanvas and threaded down rather than rebuilt per node. */
   playerModel: Record<string, unknown>;
   onSeek: (time: number) => void;
   onVolumeChange: (volume: number) => void;
-  onBalanceChange: (balance: number) => void;
-  onEqGainChange: (band: number, gain: number) => void;
 }
 
 export function WMPSubview({
   element,
   assets,
   clickRegions,
-  topLevelHandlers,
+  topLevelControls,
   playerState,
   playerModel,
   onSeek,
   onVolumeChange,
-  onBalanceChange,
-  onEqGainChange,
 }: WMPSubviewProps) {
   /*
    * Only live bindings hide an element here. A literal `visible="false"` on a
    * nested element is a starting value that skin scripts flip (the drawers'
    * close buttons); we run no scripts, so honouring it would lose them.
    */
-  if (evaluateModelCondition(element.visible, playerModel) === false) return null;
+  const isHidden = evaluateModelCondition(element.visible, playerModel) === false;
+  const isButton =
+    element.type === 'button' || element.type === 'buttongroup' || element.type === 'pausebutton';
+  if (isHidden && !isButton) return null;
 
   /*
    * `resolved` is filled by `resolveLayout` after assets load, and carries
@@ -66,43 +94,25 @@ export function WMPSubview({
     ? assets.images.get(element.images.background)
     : undefined;
 
-  // Determine if this should be animated (drawers)
-  const isEqDrawer = element.id === 'sEqEar';
-  const isPlaylistDrawer = element.id === 'sPlEar';
-
-  const shouldAnimate = isEqDrawer || isPlaylistDrawer;
-
-  // Calculate animated position for drawers
-  let animatedLeft = left;
-  if (isEqDrawer && playerState.eqDrawerOpen) {
-    animatedLeft = 0; // Opened position from headspace.js
-  } else if (isEqDrawer && !playerState.eqDrawerOpen) {
-    animatedLeft = 207; // Closed position
-  } else if (isPlaylistDrawer && playerState.playlistDrawerOpen) {
-    animatedLeft = 488; // Opened position
-  } else if (isPlaylistDrawer && !playerState.playlistDrawerOpen) {
-    animatedLeft = 277; // Closed position
-  }
+  const drawer = DRAWERS[element.id ?? ''];
 
   // Render based on element type
-  if (
-    element.type === 'button' ||
-    element.type === 'buttongroup' ||
-    element.type === 'pausebutton'
-  ) {
+  if (isButton) {
     /*
      * Buttongroups receive their per-region map (regionMapper output).
      * Top-level buttons (including <pausebutton>, which is not nested in any
-     * group) receive the id-keyed handler map so their clicks can fire.
+     * group) receive the id-keyed control map so their clicks can fire.
      */
     return (
       <WMPButton
         element={element}
         assets={assets}
         clickRegions={clickRegions.get(element)}
-        topLevelHandlers={topLevelHandlers}
+        topLevelControls={topLevelControls}
+        playerModel={playerModel}
         left={left}
         top={top}
+        isHidden={isHidden}
       />
     );
   }
@@ -117,8 +127,6 @@ export function WMPSubview({
         playerState={playerState}
         onSeek={onSeek}
         onVolumeChange={onVolumeChange}
-        onBalanceChange={onBalanceChange}
-        onEqGainChange={onEqGainChange}
       />
     );
   }
@@ -152,7 +160,6 @@ export function WMPSubview({
       <div
         className={styles.text}
         style={{
-          position: 'absolute',
           left,
           top,
           color,
@@ -168,14 +175,11 @@ export function WMPSubview({
 
   // For other element types (subview, effects, video, playlist, etc.)
   // Render as container with children
-  const SubviewComponent = shouldAnimate ? motion.div : 'div';
-
   return (
-    <SubviewComponent
-      className={styles.subview}
+    <div
+      className={`${styles.subview} ${drawer ? styles.drawer : ''}`}
       style={{
-        position: 'absolute',
-        left: shouldAnimate ? undefined : left,
+        left: drawer ? (playerState[drawer.state] ? drawer.open : drawer.closed) : left,
         top,
         width: element.dimensions?.width ?? backgroundImageInfo?.width,
         height: element.dimensions?.height ?? backgroundImageInfo?.height,
@@ -188,26 +192,31 @@ export function WMPSubview({
           ? undefined
           : element.colors?.backgroundColor,
       }}
-      {...(shouldAnimate && {
-        animate: { left: animatedLeft },
-        transition: { duration: 0.12, ease: 'easeInOut' },
-      })}
     >
-      {element.children?.map((child, index) => (
-        <WMPSubview
-          key={child.id || `child_${index}`}
-          element={child}
-          assets={assets}
-          clickRegions={clickRegions}
-          topLevelHandlers={topLevelHandlers}
-          playerState={playerState}
-          playerModel={playerModel}
-          onSeek={onSeek}
-          onVolumeChange={onVolumeChange}
-          onBalanceChange={onBalanceChange}
-          onEqGainChange={onEqGainChange}
-        />
-      ))}
-    </SubviewComponent>
+      {inTabOrder(element.children ?? []).map((child, index) => {
+        const key = child.id || `child_${index}`;
+        const view = (
+          <WMPSubview
+            key={key}
+            element={child}
+            assets={assets}
+            clickRegions={clickRegions}
+            topLevelControls={topLevelControls}
+            playerState={playerState}
+            playerModel={playerModel}
+            onSeek={onSeek}
+            onVolumeChange={onVolumeChange}
+          />
+        );
+
+        const inside = INSIDE_DRAWER[child.id ?? ''];
+        if (!inside) return view;
+        return (
+          <div key={key} className={playerState[inside] ? undefined : styles.tucked}>
+            {view}
+          </div>
+        );
+      })}
+    </div>
   );
 }

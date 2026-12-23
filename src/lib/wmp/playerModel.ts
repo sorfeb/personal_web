@@ -22,6 +22,13 @@ import type { WMPPlayerState } from '@/types/wmp';
 const OPEN_STATE_UNDEFINED = 0;
 const OPEN_STATE_MEDIA_OPEN = 13;
 
+/** Seconds as `m:ss`. */
+export function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const whole = Math.floor(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
 /**
  * Build the object graph a skin's bindings read against.
  *
@@ -37,7 +44,7 @@ export function buildPlayerModel(state: WMPPlayerState): Record<string, unknown>
       playState: state.isPlaying ? 3 : state.isPaused ? 2 : 1,
       controls: {
         currentPosition: state.currentTime,
-        currentPositionString: state.positionString,
+        currentPositionString: formatTime(state.currentTime),
         // Capability flags: what `wmpenabled:` bindings ask about.
         play: hasTrack && !state.isPlaying,
         pause: state.isPlaying,
@@ -57,7 +64,7 @@ export function buildPlayerModel(state: WMPPlayerState): Record<string, unknown>
         author: state.artist,
         artist: state.artist,
         duration: state.duration,
-        durationString: state.durationString,
+        durationString: formatTime(state.duration),
         // Skins gate video UI on this being > 0. We are audio-only.
         imageSourceWidth: 0,
         imageSourceHeight: 0,

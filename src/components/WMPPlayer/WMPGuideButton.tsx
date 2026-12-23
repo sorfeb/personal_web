@@ -3,6 +3,8 @@
 import React, { memo, useState, useCallback, useRef } from 'react';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useAudioManager } from '@/hooks/useAudioManager';
+import { useGamepadScope } from '@/hooks/useGamepadScope';
+import { DASHBOARD_SCOPE_ID } from '@/constants/dashboardNavigation';
 import { trpc } from '@/utils/trpc';
 import styles from './WMPGuideButton.module.css';
 
@@ -15,13 +17,14 @@ import styles from './WMPGuideButton.module.css';
  * Loads the default audio catalog on first click when no playlist is set.
  */
 export const WMPGuideButton = memo(function WMPGuideButton() {
-  const { isVisible, currentPlaylist, hidePlayer, openWithPlaylist, showPlayer } =
+  const { isVisible, isMinimized, currentPlaylist, openWithPlaylist, togglePlayer } =
     useWMPPlayerContext();
   const { playSound } = useAudioManager();
   const [isLoadingPlaylist, setIsLoadingPlaylist] = useState(false);
   const hasFetchedRef = useRef(false);
 
   const isActive = isVisible && currentPlaylist.length > 0;
+  const label = isVisible && !isMinimized ? 'Hide Music Player' : 'Show Music Player';
 
   const utils = trpc.useUtils();
 
@@ -42,35 +45,30 @@ export const WMPGuideButton = memo(function WMPGuideButton() {
     }
   }, [utils, openWithPlaylist]);
 
-  const handleClick = useCallback(async () => {
+  const handleClick = () => {
+    if (isLoadingPlaylist) return;
     playSound('click');
+    if (currentPlaylist.length > 0) togglePlayer();
+    else void loadDefaultPlaylist();
+  };
 
-    if (isVisible) {
-      hidePlayer();
-      return;
-    }
-
-    if (currentPlaylist.length > 0) {
-      showPlayer();
-      return;
-    }
-
-    await loadDefaultPlaylist();
-  }, [isVisible, currentPlaylist, playSound, showPlayer, hidePlayer, loadDefaultPlaylist]);
+  // The D-pad belongs to the blades and cards, so it never lands here. X is the
+  // controller's way to the music, as Start is to the Guide. It also brings back
+  // a minimised player.
+  useGamepadScope({
+    id: DASHBOARD_SCOPE_ID,
+    isScreen: true,
+    handlers: { action: handleClick },
+  });
 
   return (
     <button
       className={`${styles.guideButton} ${isActive ? styles.active : ''} ${isLoadingPlaylist ? styles.loading : ''}`}
       onClick={handleClick}
-      disabled={isLoadingPlaylist}
-      aria-label={isVisible ? 'Hide Music Player' : 'Show Music Player'}
-      title={
-        isLoadingPlaylist
-          ? 'Loading playlist...'
-          : isVisible
-            ? 'Hide Music Player'
-            : 'Show Music Player'
-      }
+      // Not `disabled`: that would drop the focus the player hands back on closing.
+      aria-busy={isLoadingPlaylist}
+      aria-label={label}
+      title={isLoadingPlaylist ? 'Loading playlist...' : label}
     >
       <div className={styles.innerRing}>
         {isLoadingPlaylist ? (
@@ -86,6 +84,9 @@ export const WMPGuideButton = memo(function WMPGuideButton() {
           </svg>
         )}
       </div>
+      <span className={styles.hint} aria-hidden="true">
+        X
+      </span>
     </button>
   );
 });

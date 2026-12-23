@@ -1,21 +1,77 @@
 .slider {
+  --layer: 0;
+
   position: absolute;
+  z-index: var(--layer);
   user-select: none;
 }
 
-.foreground {
+/* headspace's next button overlaps the bar by a pixel, which would cut the ring. */
+.slider:focus-within {
+  z-index: calc(var(--layer) + 1);
+}
+
+/* The working slider is invisible. The artwork below it shows its state. */
+.input {
+  --thumb-width: 0;
+
   position: absolute;
-  left: 0;
-  top: 0;
-  background-repeat: no-repeat;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+
+  /* A finger on it moves the slider and nothing else. */
+  touch-action: none;
+}
+
+.input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb-width);
+  height: 100%;
+}
+
+.input::-moz-range-thumb {
+  width: var(--thumb-width);
+  height: 100%;
+  border: 0;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
-.thumb {
+.fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
   background-repeat: no-repeat;
-  background-position: center;
 }
 
-.thumb:active {
-  cursor: grabbing !important;
+.thumb {
+  --art: none;
+  --art-hover: none;
+  --art-down: none;
+
+  position: absolute;
+  background: var(--art) no-repeat;
+}
+
+.input:hover + .art .thumb {
+  background-image: var(--art-hover);
+}
+
+.input:active + .art .thumb {
+  background-image: var(--art-down);
+}
+
+.input:focus-visible + .art,
+:global(html[data-input='gamepad']) .input:focus + .art {
+  filter: var(--focus-ring-wmp);
 }
