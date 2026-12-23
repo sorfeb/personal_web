@@ -59,7 +59,7 @@
 .item.selected::after {
   content: '';
   position: absolute;
-  bottom: 6px;
+  top: 6px;
   right: 6px;
   width: 16px;
   height: 16px;
@@ -221,5 +221,16 @@
 
   100% {
     transform: translateX(25%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+
+  .rippleCircle,
+  .waterWave {
+    animation: none;
   }
 }

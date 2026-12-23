@@ -2,7 +2,7 @@
 // PROFILE MODAL TYPES
 // ============================================
 
-import { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 // ============================================
 // BLADE NAVIGATION TYPES
@@ -82,6 +82,8 @@ export interface BladePage {
   id: string;
   /** Display label shown on the tab */
   label: string;
+  /** The label is a visitor's name, so it is the one cut short when tabs do not fit */
+  isLabelPersonal?: boolean;
   /** React content to render when this page is active */
   content: ReactNode;
   /** Optional internal header configuration (inside modal) */
@@ -98,22 +100,22 @@ export interface BladePage {
 export interface BladeNavigationProps {
   /** Ordered array of pages - position determines left/right placement */
   pages: BladePage[];
-  /** ID of the initially active page */
-  initialPageId?: string;
-  /** Callback when active page changes */
-  onPageChange?: (pageId: string) => void;
+  /** ID of the open page */
+  activePageId: string;
+  /** Called when a blade is chosen */
+  onPageChange: (pageId: string) => void;
+  /** The window holding the open page. Takes focus when a page opens. */
+  panelRef: RefObject<HTMLElement | null>;
 }
 
 /** Props for individual blade tabs */
 export interface BladeTabProps {
   /** The page data for this tab */
   page: BladePage;
-  /** Which side of the modal this tab is on */
-  side: 'left' | 'right';
-  /** Position in the stack (0 = closest to center) */
-  stackIndex: number;
-  /** Total number of tabs in this stack */
-  totalInStack: number;
+  /** Where this page sits relative to the open one */
+  side: 'left' | 'right' | 'current';
+  /** Position in its stack (0 = closest to the window) */
+  depth: number;
   /** Click handler */
   onClick: () => void;
 }
@@ -143,8 +145,11 @@ export interface Avatar {
 
 /** Props for the ProfilePage component */
 export interface ProfilePageProps {
-  profile: ProfileData;
-  avatars: Avatar[];
+  /** Missing until the API answers, and for good when it fails */
+  profile?: ProfileData;
+  avatars?: Avatar[];
+  /** A request is in flight, so missing data is late rather than lost */
+  isLoading: boolean;
   selectedAvatar: string | null;
   onAvatarSelect: (avatarId: string) => void;
 }

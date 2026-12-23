@@ -1,62 +1,15 @@
-/* ============================================
-   BLADE TAB STYLING
-   Tabs are tall (80% height) and thin, stacked on x-axis
-   ============================================ */
-
 .bladeTab {
   position: absolute;
-  top: 0;
+
+  /* 80% of the window's height, up to 400px */
+  inset-block: max(10%, calc(50% - 200px));
+  z-index: calc(var(--z-dropdown) - var(--blade-depth));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 38px;
-  height: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  transition:
-    transform var(--duration-normal) var(--ease-smooth),
-    box-shadow var(--duration-fast) var(--ease-out);
-}
-
-/* Inset, so the neighbouring blade cannot cover it. */
-.bladeTab:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: calc(-1 * var(--focus-ring-width));
-}
-
-.bladeTab:focus-visible .tabLabel {
-  color: var(--color-text-primary);
-}
-
-/* Left tab styling - anchored to right edge of bladeSide, offset left */
-.bladeTab.left {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(8deg);
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
-}
-
-.bladeTab.left:hover {
-  transform: rotateY(4deg) translateX(-4px);
-}
-
-/* Right tab styling - anchored to left edge of bladeSide, offset right */
-.bladeTab.right {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(-8deg);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-}
-
-.bladeTab.right:hover {
-  transform: rotateY(-4deg) translateX(4px);
-}
-
-/* Tab edge - the background with depth */
-.tabEdge {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  padding: var(--spacing-1);
+  border: var(--border-width-thin) solid var(--color-border-primary);
 
   /* Xbox blade gradient - dark metallic */
   background: linear-gradient(
@@ -67,98 +20,154 @@
     hsl(210deg 6% 14% / 92%) 85%,
     hsl(210deg 8% 10% / 95%) 100%
   );
-
-  /* Layered shadow for 3D depth */
-  box-shadow:
-    inset 1px 0 0 hsl(0deg 0% 100% / 8%),
-    inset 0 1px 0 hsl(0deg 0% 100% / 10%),
-    -2px 0 8px hsl(0deg 0% 0% / 40%),
-    0 4px 12px hsl(0deg 0% 0% / 30%);
+  box-shadow: var(--shadow-inset-light), var(--shadow-lg);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    translate var(--duration-normal) var(--ease-smooth),
+    filter var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
-.bladeTab.right .tabEdge {
-  box-shadow:
-    inset -1px 0 0 hsl(0deg 0% 100% / 8%),
-    inset 0 1px 0 hsl(0deg 0% 100% / 10%),
-    2px 0 8px hsl(0deg 0% 0% / 40%),
-    0 4px 12px hsl(0deg 0% 0% / 30%);
+.bladeTab:hover {
+  color: var(--color-text-primary);
+  filter: brightness(1.3);
 }
 
-/* Border styling */
-.bladeTab::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: var(--border-width-thin) solid hsl(0deg 0% 100% / 12%);
-  pointer-events: none;
-  z-index: 2;
+/* Inset, so the neighbouring blade cannot cover it. */
+.bladeTab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  color: var(--color-text-primary);
 }
 
-.bladeTab.left::before {
-  border-right: none;
-}
-
-.bladeTab.right::before {
-  border-left: none;
-}
-
-/* Tab content container */
-.tabContent {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-2);
-  z-index: 1;
-}
-
-/* Tab label - vertical text */
 .tabLabel {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  font-family: var(--font-primary);
-  font-size: var(--font-size-sm);
+  overflow: hidden;
+  font: var(--typography-label);
   font-weight: var(--font-weight-semibold);
-  color: hsl(0deg 0% 100% / 70%);
   letter-spacing: var(--letter-spacing-wider);
+  text-overflow: ellipsis;
+  text-shadow: var(--shadow-text);
   text-transform: uppercase;
   white-space: nowrap;
   user-select: none;
-  text-shadow: 0 1px 2px hsl(0deg 0% 0% / 50%);
-  transition: color var(--duration-fast) var(--ease-out);
 }
 
-.bladeTab.left .tabLabel {
-  transform: rotate(180deg);
+/* Beside the window: each blade peeks out from behind the one nearer to it, far
+   enough to read its name and hit it with a finger. */
+@media (width > 768px) and (height > 500px) {
+  .left {
+    --blade-from: 60px;
+
+    right: calc(100% + var(--blade-depth) * var(--spacing-5));
+    justify-content: flex-start;
+    border-right: none;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    animation: blade-out-left var(--duration-normal) var(--ease-smooth) backwards;
+  }
+
+  .right {
+    --blade-from: -60px;
+
+    left: calc(100% + var(--blade-depth) * var(--spacing-5));
+    justify-content: flex-end;
+    border-left: none;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    animation: blade-out-right var(--duration-normal) var(--ease-smooth) backwards;
+  }
+
+  .left:hover {
+    translate: calc(-1 * var(--spacing-1)) 0;
+  }
+
+  .right:hover {
+    translate: var(--spacing-1) 0;
+  }
+
+  /* The window itself is the open blade. */
+  .current {
+    display: none;
+  }
+
+  .tabLabel {
+    max-height: 100%;
+    writing-mode: vertical-rl;
+  }
+
+  .left .tabLabel {
+    rotate: 180deg;
+  }
 }
 
-.bladeTab:hover .tabLabel {
-  color: hsl(0deg 0% 100% / 95%);
+/* In a bar above the window, or a rail beside a short one. */
+@media (width <= 768px), (height <= 500px) {
+  .bladeTab {
+    position: relative;
+    inset: auto;
+    flex: 1 0 auto;
+    width: auto;
+    min-height: 44px;
+    border-bottom: none;
+    border-radius: var(--radius-base) var(--radius-base) 0 0;
+    box-shadow: var(--shadow-inset-light);
+  }
+
+  .personal {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .tabLabel {
+    max-width: 6.5rem;
+    letter-spacing: var(--letter-spacing-normal);
+  }
+
+  .current {
+    background: var(--gradient-tab-active);
+    box-shadow: inset 0 var(--border-width-medium) 0 var(--color-brand-primary);
+    color: var(--color-text-primary);
+  }
 }
 
-/* Tab highlight - top edge gleam */
-.tabHighlight {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  border-radius: inherit;
-  background: linear-gradient(to bottom, hsl(0deg 0% 100% / 6%) 0%, transparent 100%);
-  pointer-events: none;
-  z-index: 2;
+@media (height <= 500px) and (width > 480px) {
+  .bladeTab {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    padding-inline: var(--spacing-3);
+    border: var(--border-width-thin) solid var(--color-border-primary);
+    border-right: none;
+    border-radius: var(--radius-base) 0 0 var(--radius-base);
+  }
+
+  .current {
+    box-shadow: inset var(--border-width-medium) 0 0 var(--color-brand-primary);
+  }
 }
 
-/* Hover elevation effect */
-.bladeTab:hover .tabEdge {
-  background: linear-gradient(
-    to bottom,
-    hsl(210deg 10% 34% / 95%) 0%,
-    hsl(210deg 8% 26% / 92%) 15%,
-    hsl(210deg 6% 20% / 90%) 50%,
-    hsl(210deg 8% 18% / 92%) 85%,
-    hsl(210deg 10% 14% / 95%) 100%
-  );
+/* Two names for one movement, so changing sides plays it again. */
+@keyframes blade-out-left {
+  from {
+    opacity: 0;
+    transform: translateX(var(--blade-from));
+  }
+}
+
+@keyframes blade-out-right {
+  from {
+    opacity: 0;
+    transform: translateX(var(--blade-from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bladeTab {
+    --blade-from: 0;
+
+    transition: none;
+  }
+
+  .left:hover,
+  .right:hover {
+    translate: none;
+  }
 }

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useCallback, useMemo, memo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useCallback, memo } from 'react';
+import { motion, AnimatePresence, useReducedMotionConfig } from 'framer-motion';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import BladeTab from '../BladeTab';
 import PageLayout from '../PageLayout';
@@ -9,84 +9,74 @@ import type { BladeNavigationProps } from '../../types';
 import styles from './BladeNavigation.module.css';
 import modalStyles from '../../ProfileModal.module.css';
 
-const BladeNavigation = memo<BladeNavigationProps>(({ pages, initialPageId, onPageChange }) => {
-  const { playSound } = useAudioManager();
+// Content animation variants
+const contentVariants = {
+  enter: (dir: 'left' | 'right') => ({
+    x: dir === 'right' ? 100 : -100,
+    opacity: 0,
+    scale: 0.95,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+  },
+  exit: (dir: 'left' | 'right') => ({
+    x: dir === 'right' ? -100 : 100,
+    opacity: 0,
+    scale: 0.95,
+  }),
+};
 
-  // Find initial page index
-  const initialIndex = useMemo(() => {
-    if (!initialPageId) return Math.floor(pages.length / 2);
-    const idx = pages.findIndex((p) => p.id === initialPageId);
-    return idx >= 0 ? idx : Math.floor(pages.length / 2);
-  }, [pages, initialPageId]);
+// MotionConfig alone would snap to the exit offset and fade out from there.
+const fadeVariants = {
+  enter: { opacity: 0 },
+  center: { opacity: 1 },
+  exit: { opacity: 0 },
+};
 
-  const [activeIndex, setActiveIndex] = useState(initialIndex);
-  const [direction, setDirection] = useState<'left' | 'right'>('right');
+const BladeNavigation = memo<BladeNavigationProps>(
+  ({ pages, activePageId, onPageChange, panelRef }) => {
+    const { playSound } = useAudioManager();
+    const reduceMotion = useReducedMotionConfig();
+    const [direction, setDirection] = useState<'left' | 'right'>('right');
 
-  // Split pages into left tabs, active content, right tabs
-  const leftPages = useMemo(() => pages.slice(0, activeIndex), [pages, activeIndex]);
-  const activePage = pages[activeIndex];
-  const rightPages = useMemo(() => pages.slice(activeIndex + 1), [pages, activeIndex]);
+    const activeIndex = pages.findIndex((page) => page.id === activePageId);
+    const activePage = pages[activeIndex];
 
-  // Navigate to a specific page
-  const navigateToPage = useCallback(
-    (pageId: string) => {
-      const newIndex = pages.findIndex((p) => p.id === pageId);
-      if (newIndex >= 0 && newIndex !== activeIndex) {
+    const navigateToPage = useCallback(
+      (newIndex: number) => {
+        if (newIndex === activeIndex) return;
         setDirection(newIndex < activeIndex ? 'left' : 'right');
         playSound('navigation');
-        setActiveIndex(newIndex);
-        onPageChange?.(pageId);
-      }
-    },
-    [pages, activeIndex, playSound, onPageChange],
-  );
+        onPageChange(pages[newIndex].id);
+        // A side blade disappears once its page is open, which would drop focus.
+        panelRef.current?.focus({ preventScroll: true });
+      },
+      [pages, activeIndex, playSound, onPageChange, panelRef],
+    );
 
-  // Content animation variants
-  const contentVariants = {
-    enter: (dir: 'left' | 'right') => ({
-      x: dir === 'right' ? 100 : -100,
-      opacity: 0,
-      scale: 0.95,
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
-      scale: 1,
-    },
-    exit: (dir: 'left' | 'right') => ({
-      x: dir === 'right' ? -100 : 100,
-      opacity: 0,
-      scale: 0.95,
-    }),
-  };
-
-  return (
-    <div className={styles.bladeContainer}>
-      {/* Left side tabs - pages before active */}
-      <div className={styles.bladeSide} data-side="left">
-        <AnimatePresence mode="popLayout">
-          {leftPages.map((page, index) => (
+    return (
+      <div className={styles.bladeContainer}>
+        <nav className={styles.blades} aria-label="Guide pages">
+          {pages.map((page, index) => (
             <BladeTab
               key={page.id}
               page={page}
-              side="left"
-              stackIndex={leftPages.length - 1 - index}
-              totalInStack={leftPages.length}
-              onClick={() => navigateToPage(page.id)}
+              side={index === activeIndex ? 'current' : index < activeIndex ? 'left' : 'right'}
+              depth={Math.max(Math.abs(index - activeIndex) - 1, 0)}
+              onClick={() => navigateToPage(index)}
             />
           ))}
-        </AnimatePresence>
-      </div>
+        </nav>
 
-      {/* Center content - active page wrapped in modal styling */}
-      <div className={styles.contentContainer}>
-        {/* Event containment, not an interaction: these stop clicks and wheel
-            from reaching the dismiss handler on the backdrop behind. There is
-            nothing here for a keyboard user to activate. */}
-        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
-        <div
-          className={modalStyles.modal}
-          onClick={(e) => e.stopPropagation()}
+        {/* Focusable so opening a page can move focus into it. The wheel stops here
+            because the page behind blocks it document-wide. */}
+        <section
+          ref={panelRef}
+          tabIndex={-1}
+          aria-label={activePage.label}
+          className={`${modalStyles.modal} ${styles.panel}`}
           onWheel={(e) => e.stopPropagation()}
         >
           <AnimatePresence mode="wait" custom={direction}>
@@ -94,7 +84,7 @@ const BladeNavigation = memo<BladeNavigationProps>(({ pages, initialPageId, onPa
               key={activePage.id}
               className={styles.contentWrapper}
               custom={direction}
-              variants={contentVariants}
+              variants={reduceMotion ? fadeVariants : contentVariants}
               initial="enter"
               animate="center"
               exit="exit"
@@ -108,27 +98,11 @@ const BladeNavigation = memo<BladeNavigationProps>(({ pages, initialPageId, onPa
               </PageLayout>
             </motion.div>
           </AnimatePresence>
-        </div>
+        </section>
       </div>
-
-      {/* Right side tabs - pages after active */}
-      <div className={styles.bladeSide} data-side="right">
-        <AnimatePresence mode="popLayout">
-          {rightPages.map((page, index) => (
-            <BladeTab
-              key={page.id}
-              page={page}
-              side="right"
-              stackIndex={index}
-              totalInStack={rightPages.length}
-              onClick={() => navigateToPage(page.id)}
-            />
-          ))}
-        </AnimatePresence>
-      </div>
-    </div>
-  );
-});
+    );
+  },
+);
 
 BladeNavigation.displayName = 'BladeNavigation';
 

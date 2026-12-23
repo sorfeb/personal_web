@@ -1,68 +1,35 @@
 'use client';
 
 import React, { memo } from 'react';
-import { motion } from 'framer-motion';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import type { BladeTabProps } from '../../types';
 import styles from './BladeTab.module.css';
 
-const PEEK_AMOUNT = 12; // How much each tab peeks out from behind the next
-
-const BladeTab = memo<BladeTabProps>(({ page, side, stackIndex, totalInStack, onClick }) => {
+/**
+ * One page of the Guide. On a wide screen it is a tall blade at the side of the
+ * window and the open page's own tab is hidden; on a phone or in a short window
+ * all of them line up as a bar. The stylesheet decides which.
+ */
+const BladeTab = memo<BladeTabProps>(({ page, side, depth, onClick }) => {
   const { playSound } = useAudioManager();
-
-  // Calculate horizontal offset for x-axis stacking
-  const horizontalOffset = stackIndex * PEEK_AMOUNT;
-
-  // Z-index: tabs closer to center (lower stackIndex) are on top
-  const zIndex = totalInStack - stackIndex;
 
   const handleClick = () => {
     playSound('click');
     onClick();
   };
 
-  // Position style based on side
-  const positionStyle = side === 'left' ? { right: horizontalOffset } : { left: horizontalOffset };
-
   return (
-    <motion.button
+    // oxlint-disable-next-line personal-web/use-ui-button -- a blade tab, not button-shaped
+    <button
       type="button"
       aria-label={page.label}
-      className={`${styles.bladeTab} ${styles[side]}`}
-      style={{ ...positionStyle, zIndex }}
+      aria-current={side === 'current' ? 'page' : undefined}
+      className={`${styles.bladeTab} ${styles[side]} ${page.isLabelPersonal ? styles.personal : ''}`}
+      style={{ '--blade-depth': depth } as React.CSSProperties}
       onClick={handleClick}
-      initial={{
-        x: side === 'left' ? -60 : 60,
-        opacity: 0,
-      }}
-      animate={{
-        x: 0,
-        opacity: 1,
-      }}
-      exit={{
-        x: side === 'left' ? -60 : 60,
-        opacity: 0,
-      }}
-      transition={{
-        duration: 0.3,
-        delay: stackIndex * 0.04,
-        ease: [0.25, 0.8, 0.25, 1],
-      }}
-      whileHover={{
-        x: side === 'left' ? -6 : 6,
-      }}
-      whileTap={{
-        scale: 0.98,
-      }}
-      layout
     >
-      <span className={styles.tabEdge} />
-      <span className={styles.tabContent}>
-        <span className={styles.tabLabel}>{page.label}</span>
-      </span>
-      <span className={styles.tabHighlight} />
-    </motion.button>
+      <span className={styles.tabLabel}>{page.label}</span>
+    </button>
   );
 });
 

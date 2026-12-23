@@ -1,0 +1,410 @@
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+
+import { backgrounds } from '../src/data/backgrounds';
+
+const GUEST = {
+  id: null,
+  name: 'Guest',
+  avatar: 'guest_gamerpic.webp',
+  gamerscore: 0,
+  isGuest: true,
+};
+const ACCOUNT = { ...GUEST, id: 'u1', name: 'Player One', gamerscore: 1234, isGuest: false };
+const AVATARS = ['20001', '20002', '20003', '20004'].map((name) => ({
+  id: `${name}.png`,
+  name,
+  path: `/assets/avatars/${name}.png`,
+}));
+
+/** Answers tRPC batches here, since the suite runs without a database. */
+const mockApi = async (page: Page, profile: typeof GUEST | typeof ACCOUNT = GUEST) => {
+  const answers: Record<string, unknown> = {
+    'user.getProfile': profile,
+    'user.getAvailableAvatars': AVATARS,
+  };
+  const api = { down: false };
+  await page.route('**/api/trpc/**', (route) => {
+    const procedures = new URL(route.request().url()).pathname.split('/').pop()!.split(',');
+    const failure = {
+      error: {
+        message: 'down',
+        code: -32603,
+        data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500 },
+      },
+    };
+    return route.fulfill({
+      status: api.down ? 500 : 200,
+      json: procedures.map((name) =>
+        api.down ? failure : { result: { data: answers[name] ?? null } },
+      ),
+    });
+  });
+  return api;
+};
+
+/** Two achievements worth 5 and 10, earned in this browser. */
+const seedAchievements = (page: Page) =>
+  page.addInitScript(() => {
+    localStorage.setItem(
+      'sorosfebria-achievements-v1',
+      JSON.stringify({
+        version: 1,
+        unlocked: {
+          'first-boot': '2026-12-01T00:00:00.000Z',
+          'new-you': '2026-12-01T00:00:00.000Z',
+        },
+        progress: {},
+        syncedIds: ['first-boot', 'new-you'],
+      }),
+    );
+  });
+
+const opener = (page: Page) => page.getByRole('button', { name: /^Open profile/ });
+const guide = (page: Page) => page.getByRole('dialog');
+const blade = (page: Page, name: string) =>
+  guide(page).getByRole('navigation').getByRole('button', { name, exact: true });
+
+/** The card gets its name from the API, so by then the page is interactive. */
+const gotoDashboard = async (page: Page) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /^Open profile for / })).toBeVisible({
+    timeout: 15_000,
+  });
+};
+
+const openGuide = async (page: Page) => {
+  await gotoDashboard(page);
+  await opener(page).click();
+  await expect(guide(page)).toBeVisible({ timeout: 15_000 });
+};
+
+const expectInViewport = async (page: Page, target: Locator) => {
+  const { x, y, width, height } = (await target.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(x).toBeGreaterThanOrEqual(0);
+  expect(y).toBeGreaterThanOrEqual(0);
+  expect(x + width).toBeLessThanOrEqual(viewport.width);
+  expect(y + height).toBeLessThanOrEqual(viewport.height);
+};
+
+for (const [name, viewport] of Object.entries({
+  'this device': null,
+  'a phone': { width: 390, height: 844 },
+  'a small phone': { width: 360, height: 640 },
+  'a landscape phone': { width: 844, height: 390 },
+  'a portrait tablet': { width: 820, height: 1180 },
+})) {
+  test(`every Guide page can be reached and used on ${name}`, async ({ page }) => {
+    // Four page changes, each waiting out its animation.
+    test.slow();
+    if (viewport) await page.setViewportSize(viewport);
+    const { width, height } = page.viewportSize()!;
+    await mockApi(page);
+    await openGuide(page);
+
+    // Each page, and the controls on it that have to be usable.
+    for (const [label, title, controls] of [
+      ['Settings', 'System Settings', ['Toggle CRT filter']],
+      ['Achievements', 'Achievements', []],
+      ['Theme', 'Customize Theme', ['Toggle Circle Ripples', 'Toggle Water Ripples']],
+      ['Guest', 'Change Gamer Picture', ['Gamer picture 20001']],
+    ] as const) {
+      await blade(page, label).click();
+      await expect(guide(page).getByRole('heading', { name: title, exact: true })).toBeVisible();
+
+      for (const control of controls) {
+        const target = guide(page).getByLabel(control);
+        // A trial click fails if anything covers the control.
+        await target.click({ trial: true });
+        await expectInViewport(page, target);
+      }
+      const back = guide(page).getByRole('button', { name: 'Back' });
+      await back.click({ trial: true });
+      await expectInViewport(page, back);
+
+      for (const tab of await guide(page).getByRole('navigation').getByRole('button').all()) {
+        await expectInViewport(page, tab);
+        if (width <= 768 || height <= 500)
+          expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+}
+
+test('a long name gives way to the other tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await mockApi(page, { ...ACCOUNT, name: 'Bartholomew Featherstonehaugh' });
+  await openGuide(page);
+
+  for (const name of ['Settings', 'Achievements', 'Theme']) {
+    const cut = await blade(page, name).evaluate(
+      ({ firstElementChild: label }) => label!.scrollWidth > label!.clientWidth,
+    );
+    expect(cut, name).toBe(false);
+    await expectInViewport(page, blade(page, name));
+  }
+  // Signed-in visitors have three footer buttons, and a phone has no Escape key.
+  await expectInViewport(page, guide(page).getByRole('button', { name: 'Log out' }));
+  await guide(page).getByRole('button', { name: 'Back' }).click();
+  await expect(guide(page)).toBeHidden();
+});
+
+test('the theme page offers only wallpapers that exist', async ({ page }) => {
+  await mockApi(page);
+  await openGuide(page);
+  await blade(page, 'Theme').click();
+
+  const wallpapers = guide(page).getByRole('button', { name: /\(selected\)$|^Xbox/ });
+  await expect(wallpapers.first()).toBeVisible();
+  for (const { name } of backgrounds)
+    await expect(guide(page).getByRole('button', { name: new RegExp(`^${name}`) })).toBeVisible();
+  // Every pressable thumbnail is a wallpaper from the registry or one of the two ripples.
+  await expect(guide(page).locator('button[aria-pressed]')).toHaveCount(backgrounds.length + 2);
+});
+
+test('applying a ripple saves it and earns the achievement', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /Background/.test(message.text()))
+      errors.push(message.text());
+  });
+  await mockApi(page);
+  await openGuide(page);
+  await blade(page, 'Theme').click();
+
+  const ripples = guide(page).getByRole('switch', { name: 'Toggle Circle Ripples' });
+  await expect(ripples).toHaveAttribute('aria-checked', 'false');
+  await ripples.click();
+  await guide(page).getByRole('button', { name: 'Apply' }).click();
+
+  const toast = page.getByRole('status').filter({ hasText: 'Theme settings applied' });
+  await expect(toast).toBeVisible();
+  // Toasts are painted over the Guide.
+  const [toastLayer, guideLayer] = await Promise.all([
+    toast.evaluate((el) => Number(getComputedStyle(el.parentElement!).zIndex)),
+    guide(page).evaluate((el) => Number(getComputedStyle(el).zIndex)),
+  ]);
+  expect(toastLayer).toBeGreaterThan(guideLayer);
+
+  const unlocked = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('sorosfebria-achievements-v1')!).unlocked,
+  );
+  expect(unlocked).toHaveProperty('fresh-coat');
+
+  await openGuide(page);
+  await blade(page, 'Theme').click();
+  await expect(ripples).toHaveAttribute('aria-checked', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('every settings row changes something', async ({ page }) => {
+  await mockApi(page);
+  await openGuide(page);
+  await blade(page, 'Settings').click();
+
+  const rows = guide(page).getByRole('listitem');
+  await expect(rows.first()).toBeVisible();
+  for (const row of await rows.all()) await expect(row.getByRole('switch')).toHaveCount(1);
+  for (const dead of ['Audio', 'Controls', 'Privacy', 'About', 'Select'])
+    await expect(guide(page).getByText(dead, { exact: true })).toHaveCount(0);
+
+  const crt = guide(page).getByRole('switch', { name: 'Toggle CRT filter' });
+  const before = await crt.getAttribute('aria-checked');
+  await crt.click();
+  await expect(crt).not.toHaveAttribute('aria-checked', before!);
+});
+
+for (const [name, profile, score] of [
+  ['a guest', GUEST, '15'],
+  ['an account', ACCOUNT, '1,234'],
+] as const) {
+  test(`${name} sees real scores`, async ({ page }) => {
+    await seedAchievements(page);
+    await mockApi(page, profile);
+    await openGuide(page);
+
+    const stat = (label: string) =>
+      guide(page).getByText(label, { exact: true }).locator('xpath=following-sibling::*[1]');
+    await expect(stat('Gamerscore')).toHaveText(score);
+    await expect(stat('Achievements')).toHaveText(/^2 of \d+$/);
+    await expect(guide(page).getByText('Games', { exact: true })).toHaveCount(0);
+    // The same number as the card behind it.
+    await expect(opener(page)).toContainText(score);
+  });
+}
+
+test('focus moves into the Guide, stays there and comes back', async ({ page }) => {
+  // Fifty key presses, each checked.
+  test.slow();
+  await mockApi(page);
+  await gotoDashboard(page);
+
+  const inGuide = () => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'));
+  /** Focus resting on nothing is the browser's own turn, as with a native modal dialog. */
+  const onPage = () =>
+    page.evaluate(
+      () =>
+        document.activeElement !== document.body &&
+        !document.activeElement?.closest('[role="dialog"]'),
+    );
+
+  await opener(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(guide(page)).toBeVisible({ timeout: 15_000 });
+  await expect.poll(inGuide).toBe(true);
+
+  for (const key of ['Tab', 'Shift+Tab']) {
+    let visits = 0;
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press(key);
+      expect(await onPage()).toBe(false);
+      if (await inGuide()) visits++;
+    }
+    expect(visits).toBeGreaterThan(20);
+  }
+
+  // Choosing a blade hides it on a wide screen. Focus follows the page it opened.
+  await blade(page, 'Settings').focus();
+  await page.keyboard.press('Space');
+  await expect(guide(page).getByRole('switch', { name: 'Toggle CRT filter' })).toBeVisible();
+  expect(await inGuide()).toBe(true);
+
+  await page.keyboard.press('Escape');
+  await expect(guide(page)).toBeHidden();
+  await expect(opener(page)).toBeFocused();
+
+  // The page behind works again.
+  await page.keyboard.press('Tab');
+  expect(await onPage()).toBe(true);
+});
+
+test('a controller moves around the Guide, picks a blade and backs out', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Controllers work in the desktop layout only');
+  await page.addInitScript(() => {
+    const held = new Set<number>();
+    (window as unknown as { __held: Set<number> }).__held = held;
+    navigator.getGamepads = () => [
+      {
+        id: 'Test pad',
+        index: 0,
+        connected: true,
+        mapping: 'standard',
+        timestamp: performance.now(),
+        axes: [0, 0, 0, 0],
+        buttons: Array.from({ length: 17 }, (_, i) => ({
+          pressed: held.has(i),
+          touched: held.has(i),
+          value: held.has(i) ? 1 : 0,
+        })),
+      } as unknown as Gamepad,
+    ];
+  });
+  /** Standard mapping: A is 0, B is 1, the d-pad is 12 to 15. */
+  const press = async (button: number) => {
+    await page.evaluate(
+      (b) => (window as unknown as { __held: Set<number> }).__held.add(b),
+      button,
+    );
+    await page.waitForTimeout(100);
+    await page.evaluate(
+      (b) => (window as unknown as { __held: Set<number> }).__held.delete(b),
+      button,
+    );
+    await page.waitForTimeout(100);
+  };
+
+  await mockApi(page);
+  await openGuide(page);
+  await expect(guide(page).getByRole('button', { name: 'Gamer picture 20001' })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('gamepadconnected')));
+
+  const theme = blade(page, 'Theme');
+  for (let i = 0; i < 6; i++) await press(15);
+  await expect(theme).toBeFocused();
+  await press(0);
+  await expect(guide(page).getByRole('switch', { name: 'Toggle Water Ripples' })).toBeVisible();
+
+  await press(1);
+  await expect(guide(page)).toBeHidden();
+  await expect(opener(page)).toBeFocused();
+});
+
+/** Opens the Guide, changes page and closes it, watching every frame. */
+const watchMotion = async (page: Page) => {
+  await mockApi(page);
+  await gotoDashboard(page);
+  await page.evaluate(() => {
+    const seen = { moved: [] as string[], faded: false };
+    const moved = new Set<string>();
+    (window as unknown as { __seen: typeof seen }).__seen = seen;
+    const look = () => {
+      for (const el of document.querySelectorAll<HTMLElement>(
+        '[role="dialog"], [role="dialog"] *',
+      )) {
+        // framer-motion writes to the style attribute; the blades use CSS animations.
+        const styled = el.style.transform !== '' || el.style.opacity !== '' || el.closest('nav');
+        if (!styled) continue;
+        const { transform, opacity } = getComputedStyle(el);
+        if (Number(opacity) < 1) seen.faded = true;
+        if (transform !== 'none' && transform !== 'matrix(1, 0, 0, 1, 0, 0)')
+          moved.add(String(el.className));
+      }
+      seen.moved = [...moved];
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await opener(page).click();
+  await expect(guide(page)).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(600);
+  await blade(page, 'Settings').click();
+  await expect(guide(page).getByRole('switch')).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Escape');
+  await expect(guide(page)).toBeHidden();
+  return page.evaluate(
+    () => (window as unknown as { __seen: { moved: string[]; faded: boolean } }).__seen,
+  );
+};
+
+test('the Guide slides and fades', async ({ page }) => {
+  const { moved, faded } = await watchMotion(page);
+  expect(moved).not.toEqual([]);
+  expect(faded).toBe(true);
+});
+
+test('with reduced motion the Guide only fades', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { moved, faded } = await watchMotion(page);
+  expect(moved).toEqual([]);
+  expect(faded).toBe(true);
+});
+
+test('a failed profile says so, and can be tried again', async ({ page }) => {
+  const api = await mockApi(page);
+  api.down = true;
+  const asked = page.waitForResponse('**/api/trpc/**');
+  await page.goto('/');
+  await asked;
+  await page.getByRole('button', { name: 'Open profile' }).click();
+
+  await expect(guide(page)).toBeVisible({ timeout: 15_000 });
+  await expect(guide(page).getByText('Loading profile…')).toBeVisible();
+  // The API client retries for about seven seconds before it gives up.
+  await expect(guide(page).getByText('Your profile could not be loaded.')).toBeVisible({
+    timeout: 20_000,
+  });
+
+  // The rest of the Guide does not need the API.
+  await blade(page, 'Settings').click();
+  await expect(guide(page).getByRole('switch', { name: 'Toggle CRT filter' })).toBeVisible();
+  await blade(page, 'Profile').click();
+
+  api.down = false;
+  await guide(page).getByRole('button', { name: 'Try again' }).click();
+  await expect(guide(page).getByRole('button', { name: 'Gamer picture 20001' })).toBeVisible();
+});
