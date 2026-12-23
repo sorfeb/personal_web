@@ -145,6 +145,8 @@ driving a pad. Before Phase 3, plug one in and load `/?gamepad=debug`, then conf
 
 ## Known limitations
 
+The first three are resolved: see [input navigation](./input-navigation-complete.md).
+
 - **No focus home.** `confirm` activates `document.activeElement`, which is `<body>` on a
   fresh load, so A does nothing until the user Tabs in. Phase 3's spatial navigation gives
   focus somewhere to start.
