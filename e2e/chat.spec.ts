@@ -23,12 +23,18 @@ interface Options {
   viewer?: Person;
   canModerate?: boolean;
   failDelete?: boolean;
+  /** Extra messages above the usual three. */
+  older?: number;
 }
 
 /** Serves a small transcript and records every delete the page asks for. */
-const openChat = async (page: Page, { viewer, canModerate, failDelete }: Options = {}) => {
+const openChat = async (
+  page: Page,
+  { viewer, canModerate, failDelete, older = 0 }: Options = {},
+) => {
   const room = {
     messages: [
+      ...Array.from({ length: older }, (_, i) => message(`old${i}`, 'bo', `Older ${i}`)),
       message('m1', 'ada', 'First! The blades bring back memories.'),
       message('m2', 'bo', 'That startup sound is perfect.'),
       message('m3', 'ada', 'Does the DOS page take a controller?'),
@@ -249,4 +255,19 @@ test('a controller confirms with two presses of A', async ({ page, isMobile }) =
 
   await expect(page.getByText('That startup sound is perfect.')).toBeHidden();
   expect(room.deletes).toEqual(['messages.deleteOwn m2']);
+});
+
+test('the heading, the newest message and the sign-in button share the first screen', async ({
+  page,
+}) => {
+  await openChat(page, { older: 40 });
+  // Long enough for a smooth scroll to finish.
+  await page.waitForTimeout(1000);
+
+  for (const part of [
+    page.getByRole('heading', { name: 'Public Chat' }),
+    page.getByText('Does the DOS page take a controller?'),
+    page.getByRole('button', { name: 'Sign in with GitHub' }),
+  ])
+    await expect(part).toBeInViewport({ ratio: 1 });
 });

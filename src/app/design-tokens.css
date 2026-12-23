@@ -449,7 +449,7 @@
   --volume-thumb-size: 20px;
 
   /* Chat room */
-  --chat-transcript-height: 500px;
+  --chat-transcript-min-height: 12rem;
   --chat-avatar-size: 40px;
   --chat-input-min-height: 80px;
 }

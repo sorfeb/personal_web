@@ -8,6 +8,8 @@
 
 .container {
   display: flex;
+  flex: 1 1 0;
+  min-height: 0;
   flex-direction: column;
   width: 100%;
 }
@@ -28,8 +30,12 @@
   color: var(--color-text-tertiary);
 }
 
+/* Takes the height left over, so the composer stays in view. The cap is for the
+   room tabs, whose panel has no height of its own to fill. */
 .messagesContainer {
-  height: var(--chat-transcript-height);
+  flex: 1 1 0;
+  min-height: var(--chat-transcript-min-height);
+  max-height: 70dvh;
   overflow-y: auto;
   border: var(--border-width-thin) solid var(--color-border-primary);
   border-radius: var(--radius-base);
@@ -222,10 +228,6 @@
 
 /* Responsive design */
 @media (width <= 768px) {
-  .messagesContainer {
-    height: 400px;
-  }
-
   .messageForm {
     flex-direction: column;
     align-items: stretch;

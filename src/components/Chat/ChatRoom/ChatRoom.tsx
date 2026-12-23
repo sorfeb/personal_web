@@ -45,7 +45,7 @@ interface ChatRoomProps {
 const ChatRoom = memo<ChatRoomProps>(
   ({ roomSlug = DEFAULT_ROOM_SLUG, roomName = 'Public Chat' }) => {
     const [messageText, setMessageText] = useState('');
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const transcriptRef = useRef<HTMLDivElement>(null);
     const { data: session, isPending: sessionPending } = authClient.useSession();
     const user = session?.user ?? null;
     const { unlock } = useAchievements();
@@ -85,7 +85,7 @@ const ChatRoom = memo<ChatRoomProps>(
 
     // Auto-scroll when the newest entry changes. Keyed on its id rather than the
     // list, so deleting an older message does not throw the reader to the bottom.
-    useAutoScroll(messagesEndRef, [messages?.at(-1)?.id]);
+    useAutoScroll(transcriptRef, [messages?.at(-1)?.id]);
 
     const handleSubmit = useCallback(
       async (e: React.FormEvent) => {
@@ -136,6 +136,7 @@ const ChatRoom = memo<ChatRoomProps>(
         </header>
 
         <div
+          ref={transcriptRef}
           className={styles.messagesContainer}
           role="region"
           aria-label="Messages"
@@ -164,7 +165,6 @@ const ChatRoom = memo<ChatRoomProps>(
               <p>No messages yet. Be the first to say something!</p>
             </div>
           )}
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Nothing until the session is known, so a signed-in visitor never
