@@ -119,5 +119,3 @@ export const useBodyScrollLock = (isLocked: boolean, onEscape?: () => void) => {
     };
   }, [isLocked, onEscape]);
 };
-
-export default useBodyScrollLock;

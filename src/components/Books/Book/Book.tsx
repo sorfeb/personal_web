@@ -150,5 +150,3 @@ export const Book: React.FC<BookProps> = ({
     </div>
   );
 };
-
-export default Book;

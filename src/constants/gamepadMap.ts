@@ -71,14 +71,3 @@ export const GAMEPAD_TIMING = {
   /** Auto Repeat Rate — interval between repeats once DAS has elapsed. */
   REPEAT_INTERVAL_MS: 150,
 } as const;
-
-/**
- * Xbox glyph for each intent, for `ui/Button`'s `badge` prop and the on-screen
- * legend. Directional intents have no glyph — they are the stick and D-pad.
- */
-export const INTENT_GLYPH: Partial<Record<GamepadIntent, string>> = {
-  confirm: 'A',
-  back: 'B',
-  action: 'X',
-  alt: 'Y',
-};

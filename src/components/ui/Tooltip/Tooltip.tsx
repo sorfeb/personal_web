@@ -25,7 +25,7 @@ interface TooltipProps {
  * @param disabled - Whether the tooltip is disabled
  * @param delay - Delay before showing tooltip on hover (ms)
  */
-export const Tooltip: React.FC<TooltipProps> = ({
+const Tooltip: React.FC<TooltipProps> = ({
   children,
   content,
   position = 'top',

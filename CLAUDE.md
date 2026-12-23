@@ -29,6 +29,7 @@ Scripts are in `package.json`. What it does not tell you:
 - `pnpm test:e2e` tests the last `pnpm build`, not your working tree. Build first.
 - `pnpm lint:css` fails when warnings exceed the ratchet in its script. Lower the number when you
   lower the count. `lint/button-baseline.json` works the same way for raw `<button>`s.
+- `pnpm deps:check` (knip) also fails on files, exports and types nothing uses. Delete them.
 - `pnpm format:check` is what CI runs; `pnpm format` fixes.
 
 The toolchain matches `tailorcv` and `sticker-printer` (pnpm 12, Node 24, oxlint, oxfmt, lefthook,

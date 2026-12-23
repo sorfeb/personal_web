@@ -46,5 +46,4 @@ const WMPSkinPicker = memo(() => {
 
 WMPSkinPicker.displayName = 'WMPSkinPicker';
 
-export default WMPSkinPicker;
 export { WMPSkinPicker };

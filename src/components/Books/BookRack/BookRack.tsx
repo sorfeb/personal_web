@@ -166,5 +166,3 @@ export const BookRack: React.FC<BookRackProps> = ({
     </div>
   );
 };
-
-export default BookRack;

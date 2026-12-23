@@ -55,36 +55,3 @@ export function createSystemToast(
     showProgressBar: false,
   };
 }
-
-/**
- * Sanitize and truncate text to prevent UI overflow
- *
- * @param text - Text to sanitize
- * @param maxLength - Maximum character length
- */
-export function sanitizeToastText(text: string, maxLength: number): string {
-  // Basic XSS prevention: strip HTML tags
-  const cleaned = text.replaceAll(/<[^>]*>/g, '');
-
-  // Truncate if necessary
-  if (cleaned.length > maxLength) {
-    return `${cleaned.substring(0, maxLength - 3)}...`;
-  }
-
-  return cleaned;
-}
-
-/**
- * Validate toast configuration before displaying
- * Enforces character limits and sanitizes input
- */
-export function validateToastConfig(config: ShowToastConfig): ShowToastConfig {
-  const MAX_TITLE_LENGTH = 50;
-  const MAX_SUBTITLE_LENGTH = 80;
-
-  return {
-    ...config,
-    title: sanitizeToastText(config.title, MAX_TITLE_LENGTH),
-    subtitle: config.subtitle ? sanitizeToastText(config.subtitle, MAX_SUBTITLE_LENGTH) : undefined,
-  };
-}
