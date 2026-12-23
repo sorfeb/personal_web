@@ -221,7 +221,7 @@ test('the media player opens on screen', async ({ page }) => {
   expect(x + width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('the Guide opens even when its data is slow', async ({ page }) => {
+test('the Guide opens even when its data is slow', async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
@@ -248,6 +248,19 @@ test('the Guide opens even when its data is slow', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 15_000 });
   await settle(page);
   expect(errors).toEqual([]);
+
+  // Avatars and side blades were once clickable divs, out of reach of the keyboard.
+  const avatar = page.getByRole('button', { name: 'Gamer picture 20001' });
+  await avatar.focus();
+  await page.keyboard.press('Enter');
+  await expect(avatar).toHaveAttribute('aria-pressed', 'true');
+  // Phones hide the side blades.
+  if (!isMobile) {
+    const blade = page.getByRole('button', { name: 'Theme', exact: true });
+    await blade.focus();
+    await page.keyboard.press('Enter');
+    await expect(blade).toBeHidden();
+  }
 
   // Second open reuses the loaded code.
   await page.keyboard.press('Escape');

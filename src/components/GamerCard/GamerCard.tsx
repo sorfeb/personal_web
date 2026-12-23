@@ -113,6 +113,7 @@ const GamerCard: React.FC = () => {
     }
   };
 
+  // oxlint-disable-next-line personal-web/no-keydown-listener -- goes away when the keyboard joins the input router
   useEventListener(typeof window === 'undefined' ? null : window, 'keydown', handleKeyDown);
 
   const sectionClass = (id: SectionId) =>

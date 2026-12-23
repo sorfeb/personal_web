@@ -57,6 +57,7 @@ const AchievementsPage = memo(() => {
           const earnedDate = formatDate(unlockedAt(achievement.id));
 
           return (
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- hover sound only
             <motion.li
               key={achievement.id}
               className={`${styles.tile} ${unlocked ? '' : styles.locked}`}

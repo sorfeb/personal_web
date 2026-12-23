@@ -98,6 +98,7 @@ const ConceptGraphProvider: React.FC<ConceptGraphProviderProps> = ({ sources, ch
     closeConcept();
   });
 
+  // oxlint-disable-next-line personal-web/no-keydown-listener -- goes away when the keyboard joins the input router
   useEventListener(popover ? doc : null, 'keydown', (event) => {
     if (event.key === 'Escape') closeConcept();
   });

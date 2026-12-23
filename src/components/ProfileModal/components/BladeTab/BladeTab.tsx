@@ -26,7 +26,9 @@ const BladeTab = memo<BladeTabProps>(({ page, side, stackIndex, totalInStack, on
   const positionStyle = side === 'left' ? { right: horizontalOffset } : { left: horizontalOffset };
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
+      aria-label={page.label}
       className={`${styles.bladeTab} ${styles[side]}`}
       style={{ ...positionStyle, zIndex }}
       onClick={handleClick}
@@ -55,12 +57,12 @@ const BladeTab = memo<BladeTabProps>(({ page, side, stackIndex, totalInStack, on
       }}
       layout
     >
-      <div className={styles.tabEdge} />
-      <div className={styles.tabContent}>
+      <span className={styles.tabEdge} />
+      <span className={styles.tabContent}>
         <span className={styles.tabLabel}>{page.label}</span>
-      </div>
-      <div className={styles.tabHighlight} />
-    </motion.div>
+      </span>
+      <span className={styles.tabHighlight} />
+    </motion.button>
   );
 });
 

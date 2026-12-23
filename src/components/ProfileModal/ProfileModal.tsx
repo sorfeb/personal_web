@@ -311,6 +311,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   const modalContent = (
     <AnimatePresence>
       {isOpen && (
+        // Clicking outside is a pointer shortcut; Back and Escape do the same job.
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
         <motion.div
           ref={backdropRef}
           className={styles.backdrop}

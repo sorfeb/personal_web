@@ -7,6 +7,18 @@
   "jsPlugins": ["./lint/plugin.mjs"],
   "categories": { "correctness": "error" },
   "env": { "browser": true, "node": true, "es2024": true },
+  // The jsx-a11y rules cannot see through `motion.div` without this, which is how
+  // mouse-only controls got into the Guide.
+  "settings": {
+    "jsx-a11y": {
+      "components": {
+        "motion.div": "div",
+        "motion.span": "span",
+        "motion.li": "li",
+        "motion.button": "button"
+      }
+    }
+  },
   "ignorePatterns": [
     "src/generated/**",
     "public/**",
@@ -19,6 +31,25 @@
   "rules": {
     // One tree per screen; CSS arranges it. Rationale in lint/plugin.mjs.
     "personal-web/no-viewport-layout": "error",
+    "personal-web/use-ui-button": "error",
+    "personal-web/no-keydown-listener": "error",
+
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@prisma/client",
+            "message": "Prisma 7 generates into the source tree. Import from @/generated/prisma/client."
+          },
+          {
+            "name": "framer-motion",
+            "message": "It waits for hydration and hides server-rendered content until then. Use a CSS animation. Only click-opened surfaces (the Guide, the media player) load it."
+          }
+        ]
+      }
+    ],
 
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
@@ -45,5 +76,33 @@
     "jsx-a11y/no-static-element-interactions": "error",
     "jsx-a11y/interactive-supports-focus": "error",
     "jsx-a11y/no-noninteractive-element-interactions": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/components/ui/**", "**/*.stories.tsx"],
+      "rules": { "personal-web/use-ui-button": "off" }
+    },
+    {
+      "files": ["src/hooks/**", "src/context/**"],
+      "rules": { "personal-web/no-keydown-listener": "off" }
+    },
+    { "files": ["scripts/**", "**/*.stories.tsx"], "rules": { "no-console": "off" } },
+    {
+      "files": [
+        "src/components/ProfileModal/**",
+        "src/components/WMPPlayer/**",
+        "src/components/ui/Tooltip/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": "@prisma/client", "message": "Import from @/generated/prisma/client." }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

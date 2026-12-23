@@ -21,8 +21,11 @@ const ProfilePage = memo<ProfilePageProps>(
       <div className={styles.profilePageContainer}>
         <div className={styles.avatarGrid}>
           {avatars?.map((avatar) => (
-            <motion.div
+            <motion.button
               key={avatar.id}
+              type="button"
+              aria-pressed={currentAvatar === avatar.id}
+              aria-label={`Gamer picture ${avatar.name}`}
               className={`${styles.avatarOption} ${
                 currentAvatar === avatar.id ? styles.selected : ''
               }`}
@@ -33,12 +36,12 @@ const ProfilePage = memo<ProfilePageProps>(
             >
               <Image
                 src={avatar.path}
-                alt={avatar.name}
+                alt=""
                 width={64}
                 height={64}
                 className={styles.avatarImage}
               />
-            </motion.div>
+            </motion.button>
           ))}
         </div>
 

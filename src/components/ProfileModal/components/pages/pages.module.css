@@ -77,6 +77,11 @@
   justify-content: center;
 }
 
+.avatarOption:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
 .avatarOption:hover {
   border-color: hsl(0deg 0% 40%);
   background: hsl(0deg 0% 25%);
