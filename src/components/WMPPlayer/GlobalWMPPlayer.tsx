@@ -109,7 +109,8 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
   useGamepadScope({
     id: 'wmp-player',
-    enabled: isVisible,
+    // Minimised, it is a chip in the corner: the page behind it has the input.
+    enabled: isVisible && !isMinimized,
     restoreFocusOnPop: true,
     handlers: {
       up: () => moveFocus('up'),
