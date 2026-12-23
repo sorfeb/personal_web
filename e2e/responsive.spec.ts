@@ -203,18 +203,21 @@ test('phones never start the DOS emulator', async ({ page, isMobile }) => {
 });
 
 test('the media player opens on screen', async ({ page }) => {
+  // The player fetches YouTube's script. Never answer it: the player has to open
+  // without it, and the test must not depend on someone else's site.
+  await page.route(/youtube\.com/, () => {});
   await mockApi(page, {
     'audio.getCatalog': [
       { id: 't1', title: 'Test', artist: 'Test', url: '/assets/audio/ps2_ding.wav', duration: 1 },
     ],
     'audio.getYouTubePlaylist': [],
   });
-  await page.goto('/music');
+  await page.goto('/music', { waitUntil: 'domcontentloaded' });
   // The skin's canvas is wider than a phone and mostly transparent, so measure
   // the artwork itself, not the window around it.
   const face = page.locator('[class*="playerWindow"] [class*="subview"]').first();
   await expect(face).toBeVisible({ timeout: 15_000 });
-  await settle(page);
+  await page.waitForTimeout(500);
 
   const { x, width } = (await face.boundingBox())!;
   expect(x).toBeGreaterThanOrEqual(0);
