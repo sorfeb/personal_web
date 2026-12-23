@@ -27,8 +27,11 @@
   transition: color var(--duration-fast) var(--ease-smooth);
 }
 
-/* The column clips a ring painted outside the row. */
+/* The bar stays on the last row when focus moves on, so the ring has to show on
+   top of it: white, and inside the edge the column would clip. */
+.row:focus-visible,
 :global(html[data-input='gamepad']) .row:focus {
+  outline: var(--focus-ring-width) solid var(--color-text-primary);
   outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
