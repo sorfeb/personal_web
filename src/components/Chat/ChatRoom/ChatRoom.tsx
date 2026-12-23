@@ -26,7 +26,7 @@ import styles from './ChatRoom.module.css';
  *
  * Features:
  * - Message transcript with auto-scroll to the newest entry
- * - Authentication-aware interface
+ * - Readable by guests; posting and deleting need a session
  * - Message input with character limits
  * - Loading and error states
  * - Responsive design
@@ -46,7 +46,7 @@ const ChatRoom = memo<ChatRoomProps>(
   ({ roomSlug = DEFAULT_ROOM_SLUG, roomName = 'Public Chat' }) => {
     const [messageText, setMessageText] = useState('');
     const messagesEndRef = useRef<HTMLDivElement>(null);
-    const { data: session } = authClient.useSession();
+    const { data: session, isPending: sessionPending } = authClient.useSession();
     const user = session?.user ?? null;
     const { unlock } = useAchievements();
     const isIdle = useIsIdle(CHAT_IDLE_TIMEOUT_MS);
@@ -83,8 +83,9 @@ const ChatRoom = memo<ChatRoomProps>(
       },
     });
 
-    // Auto-scroll to bottom when new messages arrive
-    useAutoScroll(messagesEndRef, [messages]);
+    // Auto-scroll when the newest entry changes. Keyed on its id rather than the
+    // list, so deleting an older message does not throw the reader to the bottom.
+    useAutoScroll(messagesEndRef, [messages?.at(-1)?.id]);
 
     const handleSubmit = useCallback(
       async (e: React.FormEvent) => {
@@ -127,28 +128,6 @@ const ChatRoom = memo<ChatRoomProps>(
       );
     }
 
-    // Unauthenticated state
-    if (!user) {
-      return (
-        <div className={styles.container}>
-          <div className={styles.authPrompt}>
-            <h3>Welcome to the Chat Room!</h3>
-            <p>Please sign in to participate in the conversation.</p>
-            <Button
-              variant="chrome"
-              badge="A"
-              className={styles.signInButton}
-              onClick={() =>
-                authClient.signIn.social({ provider: 'github', callbackURL: '/chatroom' })
-              }
-            >
-              Sign in with GitHub
-            </Button>
-          </div>
-        </div>
-      );
-    }
-
     return (
       <div className={styles.container}>
         <header className={styles.header}>
@@ -156,11 +135,25 @@ const ChatRoom = memo<ChatRoomProps>(
           <p className={styles.subtitle}>Leave a message for other visitors</p>
         </header>
 
-        <div className={styles.messagesContainer}>
+        <div
+          className={styles.messagesContainer}
+          role="region"
+          aria-label="Messages"
+          data-transcript
+        >
           {messages && messages.length > 0 ? (
             messages.map((msg) => (
               <MessageItem
                 key={msg.id}
+                id={msg.id}
+                roomSlug={roomSlug}
+                canDelete={
+                  user && msg.author.id === user.id
+                    ? 'own'
+                    : user && data?.canModerate
+                      ? 'moderate'
+                      : undefined
+                }
                 text={msg.text}
                 createdAt={new Date(msg.createdAt)}
                 author={msg.author}
@@ -174,13 +167,30 @@ const ChatRoom = memo<ChatRoomProps>(
           <div ref={messagesEndRef} />
         </div>
 
-        <MessageInput
-          value={messageText}
-          onChange={setMessageText}
-          onSubmit={handleSubmit}
-          isLoading={createMessage.isPending}
-          error={createMessage.error?.message}
-        />
+        {/* Nothing until the session is known, so a signed-in visitor never
+            sees the sign-in button flash past. */}
+        {sessionPending ? null : user ? (
+          <MessageInput
+            value={messageText}
+            onChange={setMessageText}
+            onSubmit={handleSubmit}
+            isLoading={createMessage.isPending}
+            error={createMessage.error?.message}
+          />
+        ) : (
+          <div className={styles.authPrompt}>
+            <p>Sign in to join the conversation.</p>
+            <Button
+              variant="chrome"
+              badge="A"
+              onClick={() =>
+                authClient.signIn.social({ provider: 'github', callbackURL: '/chatroom' })
+              }
+            >
+              Sign in with GitHub
+            </Button>
+          </div>
+        )}
       </div>
     );
   },
