@@ -73,13 +73,6 @@
   border-left-color: var(--color-wmp-accent-text);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .row,
-  .activeRow {
-    transition: none;
-  }
-}
-
 .name {
   font-weight: 600;
   white-space: nowrap;

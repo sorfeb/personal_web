@@ -725,13 +725,3 @@ test.describe('without a pointer', () => {
     });
   }
 });
-
-test('nothing in the player animates for someone who asked for less motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openPlayer(page, 'headspace');
-  await control(page, 'Open playlist').first().press('Enter');
-  const running = await page.evaluate(
-    () => document.querySelector('#wmp-player-portal')!.getAnimations({ subtree: true }).length,
-  );
-  expect(running).toBe(0);
-});

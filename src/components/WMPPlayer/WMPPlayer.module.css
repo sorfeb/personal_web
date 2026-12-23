@@ -71,10 +71,11 @@
   /* Closed: behind the head, so out of the tab order too. */
   visibility: hidden;
   opacity: 0;
+  /* In the order of the shared reduced-motion rule: opacity, then visibility. */
   transition:
-    left var(--duration-instant) var(--ease-in-out),
     opacity var(--duration-instant) var(--ease-in-out),
-    visibility 0s var(--duration-instant);
+    visibility 0s var(--duration-instant),
+    left var(--duration-instant) var(--ease-in-out);
 }
 
 .playlistDrawerOverlay[data-open] {
@@ -86,7 +87,7 @@
 
 .loading::after {
   content: '...';
-  animation: dots 1.5s infinite;
+  animation: dots 1.5s var(--motion-loop);
 }
 
 @keyframes dots {
@@ -102,15 +103,5 @@
   60%,
   100% {
     content: '...';
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .playlistDrawerOverlay {
-    transition: none;
-  }
-
-  .loading::after {
-    animation: none;
   }
 }
