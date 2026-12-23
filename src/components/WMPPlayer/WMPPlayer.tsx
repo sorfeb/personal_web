@@ -5,13 +5,17 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import type { SkinAssets, SkinDefinition, Track } from '@/types/wmp';
+import type { ClickableRegion, SkinAssets, SkinDefinition, SkinElement, Track } from '@/types/wmp';
 import { findElementById, loadSkin } from '@/lib/wmp/skinParser';
 import { loadSkinAssets } from '@/lib/wmp/assetLoader';
 import { resolveLayout } from '@/lib/wmp/layout';
-import { parseAllButtonGroups } from '@/lib/wmp/regionMapper';
+import {
+  parseAllButtonGroups,
+  REGION_HANDLER_KEYS,
+  type RegionHandlerKey,
+} from '@/lib/wmp/regionMapper';
 import { manifestUrlFor, skinPathFor, type SkinManifest } from '@/lib/wmp/skinRegistry';
 import { useWMPPlayer } from '@/hooks/useWMPPlayer';
 import { useAudioManager } from '@/hooks/useAudioManager';
@@ -21,20 +25,6 @@ import { WMPCanvas } from './WMPCanvas';
 import { WMPPlaylistDrawer } from './WMPPlaylistDrawer';
 import { SpotifyEmbed } from './engines/SpotifyEmbed';
 import styles from './WMPPlayer.module.css';
-
-/**
- * Region ids the click-handler map serves. Transport ids are WMS tag types;
- * minimize/close are derived by regionMapper from their `view.<method>();`
- * onClick scripts (the headspace WMS gives those buttons no `id` attribute).
- */
-const CLICK_HANDLER_KEYS = [
-  'playelement',
-  'stopelement',
-  'nextelement',
-  'prevelement',
-  'minimize',
-  'close',
-] as const;
 
 interface WMPPlayerProps {
   /** Which installed skin to render. See `src/lib/wmp/skinRegistry.ts`. */
@@ -54,7 +44,7 @@ export function WMPPlayer({
 }: WMPPlayerProps) {
   const [skinDef, setSkinDef] = useState<SkinDefinition | null>(null);
   const [assets, setAssets] = useState<SkinAssets | null>(null);
-  const [clickRegions, setClickRegions] = useState<Map<string, any>>(new Map());
+  const [clickRegions, setClickRegions] = useState<Map<SkinElement, ClickableRegion[]>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,7 +86,7 @@ export function WMPPlayer({
          * ref at click time instead of baking in this render's closures.
          */
         const liveHandlers = new Map<string, () => void>(
-          CLICK_HANDLER_KEYS.map((key) => [key, () => clickHandlersRef.current.get(key)?.()]),
+          REGION_HANDLER_KEYS.map((key) => [key, () => clickHandlersRef.current[key]()]),
         );
 
         // Parse buttongroups to create clickable regions
@@ -147,57 +137,40 @@ export function WMPPlayer({
   }, [autoPlay, playlist]);
 
   /*
-   * Buttongroup handlers — keyed by the region id that regionMapper assigns.
-   * Transport elements (<playelement> etc.) have no explicit id in the WMS,
-   * so regionMapper falls back to element.type. The minimize/close keys match
-   * the `view.minimize();` / `view.close();` onClick scripts regionMapper
-   * derives ids from (their <buttonelement> tags carry no id).
+   * Buttongroup handlers. The Record type makes adding a key to
+   * REGION_HANDLER_KEYS without handling it here a type error.
    */
-  const createClickHandlers = useCallback(() => {
-    const handlers = new Map<string, () => void>();
-
-    handlers.set('playelement', () => {
+  const createClickHandlers = (): Record<RegionHandlerKey, () => void> => {
+    const withClick = (action?: () => void) => () => {
       playSound('click');
-      if (player.state.isPaused || !player.state.isPlaying) {
-        player.play();
-      }
-    });
+      action?.();
+    };
 
-    handlers.set('stopelement', () => {
-      playSound('click');
-      player.stop();
-    });
-
-    handlers.set('nextelement', () => {
-      playSound('click');
-      player.next();
-    });
-
-    handlers.set('prevelement', () => {
-      playSound('click');
-      player.prev();
-    });
-
-    handlers.set('minimize', () => {
-      playSound('click');
-      onMinimize?.();
-    });
-
-    handlers.set('close', () => {
-      playSound('click');
-      onClose?.();
-    });
-
-    return handlers;
-  }, [player, playSound, onClose, onMinimize]);
+    return {
+      playelement: withClick(() => {
+        if (!player.state.isPlaying) player.play();
+      }),
+      pausebutton: withClick(player.pause),
+      stopelement: withClick(() => {
+        // Stopping rewinds, and YouTube starts a track that has not played yet
+        // when it is told to seek.
+        if (!player.state.isStopped) player.stop();
+      }),
+      nextelement: withClick(player.next),
+      prevelement: withClick(player.prev),
+      minimize: withClick(onMinimize),
+      close: withClick(onClose),
+    };
+  };
 
   /*
    * Refreshed every render (same pattern as currentTrackRef in useWMPPlayer)
    * so the skin regions parsed once in the load effect never invoke a stale
    * closure over `player`.
    */
-  const clickHandlersRef = useRef<Map<string, () => void>>(new Map());
-  clickHandlersRef.current = createClickHandlers();
+  const clickHandlers = createClickHandlers();
+  const clickHandlersRef = useRef(clickHandlers);
+  clickHandlersRef.current = clickHandlers;
 
   /*
    * Top-level (non-buttongroup) handlers, passed live to WMPCanvas each
@@ -308,7 +281,10 @@ export function WMPPlayer({
           <WMPPlaylistDrawer
             playlist={player.state.playlist}
             currentIndex={player.state.playlistIndex}
-            onSelect={player.setPlaylistIndex}
+            onSelect={(index) => {
+              player.setPlaylistIndex(index);
+              player.play();
+            }}
           />
         </motion.div>
       )}

@@ -160,6 +160,25 @@ export function evaluateLayoutExpression(source: string, resolve: PathResolver):
 }
 
 /**
+ * Evaluate a boolean attribute bound to the player model, such as headspace's
+ * `visible="wmpenabled:player.controls.pause"`. Returns null for a literal, a
+ * `jscript:` value or an unknown path, so the caller falls back.
+ */
+export function evaluateModelCondition(
+  raw: boolean | string | undefined,
+  model: Record<string, unknown>,
+): boolean | null {
+  if (typeof raw !== 'string') return null;
+
+  const { kind, source } = parseAttributeExpression(raw);
+  if (kind === 'literal' || kind === 'jscript') return null;
+
+  const value = readModelPath(model, source);
+  if (value === undefined) return null;
+  return kind === 'wmpdisabled' ? !value : Boolean(value);
+}
+
+/**
  * Read a dotted, case-insensitive path out of a plain object graph.
  * Used for `wmpprop:` / `wmpenabled:` lookups against the player model, where
  * skins disagree on casing for the same member.

@@ -6,8 +6,10 @@
  *  1. Every skin in the registry parses, yields a sized view, and produces the
  *     transport elements the player wires handlers to. This is the guard that
  *     the parser stayed generic rather than drifting back toward headspace.
- *  2. SOR-155: headspace's click regions all resolve a handler, including the
- *     minimize/close buttons that carry no `id` and are addressed by script.
+ *  2. Every skin's click regions can be found the way the renderer finds them,
+ *     from the buttongroup element, and call the right handler. Building the
+ *     regions is not enough: they once resolved handlers and were still
+ *     unreachable. `e2e/player.spec.ts` checks the same thing with real clicks.
  *
  * The parser needs no DOM, so unlike the previous version of this script there
  * is no DOMParser shim here.
@@ -20,7 +22,11 @@ import { join } from 'node:path';
 
 import { parseSkinManifest, walkElements } from '../src/lib/wmp/skinParser';
 import { decodeSkinText } from '../src/lib/wmp/skinSource';
-import { parseButtonGroup } from '../src/lib/wmp/regionMapper';
+import {
+  parseAllButtonGroups,
+  REGION_HANDLER_KEYS,
+  type RegionHandlerKey,
+} from '../src/lib/wmp/regionMapper';
 import { resolveLayout } from '../src/lib/wmp/layout';
 import { SKINS } from '../src/lib/wmp/skinRegistry';
 import type { SkinAssets, SkinDefinition, SkinElement } from '../src/types/wmp';
@@ -124,56 +130,55 @@ function checkLayoutResolves(skinId: string, definition: SkinDefinition): void {
   }
 }
 
-/** SOR-155: headspace's buttongroup regions must each resolve a handler. */
-function checkHeadspaceRegions(definition: SkinDefinition): void {
-  // The exact keys WMPPlayer.createClickHandlers registers.
+/** Every control in the skin must be reachable and wired to its own handler. */
+function checkRegions(skinId: string, definition: SkinDefinition): void {
+  const elements = collect(definition);
+  const groups = elements.filter((element) => element.type === 'buttongroup');
+
+  let called: RegionHandlerKey | null = null;
   const handlers = new Map<string, () => void>(
-    ['playelement', 'stopelement', 'nextelement', 'prevelement', 'minimize', 'close'].map((key) => [
+    REGION_HANDLER_KEYS.map((key) => [
       key,
-      () => {},
+      () => {
+        called = key;
+      },
     ]),
   );
 
-  // Bounds scanning is irrelevant to id/handler resolution; empty pixel data
+  // Bounds scanning is irrelevant to handler resolution; empty pixel data
   // makes calculateColorBounds a no-op.
   const stubImageData = {
     width: 0,
     height: 0,
     data: new Uint8ClampedArray(0),
   } as ImageData;
+  const mappings = new Map(groups.map((group) => [group.images?.mapping ?? '', stubImageData]));
+  const regionMap = parseAllButtonGroups(definition.view.elements, mappings, handlers);
 
-  const groups: SkinElement[] = [];
-  walkElements(definition.view.elements, (element) => {
-    if (element.type === 'buttongroup') groups.push(element);
-  });
-
-  const regions = groups.flatMap((group) => parseButtonGroup(group, stubImageData, handlers));
-
-  console.log('headspace regions:');
-  for (const region of regions) {
-    console.log(
-      `  id=${JSON.stringify(region.id)} ` +
-        `toolTip=${JSON.stringify(region.toolTip)} ` +
-        `handler=${region.onClick ? 'YES' : 'NO'}`,
-    );
+  const reached = new Set<string>();
+  for (const group of groups) {
+    // The lookup WMPSubview does.
+    const regions = regionMap.get(group);
+    if (!regions) {
+      fail(`[${skinId}] buttongroup ${group.images?.mapping} has no regions`);
+      continue;
+    }
+    for (const region of regions) {
+      called = null;
+      region.onClick?.();
+      if (called) reached.add(called);
+      console.log(`[${skinId}] region ${region.id} -> ${called ?? 'nothing'}`);
+    }
   }
 
-  for (const want of [
-    'minimize',
-    'close',
-    'playelement',
-    'stopelement',
-    'nextelement',
-    'prevelement',
-  ]) {
-    const region = regions.find((candidate) => candidate.id === want);
-    if (!region) fail(`no region with id "${want}"`);
-    else if (!region.onClick) fail(`region "${want}" has no click handler`);
+  // Headspace draws Pause as a button of its own, outside any group.
+  if (elements.some((element) => element.type === 'pausebutton' && element.images?.default)) {
+    reached.add('pausebutton');
   }
 
-  const ids = regions.map((region) => region.id);
-  const dupes = ids.filter((id, index) => ids.indexOf(id) !== index);
-  if (dupes.length) fail(`colliding region ids: ${JSON.stringify(dupes)}`);
+  for (const key of REGION_HANDLER_KEYS) {
+    if (!reached.has(key)) fail(`[${skinId}] no control reaches "${key}"`);
+  }
 }
 
 function main(): void {
@@ -183,9 +188,7 @@ function main(): void {
 
     checkLayoutResolves(skin.id, definition);
 
-    if (skin.id === 'headspace') {
-      checkHeadspaceRegions(definition);
-    }
+    checkRegions(skin.id, definition);
   }
 
   if (failures.length) {
@@ -194,7 +197,7 @@ function main(): void {
     process.exit(1);
   }
 
-  console.log('GREEN: every registered skin parses and headspace regions resolve');
+  console.log('GREEN: every registered skin parses and its controls are reachable');
 }
 
 main();
