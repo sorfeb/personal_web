@@ -260,6 +260,7 @@ const PlaylistsPage = () => {
   const { moveFocus } = useSpatialNavigation({ containerRef: bodyRef, enabled: inTracks });
   useGamepadScope({
     id: 'now-playing',
+    containerRef: bodyRef,
     enabled: inTracks,
     restoreFocusOnPop: true,
     handlers: {

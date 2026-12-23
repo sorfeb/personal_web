@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useGamepadContext } from '@/context/GamepadContext';
 import type { GamepadIntentHandlers } from '@/types/gamepad';
 
@@ -7,6 +7,8 @@ interface UseGamepadScopeProps {
   id: string;
   /** Intents this scope understands. May be re-created every render. */
   handlers: GamepadIntentHandlers;
+  /** The region this scope covers, for the right stick to scroll. */
+  containerRef?: RefObject<HTMLElement | null>;
   /** Skip registration entirely (e.g. the mobile layout). */
   enabled?: boolean;
   /**
@@ -41,6 +43,7 @@ interface UseGamepadScopeProps {
 export const useGamepadScope = ({
   id,
   handlers,
+  containerRef,
   enabled = true,
   isScreen = false,
   restoreFocusOnPop = false,
@@ -52,8 +55,10 @@ export const useGamepadScope = ({
 
   const getHandlers = useCallback(() => handlersRef.current, []);
 
+  const getContainer = useCallback(() => containerRef?.current ?? null, [containerRef]);
+
   useEffect(() => {
     if (!enabled) return;
-    return registerScope({ id, getHandlers, isScreen, restoreFocusOnPop });
-  }, [enabled, id, isScreen, restoreFocusOnPop, registerScope, getHandlers]);
+    return registerScope({ id, getHandlers, getContainer, isScreen, restoreFocusOnPop });
+  }, [enabled, id, isScreen, restoreFocusOnPop, registerScope, getHandlers, getContainer]);
 };

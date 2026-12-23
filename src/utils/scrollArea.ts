@@ -5,7 +5,8 @@ const GLIDE_MS = 400;
 
 const isScroller = (element: Element) => /auto|scroll/.test(getComputedStyle(element).overflowY);
 
-const overflows = (element: Element) => element.scrollHeight > element.clientHeight + 1;
+/** Whether there is anything to scroll. */
+export const overflows = (element: Element) => element.scrollHeight > element.clientHeight + 1;
 
 /** The nearest scroll container around `from`, itself included, up to `root`. */
 export const closestScroller = (from: Element | null, root: Element): HTMLElement | null => {

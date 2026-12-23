@@ -30,6 +30,7 @@ export const useSpatialScope = ({
 
   useGamepadScope({
     id,
+    containerRef,
     enabled,
     isScreen,
     restoreFocusOnPop,

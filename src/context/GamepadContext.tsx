@@ -9,6 +9,8 @@ import { useEventListener } from '@/hooks/useEventListener';
 import { useKeyboardIntents } from '@/hooks/useKeyboardIntents';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { useIsMobile } from '@/utils/responsiveUtils';
+import { closestScroller, mainScroller, overflows } from '@/utils/scrollArea';
+import { GAMEPAD_AXIS, GAMEPAD_TIMING } from '@/constants/gamepadMap';
 import type {
   GamepadIntent,
   GamepadIntentHandlers,
@@ -23,6 +25,7 @@ import type {
  */
 interface ScopeContribution {
   getHandlers: () => GamepadIntentHandlers;
+  getContainer?: () => HTMLElement | null;
 }
 
 /**
@@ -46,6 +49,8 @@ interface RegisteredScope {
 export interface GamepadScopeRegistration {
   id: string;
   getHandlers: () => GamepadIntentHandlers;
+  /** The region the right stick may scroll. */
+  getContainer?: () => HTMLElement | null;
   isScreen?: boolean;
   restoreFocusOnPop?: boolean;
 }
@@ -74,6 +79,30 @@ const GamepadContext = createContext<GamepadContextValue | undefined>(undefined)
 /** Hoisted so the options object keeps a stable identity across renders —
  * `useEventListener` re-subscribes whenever it changes. */
 const PASSIVE: AddEventListenerOptions = { passive: true };
+
+/** A frame longer than this is a stall, and must not turn into a leap. */
+const MAX_FRAME_MS = 50;
+
+/**
+ * What the right stick scrolls: the area around the focus, or else the main one
+ * of the topmost scope. A scope without a container can only offer the former,
+ * and only once focus is its own rather than left over from the screen below.
+ */
+const findScrollArea = (scope: RegisteredScope | undefined): HTMLElement | null => {
+  if (!scope) return null;
+  const container = scope.contributions
+    .map(({ getContainer }) => getContainer?.())
+    .find((element) => element);
+  const active = document.activeElement;
+  if (!container && active === scope.previousFocus) return null;
+
+  const root = container ?? document.body;
+  let area = closestScroller(active, root);
+  while (area && !overflows(area)) {
+    area = area === root ? null : closestScroller(area.parentElement, root);
+  }
+  return area ?? (container ? mainScroller(container, { overflowing: true }) : null);
+};
 
 /**
  * Single input router for the whole site.
@@ -131,7 +160,10 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const registerScope = useCallback((scope: GamepadScopeRegistration) => {
-    const contribution: ScopeContribution = { getHandlers: scope.getHandlers };
+    const contribution: ScopeContribution = {
+      getHandlers: scope.getHandlers,
+      getContainer: scope.getContainer,
+    };
 
     let entry = scopesRef.current.find((candidate) => candidate.id === scope.id);
 
@@ -227,9 +259,50 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
     applyInputMode('gamepad');
   }, [applyInputMode]);
 
-  const handleFrame = useCallback((snapshot: GamepadSnapshot) => {
-    frameListenersRef.current.forEach((listener) => listener(snapshot));
-  }, []);
+  /** The area being scrolled. `top` keeps the fraction that `scrollTop` drops. */
+  const stickScrollRef = useRef<{ area: HTMLElement | null; top: number; at: number } | null>(null);
+
+  const scrollWithStick = useCallback(
+    (snapshot: GamepadSnapshot) => {
+      const push = snapshot.axes[GAMEPAD_AXIS.RIGHT_Y] ?? 0;
+      const { SCROLL_DEADZONE, SCROLL_PX_PER_SECOND } = GAMEPAD_TIMING;
+      if (Math.abs(push) < SCROLL_DEADZONE) {
+        stickScrollRef.current = null;
+        return;
+      }
+      applyInputMode('gamepad');
+
+      const now = performance.now();
+      const held = stickScrollRef.current;
+      // Looked up once per push, not once per frame.
+      const area = held ? held.area : findScrollArea(scopesRef.current.at(-1));
+      if (!area) {
+        stickScrollRef.current = { area, top: 0, at: now };
+        return;
+      }
+
+      const speed = Math.sign(push) * ((Math.abs(push) - SCROLL_DEADZONE) / (1 - SCROLL_DEADZONE));
+      const elapsed = held ? Math.min(now - held.at, MAX_FRAME_MS) : 0;
+      const top = Math.min(
+        Math.max(
+          (held?.top ?? area.scrollTop) + (speed * SCROLL_PX_PER_SECOND * elapsed) / 1000,
+          0,
+        ),
+        area.scrollHeight - area.clientHeight,
+      );
+      area.scrollTo({ top, behavior: 'instant' });
+      stickScrollRef.current = { area, top, at: now };
+    },
+    [applyInputMode],
+  );
+
+  const handleFrame = useCallback(
+    (snapshot: GamepadSnapshot) => {
+      frameListenersRef.current.forEach((listener) => listener(snapshot));
+      scrollWithStick(snapshot);
+    },
+    [scrollWithStick],
+  );
 
   const { connected } = useGamepad({
     enabled,
