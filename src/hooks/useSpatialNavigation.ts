@@ -1,4 +1,5 @@
 import { useCallback, type RefObject } from 'react';
+import { canScroll, closestScroller, mainScroller, stepScroll } from '@/utils/scrollArea';
 import { useAudioManager } from './useAudioManager';
 
 /** A directional move request. Matches the four directional gamepad intents. */
@@ -30,6 +31,9 @@ const CROSS_AXIS_PENALTY = 3;
  */
 const MIN_TRAVEL_PX = 1;
 
+/** How much of a control must be on screen before it can be moved to, in px. */
+const MIN_VISIBLE_PX = 24;
+
 interface Point {
   x: number;
   y: number;
@@ -58,9 +62,25 @@ const isReachable = (element: HTMLElement): boolean => {
   if (element.tabIndex < 0) return false;
   if (element.closest('[aria-hidden="true"]')) return false;
   if (element.closest('[inert]')) return false;
+  if (getComputedStyle(element).visibility === 'hidden') return false;
 
   const rect = element.getBoundingClientRect();
   return rect.width > 0 && rect.height > 0;
+};
+
+/** The part of `rect` that the scroll areas around it, and the window, leave visible. */
+const clipToView = (element: Element, rect: DOMRect, container: Element): DOMRect => {
+  let top = Math.max(rect.top, 0);
+  let bottom = Math.min(rect.bottom, window.innerHeight);
+
+  let area = closestScroller(element.parentElement, container);
+  while (area) {
+    const view = area.getBoundingClientRect();
+    top = Math.max(top, view.top);
+    bottom = Math.min(bottom, view.bottom);
+    area = area === container ? null : closestScroller(area.parentElement, container);
+  }
+  return new DOMRect(rect.left, top, rect.width, Math.max(bottom - top, 0));
 };
 
 /**
@@ -80,6 +100,35 @@ const crossAxisGap = (a: DOMRect, b: DOMRect, direction: SpatialDirection): numb
   return Math.max(0, aStart - bEnd, bStart - aEnd);
 };
 
+/**
+ * Whether two rects sit side by side, so that neither is "down" from the other.
+ * Cards in one row differ in height, which alone puts their centres apart.
+ */
+const isBeside = (a: DOMRect, b: DOMRect, direction: SpatialDirection): boolean => {
+  if (crossAxisGap(a, b, direction) === 0) return false;
+  const vertical = direction === 'up' || direction === 'down';
+  const [aStart, aEnd] = vertical ? [a.top, a.bottom] : [a.left, a.right];
+  const [bStart, bEnd] = vertical ? [b.top, b.bottom] : [b.left, b.right];
+
+  const shared = Math.min(aEnd, bEnd) - Math.max(aStart, bStart);
+  return shared > Math.min(aEnd - aStart, bEnd - bStart) / 2;
+};
+
+/** Where travel starts when moving into something the origin itself contains. */
+const nearEdge = (rect: DOMRect, direction: SpatialDirection): Point => {
+  const centre = centreOf(rect);
+  switch (direction) {
+    case 'left':
+      return { x: rect.right, y: centre.y };
+    case 'right':
+      return { x: rect.left, y: centre.y };
+    case 'up':
+      return { x: centre.x, y: rect.bottom };
+    case 'down':
+      return { x: centre.x, y: rect.top };
+  }
+};
+
 /** Signed centre-to-centre travel in the requested direction. Negative = wrong way. */
 const travelTowards = (from: Point, to: Point, direction: SpatialDirection): number => {
   switch (direction) {
@@ -94,6 +143,54 @@ const travelTowards = (from: Point, to: Point, direction: SpatialDirection): num
   }
 };
 
+/**
+ * The best target in `direction`, or undefined at a dead end.
+ *
+ * Scoring is `travel + crossGap * CROSS_AXIS_PENALTY`, lowest wins. Travel is
+ * measured centre to centre, because neighbours may overlap a little.
+ */
+const nearest = (
+  origin: Candidate,
+  candidates: Candidate[],
+  direction: SpatialDirection,
+): Candidate | undefined => {
+  let winner: Candidate | undefined;
+  let bestScore = Number.POSITIVE_INFINITY;
+
+  for (const candidate of candidates) {
+    // Its ancestors are not elsewhere: we are already in them.
+    if (candidate.element.contains(origin.element)) continue;
+
+    const isInside = origin.element.contains(candidate.element);
+    if (!isInside && isBeside(origin.rect, candidate.rect, direction)) continue;
+
+    const start = isInside ? nearEdge(origin.rect, direction) : origin.centre;
+    const travel = travelTowards(start, candidate.centre, direction);
+    if (travel < MIN_TRAVEL_PX) continue;
+
+    const gap = crossAxisGap(origin.rect, candidate.rect, direction);
+    const score = travel + gap * CROSS_AXIS_PENALTY;
+    if (score < bestScore) {
+      bestScore = score;
+      winner = candidate;
+    }
+  }
+  return winner;
+};
+
+/**
+ * Reading order, not DOM order: the top-left-most target is what a person
+ * expects to land on. The 1px tolerance treats a row as a row despite sub-pixel
+ * layout differences.
+ */
+const firstToRead = (candidates: Candidate[]): Candidate | undefined =>
+  candidates.reduce<Candidate | undefined>((best, candidate) => {
+    if (!best) return candidate;
+    const sameRow = Math.abs(candidate.centre.y - best.centre.y) <= 1;
+    if (sameRow) return candidate.centre.x < best.centre.x ? candidate : best;
+    return candidate.centre.y < best.centre.y ? candidate : best;
+  }, undefined);
+
 interface UseSpatialNavigationProps {
   /** Search root. Focus never leaves it, which is what makes a modal trapped. */
   containerRef: RefObject<HTMLElement | null>;
@@ -107,13 +204,10 @@ interface UseSpatialNavigationProps {
  * picks a neighbour, and moves real focus there. It never maintains an index, so
  * Tab, screen readers and the pointer all stay in agreement with the controller.
  *
- * Scoring is `travel + crossGap * CROSS_AXIS_PENALTY`, lowest wins. Candidates
- * are rejected outright if they are not in the requested direction, measured
- * centre-to-centre rather than edge-to-edge — the dashboard's card stack overlaps
- * heavily, and edge-based rejection would discard every candidate in it.
- *
- * Roughly 150 lines with the comments, which is the whole argument against taking
- * a dependency for this.
+ * Only what is on screen can be moved to. When nothing in view lies that way the
+ * content scrolls a step instead, so text between two links gets read and a page
+ * without a single link still works. The search starts in the scroll area around
+ * the current focus and widens to the container once that area reaches its end.
  */
 export const useSpatialNavigation = ({
   containerRef,
@@ -121,106 +215,69 @@ export const useSpatialNavigation = ({
 }: UseSpatialNavigationProps) => {
   const { playSound } = useAudioManager();
 
-  const collectCandidates = useCallback((): Candidate[] => {
-    const container = containerRef.current;
-    if (!container) return [];
-
-    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      .filter(isReachable)
-      .map((element) => {
-        const rect = element.getBoundingClientRect();
-        return { element, rect, centre: centreOf(rect) };
-      });
-  }, [containerRef]);
-
   /**
-   * Bring a newly focused element into view. Focus is moved with
-   * `preventScroll` first so the browser's own jump never fights the smooth
-   * scroll, and `block: 'nearest'` keeps an already-visible element still.
-   */
-  const revealAndFocus = useCallback((element: HTMLElement) => {
-    element.focus({ preventScroll: true });
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    element.scrollIntoView({
-      behavior: reduceMotion ? 'auto' : 'smooth',
-      block: 'nearest',
-      inline: 'nearest',
-    });
-  }, []);
-
-  /**
-   * Give focus a home. Called when nothing inside the container holds it yet —
-   * on page load, or the moment a modal opens.
-   */
-  const focusFirst = useCallback((): boolean => {
-    if (!enabled) return false;
-
-    const candidates = collectCandidates();
-    if (candidates.length === 0) return false;
-
-    // Reading order, not DOM order: the top-left-most target is what a person
-    // expects to land on, and DOM order can put a footer control first. The 1px
-    // tolerance treats a row as a row despite sub-pixel layout differences.
-    const entry = candidates.reduce((best, candidate) => {
-      const sameRow = Math.abs(candidate.centre.y - best.centre.y) <= 1;
-      if (sameRow) return candidate.centre.x < best.centre.x ? candidate : best;
-      return candidate.centre.y < best.centre.y ? candidate : best;
-    });
-
-    revealAndFocus(entry.element);
-    return true;
-  }, [enabled, collectCandidates, revealAndFocus]);
-
-  /**
-   * Move focus one step in `direction`.
+   * Move one step in `direction`.
    *
-   * @returns whether focus actually moved, so a caller can decide what a dead
-   *   end means — a modal swallows it, a page might hand it back to a sibling.
+   * @returns whether anything moved, so a caller can decide what a dead end
+   *   means — a modal swallows it, a page might hand it back to a sibling.
    */
   const moveFocus = useCallback(
     (direction: SpatialDirection): boolean => {
-      if (!enabled) return false;
-
       const container = containerRef.current;
-      if (!container) return false;
+      if (!enabled || !container) return false;
 
-      const active = document.activeElement as HTMLElement | null;
+      const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+        .filter(isReachable)
+        .map((element) => {
+          const full = element.getBoundingClientRect();
+          const rect = clipToView(element, full, container);
+          return { element, rect, centre: centreOf(rect), height: full.height };
+        })
+        .filter(({ rect, height }) => rect.height >= Math.min(height / 2, MIN_VISIBLE_PX));
 
-      // Nothing here holds focus yet — the first press is an entry, not a move.
-      if (!active || active === document.body || !container.contains(active)) {
-        return focusFirst();
-      }
+      // Undefined when nothing here holds focus, or it was scrolled out of view.
+      // The press is then an entry, not a move.
+      const origin = candidates.find(({ element }) => element === document.activeElement);
+      const sign = direction === 'down' ? 1 : direction === 'up' ? -1 : null;
 
-      const originRect = active.getBoundingClientRect();
-      const originCentre = centreOf(originRect);
+      let area = origin ? closestScroller(origin.element, container) : mainScroller(container);
+      for (;;) {
+        const region: HTMLElement = area ?? container;
+        const within = candidates.filter(
+          ({ element }) => element !== region && region.contains(element),
+        );
+        const target = origin ? nearest(origin, within, direction) : firstToRead(within);
 
-      let winner: Candidate | undefined;
-      let bestScore = Number.POSITIVE_INFINITY;
-
-      for (const candidate of collectCandidates()) {
-        if (candidate.element === active) continue;
-
-        const travel = travelTowards(originCentre, candidate.centre, direction);
-        if (travel < MIN_TRAVEL_PX) continue;
-
-        const score =
-          travel + crossAxisGap(originRect, candidate.rect, direction) * CROSS_AXIS_PENALTY;
-
-        if (score < bestScore) {
-          bestScore = score;
-          winner = candidate;
+        if (target) {
+          // `preventScroll` first, so the browser's own jump never fights the
+          // smooth scroll. `nearest` keeps an already-visible element still.
+          target.element.focus({ preventScroll: true });
+          if (closestScroller(target.element.parentElement, container)) {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.element.scrollIntoView({
+              behavior: reduceMotion ? 'auto' : 'smooth',
+              block: 'nearest',
+              inline: 'nearest',
+            });
+          }
+          if (origin) playSound('ting');
+          return true;
         }
+
+        // From a header button there is no scroll area around the focus, only the
+        // content below it.
+        const scrollable = area ?? (sign ? mainScroller(container, { overflowing: true }) : null);
+        if (sign && scrollable && canScroll(scrollable, sign)) {
+          stepScroll(scrollable, sign);
+          return true;
+        }
+
+        if (region === container) return false;
+        area = closestScroller(region.parentElement, container);
       }
-
-      if (!winner) return false;
-
-      revealAndFocus(winner.element);
-      playSound('ting');
-      return true;
     },
-    [enabled, containerRef, collectCandidates, focusFirst, revealAndFocus, playSound],
+    [enabled, containerRef, playSound],
   );
 
-  return { moveFocus, focusFirst };
+  return { moveFocus };
 };
