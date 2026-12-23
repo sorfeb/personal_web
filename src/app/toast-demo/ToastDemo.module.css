@@ -1,7 +1,10 @@
 .container {
-  min-height: 100vh;
+  /* The document does not scroll, so the page has to. */
+  box-sizing: border-box;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: 2rem;
   background: linear-gradient(135deg, #1a1d22 0%, #2a2d32 100%);
@@ -206,30 +209,6 @@
   background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
 }
 
-.button {
-  padding: 1rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: white;
-  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgb(59 130 246 / 30%);
-  width: 100%;
-}
-
-.button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgb(59 130 246 / 40%);
-}
-
-.button:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgb(59 130 246 / 30%);
-}
-
 .buttonDanger {
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   box-shadow: 0 4px 12px rgb(239 68 68 / 30%);
@@ -296,13 +275,6 @@
   color: rgb(255 255 255 / 95%);
 }
 
-.toastMeta {
-  display: flex;
-  gap: 1rem;
-  font-size: 0.85rem;
-  color: rgb(255 255 255 / 60%);
-}
-
 .toastType,
 .toastRing {
   display: flex;
@@ -340,33 +312,6 @@
 
 .dismissButton:active {
   transform: scale(0.95);
-}
-
-.emptyState {
-  text-align: center;
-  padding: 2rem;
-  color: rgb(255 255 255 / 50%);
-  font-style: italic;
-}
-
-/* Tips Section */
-.tips {
-  padding: 1.5rem;
-  background: rgb(245 158 11 / 10%);
-  border-radius: 12px;
-  border: 1px solid rgb(245 158 11 / 20%);
-  margin-top: 2rem;
-}
-
-.tips p {
-  margin: 0;
-  font-size: 0.95rem;
-  color: rgb(255 255 255 / 70%);
-  line-height: 1.6;
-}
-
-.tips strong {
-  color: rgb(255 255 255 / 90%);
 }
 
 .note {

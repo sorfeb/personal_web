@@ -1,0 +1,11 @@
+---
+name: Create a migration
+command: pnpm db:migrate --name {{name}}
+description: Create a migration from prisma/schema.prisma and apply it to the dev database.
+arguments:
+  - name: name
+    description: What changes, in snake_case
+    default_value: add_something
+tags:
+  - db
+  - prisma

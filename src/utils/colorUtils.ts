@@ -30,13 +30,3 @@ export const generateBookColor = (input: string): string => {
   }, 0);
   return BOOK_COLORS[Math.abs(hash) % BOOK_COLORS.length];
 };
-
-/**
- * Simple hash function for consistent color assignment
- */
-export const hashString = (str: string): number => {
-  return str.split('').reduce((a, b) => {
-    a = (a << 5) - a + b.charCodeAt(0);
-    return a & a;
-  }, 0);
-};

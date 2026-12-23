@@ -217,13 +217,6 @@ export interface YouTubeTrack extends BaseTrack {
 
 export type Track = AudioTrack | SpotifyEmbedTrack | YouTubeTrack;
 
-export interface Playlist {
-  id: string;
-  name: string;
-  tracks: Track[];
-  imageUrl?: string;
-}
-
 export interface WMPPlayerState {
   // Playback state
   isPlaying: boolean;
@@ -290,18 +283,4 @@ export type WMPPlayerAction =
 
 // WMP binding translation
 
-export interface WMPBinding {
-  type: 'property' | 'enabled';
-  path: string; // e.g., "player.currentmedia.duration"
-}
-
-export type WMPBindingValue = string | number | boolean | null;
-
 // Parsed skin cache
-
-export interface ParsedSkin {
-  definition: SkinDefinition;
-  assets: SkinAssets;
-  clickRegions: Map<string, ClickableRegion[]>; // buttongroup id -> regions
-  scriptBindings: Map<string, string>; // element id -> script/binding
-}

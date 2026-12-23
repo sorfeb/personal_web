@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useCallback, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import styles from './ScrollingMenu.module.css';
 import { useAudioManager } from '../../hooks/useAudioManager';
-import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useEventListener, useGamepadScope } from '@/hooks';
 import {
   bladeTabId,
   DASHBOARD_PANEL_ID,
   DASHBOARD_SCOPE_ID,
+  getFrontCard,
 } from '../../constants/dashboardNavigation';
 
 interface ScrollingMenuProps {
@@ -60,22 +61,18 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
     [selectedIndex, onSelectionChange, playSound, focusSelectedTab],
   );
 
-  const handleNavigateUp = useCallback(() => {
-    selectIndex(Math.max(selectedIndex - 1, 0), 'channelUp');
-  }, [selectedIndex, selectIndex]);
-
-  const handleNavigateDown = useCallback(() => {
-    selectIndex(Math.min(selectedIndex + 1, items.length - 1), 'channelDown');
-  }, [selectedIndex, items.length, selectIndex]);
-
-  // Keyboard navigation (ArrowUp/ArrowDown)
-  useKeyboardNavigation({
-    onUp: handleNavigateUp,
-    onDown: handleNavigateDown,
-    canGoUp: selectedIndex > 0,
-    canGoDown: selectedIndex < items.length - 1,
-    enabled: !disabled,
-  });
+  /**
+   * Keyboard and controller only. The new blade replaces every card, including a
+   * focused one, so focus goes to its front card. Inside the list it stays there.
+   */
+  const stepBlade = (newIndex: number, sound: 'channelUp' | 'channelDown') => {
+    if (newIndex < 0 || newIndex >= items.length) return;
+    flushSync(() => selectIndex(newIndex, sound));
+    if (listRef.current?.contains(document.activeElement)) return;
+    getFrontCard()?.focus({ preventScroll: true });
+  };
+  const handleNavigateUp = () => stepBlade(selectedIndex - 1, 'channelUp');
+  const handleNavigateDown = () => stepBlade(selectedIndex + 1, 'channelDown');
 
   /**
    * The blade list's half of the dashboard scope — the card stack contributes
@@ -84,6 +81,7 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
    */
   useGamepadScope({
     id: DASHBOARD_SCOPE_ID,
+    isScreen: true,
     enabled: !disabled,
     handlers: {
       up: handleNavigateUp,

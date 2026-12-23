@@ -229,25 +229,28 @@ test('phones never start the DOS emulator', async ({ page, isMobile }) => {
 });
 
 test('the media player opens on screen', async ({ page }) => {
+  // The player fetches YouTube's script. Never answer it: the player has to open
+  // without it, and the test must not depend on someone else's site.
+  await page.route(/youtube\.com/, () => {});
   await mockApi(page, {
     'audio.getCatalog': [
       { id: 't1', title: 'Test', artist: 'Test', url: '/assets/audio/ps2_ding.wav', duration: 1 },
     ],
     'audio.getYouTubePlaylist': [],
   });
-  await page.goto('/music');
+  await page.goto('/music', { waitUntil: 'domcontentloaded' });
   // The skin's canvas is wider than a phone and mostly transparent, so measure
   // the artwork itself, not the window around it.
   const face = page.locator('[class*="playerWindow"] [class*="subview"]').first();
   await expect(face).toBeVisible({ timeout: 15_000 });
-  await settle(page);
+  await page.waitForTimeout(500);
 
   const { x, width } = (await face.boundingBox())!;
   expect(x).toBeGreaterThanOrEqual(0);
   expect(x + width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('the Guide opens even when its data is slow', async ({ page }) => {
+test('the Guide opens even when its data is slow', async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
@@ -274,6 +277,19 @@ test('the Guide opens even when its data is slow', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 15_000 });
   await settle(page);
   expect(errors).toEqual([]);
+
+  // Avatars and side blades were once clickable divs, out of reach of the keyboard.
+  const avatar = page.getByRole('button', { name: 'Gamer picture 20001' });
+  await avatar.focus();
+  await page.keyboard.press('Enter');
+  await expect(avatar).toHaveAttribute('aria-pressed', 'true');
+  // Phones hide the side blades.
+  if (!isMobile) {
+    const blade = page.getByRole('button', { name: 'Theme', exact: true });
+    await blade.focus();
+    await page.keyboard.press('Enter');
+    await expect(blade).toBeHidden();
+  }
 
   // Second open reuses the loaded code.
   await page.keyboard.press('Escape');

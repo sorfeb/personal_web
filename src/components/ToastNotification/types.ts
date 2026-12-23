@@ -1,6 +1,5 @@
 export type RingColor = 'success' | 'info' | 'warning' | 'error' | 'default';
 export type ToastType = 'achievement' | 'system';
-export type AnimationPhase = 'entering' | 'badge-crossfade' | 'active' | 'exiting';
 
 /**
  * Configuration for the circular badge area

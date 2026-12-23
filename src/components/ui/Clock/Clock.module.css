@@ -4,21 +4,3 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   white-space: nowrap;
 }
-
-/* Additional styling variants */
-.clock.large {
-  font-size: 18px;
-}
-
-.clock.small {
-  font-size: 12px;
-}
-
-.clock.bright {
-  color: #fff;
-}
-
-.clock.xbox {
-  color: #0f0;
-  text-shadow: 0 0 5px rgb(0 255 0 / 30%);
-}

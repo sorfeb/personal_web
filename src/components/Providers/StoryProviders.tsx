@@ -18,7 +18,7 @@ import { AchievementProvider } from '../../context/AchievementContext';
  * tRPC calls fail harmlessly inside Storybook (no API routes) — queries fall
  * back to their guest/loading states.
  */
-export const StoryProviders: React.FC<{ children: ReactNode }> = ({ children }) => {
+const StoryProviders: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [queryClient] = useState(
     () =>
       new QueryClient({

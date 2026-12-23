@@ -81,8 +81,7 @@ disabled state and ARIA (`aria-pressed`, `aria-busy`, `aria-label` enforcement o
 hand-rolled `<button>` silently drops all four, and most buttons in this codebase are hand-rolled.
 Do not add to that number.
 
-Read `Button.tsx` for the current prop list rather than guessing at variant names. Note that
-`ui/index.ts` does not barrel every primitive; check the folder for the correct import path.
+Read `Button.tsx` for the current prop list rather than guessing at variant names. There is no `ui` barrel; import each primitive from its own folder.
 
 Controller glyphs are always Xbox glyphs (A/B/X/Y) regardless of connected hardware. The site is an
 Xbox replica; that premise wins.

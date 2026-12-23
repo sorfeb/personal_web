@@ -59,10 +59,13 @@ export const GAMEPAD_TIMING = {
   /**
    * Analogue stick threshold for *discrete* menu movement. Deliberately high:
    * a menu step is a yes/no decision, and a low threshold turns resting-thumb
-   * drift into phantom navigation. Analogue scrolling (Phase 3) uses its own,
-   * much smaller, threshold.
+   * drift into phantom navigation. Analogue scrolling uses its own, smaller one.
    */
   DEADZONE: 0.5,
+  /** Right-stick threshold: past a worn stick's drift, below a gentle push. */
+  SCROLL_DEADZONE: 0.2,
+  /** Right-stick speed at full deflection. */
+  SCROLL_PX_PER_SECOND: 1400,
   /**
    * Delayed Auto Shift — how long a direction must be held before it repeats.
    * Matched to the OS key-repeat feel so held D-pad and held arrow key agree.
@@ -71,14 +74,3 @@ export const GAMEPAD_TIMING = {
   /** Auto Repeat Rate — interval between repeats once DAS has elapsed. */
   REPEAT_INTERVAL_MS: 150,
 } as const;
-
-/**
- * Xbox glyph for each intent, for `ui/Button`'s `badge` prop and the on-screen
- * legend. Directional intents have no glyph — they are the stick and D-pad.
- */
-export const INTENT_GLYPH: Partial<Record<GamepadIntent, string>> = {
-  confirm: 'A',
-  back: 'B',
-  action: 'X',
-  alt: 'Y',
-};

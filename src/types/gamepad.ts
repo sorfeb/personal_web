@@ -41,29 +41,10 @@ export const REPEATABLE_INTENTS: readonly GamepadIntent[] = [
 
 /**
  * Handlers a scope may supply. Every intent is optional — a scope declares only
- * what it understands.
+ * what it understands. Return `false` for "nothing happened here": a `confirm`
+ * then clicks whatever holds focus, and a key keeps its browser default.
  */
-export type GamepadIntentHandlers = Partial<Record<GamepadIntent, () => void>>;
-
-/**
- * A registered region of the UI that can receive intents.
- *
- * Scopes form a stack and only the **topmost** one receives intents. There is
- * no fall-through: a modal that handles `up`/`down` but not `left` must swallow
- * `left` rather than let the dashboard behind it steer. This is exactly the
- * property the old `document.querySelector('[role="dialog"]')` guard was
- * approximating.
- */
-export interface GamepadScope {
-  /** Stable identifier, used for debugging and for stack removal. */
-  id: string;
-  handlers: GamepadIntentHandlers;
-  /**
-   * When this scope is popped, return focus to whatever held it when the scope
-   * was pushed. Modals want this; a long-lived page scope does not.
-   */
-  restoreFocusOnPop?: boolean;
-}
+export type GamepadIntentHandlers = Partial<Record<GamepadIntent, () => boolean | void>>;
 
 /** Which device last produced input. Mirrored onto `<html data-input>`. */
 export type InputMode = 'pointer' | 'gamepad';

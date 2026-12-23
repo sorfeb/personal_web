@@ -6,7 +6,7 @@ import type {
   AnimationLayerId,
   AnimationLayerState,
 } from '../components/Background/types';
-import { backgrounds, getBackgroundById, getDefaultBackground } from '../data/backgrounds';
+import { getBackgroundById, getDefaultBackground } from '../data/backgrounds';
 import { useMountEffect } from '../hooks';
 
 /**
@@ -223,4 +223,4 @@ export const useBackground = (): BackgroundContextType => {
 };
 
 // Re-export for convenience
-export { backgrounds, getBackgroundById, getDefaultBackground };
+export { getBackgroundById, getDefaultBackground };

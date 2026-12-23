@@ -1,6 +1,6 @@
 ---
 name: Dev server
-command: npm run dev
+command: pnpm dev
 description: Start the Next.js dev server with Turbopack on port 3000.
 tags:
   - dev

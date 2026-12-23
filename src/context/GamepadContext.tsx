@@ -6,8 +6,11 @@ import React, { createContext, useCallback, useContext, useRef, useState } from 
 // would leave these bindings undefined at module-init time.
 import { useGamepad } from '@/hooks/useGamepad';
 import { useEventListener } from '@/hooks/useEventListener';
+import { useKeyboardIntents } from '@/hooks/useKeyboardIntents';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { useIsMobile } from '@/utils/responsiveUtils';
+import { closestScroller, mainScroller, overflows } from '@/utils/scrollArea';
+import { GAMEPAD_AXIS, GAMEPAD_TIMING } from '@/constants/gamepadMap';
 import type {
   GamepadIntent,
   GamepadIntentHandlers,
@@ -22,6 +25,7 @@ import type {
  */
 interface ScopeContribution {
   getHandlers: () => GamepadIntentHandlers;
+  getContainer?: () => HTMLElement | null;
 }
 
 /**
@@ -36,6 +40,7 @@ interface ScopeContribution {
  */
 interface RegisteredScope {
   id: string;
+  isScreen: boolean;
   contributions: ScopeContribution[];
   restoreFocusOnPop: boolean;
   previousFocus: HTMLElement | null;
@@ -44,6 +49,9 @@ interface RegisteredScope {
 export interface GamepadScopeRegistration {
   id: string;
   getHandlers: () => GamepadIntentHandlers;
+  /** The region the right stick may scroll. */
+  getContainer?: () => HTMLElement | null;
+  isScreen?: boolean;
   restoreFocusOnPop?: boolean;
 }
 
@@ -72,26 +80,45 @@ const GamepadContext = createContext<GamepadContextValue | undefined>(undefined)
  * `useEventListener` re-subscribes whenever it changes. */
 const PASSIVE: AddEventListenerOptions = { passive: true };
 
+/** A frame longer than this is a stall, and must not turn into a leap. */
+const MAX_FRAME_MS = 50;
+
+/**
+ * What the right stick scrolls: the area around the focus, or else the main one
+ * of the topmost scope. A scope without a container can only offer the former,
+ * and only once focus is its own rather than left over from the screen below.
+ */
+const findScrollArea = (scope: RegisteredScope | undefined): HTMLElement | null => {
+  if (!scope) return null;
+  const container = scope.contributions
+    .map(({ getContainer }) => getContainer?.())
+    .find((element) => element);
+  const active = document.activeElement;
+  if (!container && active === scope.previousFocus) return null;
+
+  const root = container ?? document.body;
+  let area = closestScroller(active, root);
+  while (area && !overflows(area)) {
+    area = area === root ? null : closestScroller(area.parentElement, root);
+  }
+  return area ?? (container ? mainScroller(container, { overflowing: true }) : null);
+};
+
 /**
  * Single input router for the whole site.
  *
  * Scopes form a stack and only the **topmost** receives intents — there is no
  * fall-through between scopes. A modal that understands `up`/`down` but not
  * `left` swallows `left` rather than letting the dashboard behind it steer.
- * That is the property `useKeyboardNavigation`'s
- * `document.querySelector('[role="dialog"]')` guard was approximating; Phase 3
- * migrates keyboard input onto this same stack and deletes the sniff.
- *
- * Phase 2 is additive by construction: remove this provider from `layout.tsx`
- * and the entire feature is gone.
+ * The controller and the keyboard both arrive here, as the same intents.
  */
 export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [inputMode, setInputMode] = useState<InputMode>('pointer');
 
-  // Gamepad support is desktop-layout only, matching the existing
-  // `enabled: !isMobile` gate on keyboard navigation. The provider still mounts
-  // on mobile so consumers can call `useGamepadScope` unconditionally — it just
-  // never starts a poll loop, and registered scopes sit inert.
+  // Gamepad support is desktop-layout only. The provider still mounts on mobile
+  // so consumers can call `useGamepadScope` unconditionally — it just never
+  // starts a poll loop. The keyboard is not gated: a zoomed-in desktop window is
+  // narrow too.
   const isMobile = useIsMobile();
   const enabled = !isMobile;
 
@@ -128,19 +155,28 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const registerScope = useCallback((scope: GamepadScopeRegistration) => {
-    const contribution: ScopeContribution = { getHandlers: scope.getHandlers };
+    const contribution: ScopeContribution = {
+      getHandlers: scope.getHandlers,
+      getContainer: scope.getContainer,
+    };
 
     let entry = scopesRef.current.find((candidate) => candidate.id === scope.id);
 
     if (!entry) {
       entry = {
         id: scope.id,
+        isScreen: scope.isScreen ?? false,
         contributions: [],
         restoreFocusOnPop: scope.restoreFocusOnPop ?? false,
         previousFocus:
           typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null),
       };
-      scopesRef.current.push(entry);
+      // The media player outlives the page it was opened on. The next screen goes
+      // under it, or that screen would answer for a window it is covered by.
+      const firstOverlay = scopesRef.current.findIndex((candidate) => !candidate.isScreen);
+      const position =
+        entry.isScreen && firstOverlay !== -1 ? firstOverlay : scopesRef.current.length;
+      scopesRef.current.splice(position, 0, entry);
     } else if (scope.restoreFocusOnPop) {
       /*
        * Contributions merge, so the entry's config must not depend on which
@@ -186,12 +222,13 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [],
   );
 
-  const dispatchIntent = useCallback((intent: GamepadIntent) => {
+  /** @returns whether anything acted on it. */
+  const dispatchIntent = useCallback((intent: GamepadIntent): boolean => {
     const top = scopesRef.current[scopesRef.current.length - 1];
 
     // Search contributions newest-first so the most recently mounted component
     // wins when two contribute the same intent.
-    let handler: (() => void) | undefined;
+    let handler: (() => boolean | void) | undefined;
     for (let i = (top?.contributions.length ?? 0) - 1; i >= 0; i--) {
       handler = top?.contributions[i].getHandlers()[intent];
       if (handler) break;
@@ -199,26 +236,68 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     intentListenersRef.current.forEach((listener) => listener(intent, top?.id ?? null));
 
-    if (handler) {
-      handler();
-      return;
-    }
+    if (handler && handler() !== false) return true;
 
     // The one provider-level default. `confirm` activating whatever holds focus
     // is universal, and DOM focus is already the single source of truth for
     // selection — so A works everywhere without every scope re-declaring it.
-    if (intent !== 'confirm') return;
+    if (intent !== 'confirm') return false;
     const active = document.activeElement as HTMLElement | null;
-    if (active && active !== document.body) active.click();
+    if (!active || active === document.body) return false;
+    active.click();
+    return true;
   }, []);
+
+  useKeyboardIntents(dispatchIntent);
 
   const handleActivity = useCallback(() => {
     applyInputMode('gamepad');
   }, [applyInputMode]);
 
-  const handleFrame = useCallback((snapshot: GamepadSnapshot) => {
-    frameListenersRef.current.forEach((listener) => listener(snapshot));
-  }, []);
+  /** The area being scrolled. `top` keeps the fraction that `scrollTop` drops. */
+  const stickScrollRef = useRef<{ area: HTMLElement | null; top: number; at: number } | null>(null);
+
+  const scrollWithStick = useCallback(
+    (snapshot: GamepadSnapshot) => {
+      const push = snapshot.axes[GAMEPAD_AXIS.RIGHT_Y] ?? 0;
+      const { SCROLL_DEADZONE, SCROLL_PX_PER_SECOND } = GAMEPAD_TIMING;
+      if (Math.abs(push) < SCROLL_DEADZONE) {
+        stickScrollRef.current = null;
+        return;
+      }
+      applyInputMode('gamepad');
+
+      const now = performance.now();
+      const held = stickScrollRef.current;
+      // Looked up once per push, not once per frame.
+      const area = held ? held.area : findScrollArea(scopesRef.current.at(-1));
+      if (!area) {
+        stickScrollRef.current = { area, top: 0, at: now };
+        return;
+      }
+
+      const speed = Math.sign(push) * ((Math.abs(push) - SCROLL_DEADZONE) / (1 - SCROLL_DEADZONE));
+      const elapsed = held ? Math.min(now - held.at, MAX_FRAME_MS) : 0;
+      const top = Math.min(
+        Math.max(
+          (held?.top ?? area.scrollTop) + (speed * SCROLL_PX_PER_SECOND * elapsed) / 1000,
+          0,
+        ),
+        area.scrollHeight - area.clientHeight,
+      );
+      area.scrollTo({ top, behavior: 'instant' });
+      stickScrollRef.current = { area, top, at: now };
+    },
+    [applyInputMode],
+  );
+
+  const handleFrame = useCallback(
+    (snapshot: GamepadSnapshot) => {
+      frameListenersRef.current.forEach((listener) => listener(snapshot));
+      scrollWithStick(snapshot);
+    },
+    [scrollWithStick],
+  );
 
   const { connected } = useGamepad({
     enabled,

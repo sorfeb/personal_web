@@ -122,14 +122,6 @@ export interface BladeTabProps {
 // PROFILE MODAL TYPES
 // ============================================
 
-/** Props for the ProfileModal component */
-export interface ProfileModalProps {
-  /** Whether the modal is open */
-  isOpen: boolean;
-  /** Callback to close the modal */
-  onClose: () => void;
-}
-
 // ============================================
 // BLADE PAGE CONTENT TYPES
 // ============================================
@@ -155,11 +147,4 @@ export interface ProfilePageProps {
   avatars: Avatar[];
   selectedAvatar: string | null;
   onAvatarSelect: (avatarId: string) => void;
-}
-
-/** Theme option data */
-export interface ThemeOption {
-  id: string;
-  name: string;
-  color: string;
 }

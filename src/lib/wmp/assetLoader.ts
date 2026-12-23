@@ -293,73 +293,6 @@ export async function loadMappingImage(skinPath: string, filename: string): Prom
 }
 
 /**
- * Process an image with transparency color
- * Creates a new image with transparent pixels where the color matches
- * @param imageSrc - Source image URL
- * @param transparencyColor - Hex color to make transparent (e.g., "#FF00FF")
- * @returns Data URL of processed image
- */
-export async function applyTransparency(
-  imageSrc: string,
-  transparencyColor: string,
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        reject(new Error('Failed to get 2D context'));
-        return;
-      }
-
-      // Draw image
-      ctx.drawImage(img, 0, 0);
-
-      // Get pixel data
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-
-      // Parse transparency color
-      const rgb = hexToRgb(transparencyColor);
-      if (!rgb) {
-        reject(new Error(`Invalid transparency color: ${transparencyColor}`));
-        return;
-      }
-
-      // Replace matching pixels with transparent
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-
-        // Check if pixel matches transparency color (with small tolerance)
-        if (Math.abs(r - rgb.r) <= 5 && Math.abs(g - rgb.g) <= 5 && Math.abs(b - rgb.b) <= 5) {
-          data[i + 3] = 0; // Set alpha to 0 (transparent)
-        }
-      }
-
-      // Put modified data back
-      ctx.putImageData(imageData, 0, 0);
-
-      // Export as data URL
-      resolve(canvas.toDataURL('image/png'));
-    };
-
-    img.onerror = () => {
-      reject(new Error(`Failed to load image: ${imageSrc}`));
-    };
-
-    img.src = imageSrc;
-  });
-}
-
-/**
  * Convert hex color to RGB
  * @param hex - Hex color string (e.g., "#FF00FF" or "FF00FF")
  * @returns RGB object or null if invalid
@@ -380,29 +313,6 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
     g: (bigint >> 8) & 255,
     b: bigint & 255,
   };
-}
-
-/**
- * Preload an image to ensure it's cached
- * @param src - Image source URL
- * @returns Promise that resolves when image is loaded
- */
-export function preloadImage(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve();
-    img.onerror = () => reject(new Error(`Failed to preload: ${src}`));
-    img.src = src;
-  });
-}
-
-/**
- * Batch preload multiple images
- * @param sources - Array of image URLs
- * @returns Promise that resolves when all images are loaded
- */
-export async function preloadImages(sources: string[]): Promise<void> {
-  await Promise.all(sources.map(preloadImage));
 }
 
 /**

@@ -103,10 +103,6 @@
     drop-shadow(0 1px 3px rgb(0 0 0 / 50%));
 }
 
-.xboxIcon {
-  filter: brightness(0.8);
-}
-
 .title {
   font-size: 18px;
   font-weight: 600;
@@ -119,157 +115,6 @@
   color: #ccc;
 }
 
-.content {
-  display: flex;
-  flex: 1;
-  padding: 24px;
-  gap: 24px;
-  overflow: hidden;
-  min-height: 0;
-}
-
-.avatarGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  flex: 1;
-  max-height: 400px;
-  overflow: hidden auto;
-  padding-right: 8px;
-  width: 100%;
-  box-sizing: border-box;
-  min-width: 0;
-}
-
-.avatarOption {
-  background: #333;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  padding: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.avatarOption:hover {
-  border-color: #666;
-  background: #404040;
-}
-
-.avatarOption.selected {
-  border-color: #0f0;
-  background: #040;
-  box-shadow: 0 0 10px rgb(0 255 0 / 30%);
-}
-
-.avatarImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
-.previewPanel {
-  background: linear-gradient(135deg, #404040 0%, #333 100%);
-  border-radius: 8px;
-  padding: 20px;
-  width: 280px;
-  min-width: 280px;
-  max-width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  flex-shrink: 0;
-}
-
-.profilePreview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.previewAvatar {
-  background: #222;
-  border: 2px solid #666;
-  border-radius: 8px;
-  padding: 8px;
-  position: relative;
-  width: 112px;
-  height: 112px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.avatarPlaceholder {
-  position: absolute;
-  width: 96px;
-  height: 96px;
-  background: #333;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #666;
-  font-size: 14px;
-}
-
-.imageWrapper {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  z-index: 1;
-}
-
-.previewImage {
-  border-radius: 4px;
-}
-
-.profileInfo {
-  text-align: center;
-  width: 100%;
-}
-
-.profileName {
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0 0 12px;
-  color: #fff;
-}
-
-.statsRow {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.statLabel {
-  font-size: 14px;
-  color: #ccc;
-}
-
-.statValue {
-  font-size: 14px;
-  font-weight: 600;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .externalFooter {
   display: flex;
   justify-content: left;
@@ -278,10 +123,6 @@
   background: transparent;
   width: 90%;
   max-width: 900px;
-}
-
-.gamerscoreIcon {
-  filter: brightness(1.2);
 }
 
 .controlButton {
@@ -362,11 +203,6 @@
   transform: scale(1.1);
 }
 
-.logoutIcon {
-  background: #f00;
-  color: #000;
-}
-
 .buttonText {
   font-size: 14px;
   color: #fff;
@@ -388,22 +224,5 @@
   .externalFooter {
     width: 95%;
     padding: var(--spacing-3) var(--spacing-4);
-  }
-
-  .content {
-    flex-direction: column;
-    padding: var(--spacing-4);
-    gap: var(--spacing-4);
-  }
-
-  .avatarGrid {
-    grid-template-columns: repeat(3, 1fr);
-    max-height: 200px;
-  }
-
-  .previewPanel {
-    width: 100%;
-    min-width: unset;
-    max-width: unset;
   }
 }

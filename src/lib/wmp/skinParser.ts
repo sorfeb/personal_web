@@ -12,14 +12,8 @@
  * other skin uses is a table row rather than a new branch.
  */
 
-import type {
-  SkinDefinition,
-  SkinElement,
-  SkinElementType,
-  SkinTheme,
-  SkinView,
-} from '@/types/wmp';
-import { ATTRIBUTE_SCHEMA, ELEMENT_TAGS, specFor, type Coercion } from './attributeSchema';
+import type { SkinDefinition, SkinElement, SkinTheme, SkinView } from '@/types/wmp';
+import { ELEMENT_TAGS, specFor, type Coercion } from './attributeSchema';
 import { parseAttributeExpression } from './expression';
 import { fetchSkinText } from './skinSource';
 import { parseWmsDocument, findFirst, type WmsNode } from './wmsDocument';
@@ -220,21 +214,6 @@ export function findElementById(skinDef: SkinDefinition, id: string): SkinElemen
   return search(skinDef.view.elements);
 }
 
-/** Every element of a given type, depth-first. */
-export function getElementsByType(skinDef: SkinDefinition, type: SkinElementType): SkinElement[] {
-  const results: SkinElement[] = [];
-
-  function search(elements: SkinElement[]): void {
-    for (const element of elements) {
-      if (element.type === type) results.push(element);
-      if (element.children) search(element.children);
-    }
-  }
-
-  search(skinDef.view.elements);
-  return results;
-}
-
 /** Walk every element in a view, depth-first. */
 export function walkElements(elements: SkinElement[], visit: (element: SkinElement) => void): void {
   for (const element of elements) {
@@ -244,4 +223,3 @@ export function walkElements(elements: SkinElement[], visit: (element: SkinEleme
 }
 
 /** Re-exported so callers do not need to know about the schema module. */
-export { ATTRIBUTE_SCHEMA };
