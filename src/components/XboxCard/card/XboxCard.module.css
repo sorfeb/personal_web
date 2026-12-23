@@ -37,14 +37,17 @@
 /* Keyboard and gamepad selection gets the same treatment as hover — the card is
    driven by focus, so focus must look like the primary state, not an afterthought. */
 .card:hover,
-.card:focus-visible {
+.card:focus-visible,
+:global(html[data-input='gamepad']) .card:focus {
   transform: translateY(-5px) scale(1.03);
   box-shadow: var(--shadow-md), var(--shadow-inset-medium);
   background: var(--gradient-card-hover);
 }
 
-.card:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+/* White, not the usual green: the cards and the default wallpaper are green. */
+.card:focus-visible,
+:global(html[data-input='gamepad']) .card:focus {
+  outline: 3px solid var(--color-text-primary);
   outline-offset: var(--focus-ring-offset);
 }
 
@@ -217,7 +220,8 @@
   }
 
   .card:hover,
-  .card:focus-visible {
+  .card:focus-visible,
+  :global(html[data-input='gamepad']) .card:focus {
     transform: none;
   }
 
