@@ -186,12 +186,13 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [],
   );
 
-  const dispatchIntent = useCallback((intent: GamepadIntent) => {
+  /** @returns whether anything acted on it. */
+  const dispatchIntent = useCallback((intent: GamepadIntent): boolean => {
     const top = scopesRef.current[scopesRef.current.length - 1];
 
     // Search contributions newest-first so the most recently mounted component
     // wins when two contribute the same intent.
-    let handler: (() => void) | undefined;
+    let handler: (() => boolean | void) | undefined;
     for (let i = (top?.contributions.length ?? 0) - 1; i >= 0; i--) {
       handler = top?.contributions[i].getHandlers()[intent];
       if (handler) break;
@@ -199,17 +200,16 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     intentListenersRef.current.forEach((listener) => listener(intent, top?.id ?? null));
 
-    if (handler) {
-      handler();
-      return;
-    }
+    if (handler && handler() !== false) return true;
 
     // The one provider-level default. `confirm` activating whatever holds focus
     // is universal, and DOM focus is already the single source of truth for
     // selection — so A works everywhere without every scope re-declaring it.
-    if (intent !== 'confirm') return;
+    if (intent !== 'confirm') return false;
     const active = document.activeElement as HTMLElement | null;
-    if (active && active !== document.body) active.click();
+    if (!active || active === document.body) return false;
+    active.click();
+    return true;
   }, []);
 
   const handleActivity = useCallback(() => {

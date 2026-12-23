@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useToast } from '../../hooks/useToast';
 import { useAchievements } from '../../hooks/useAchievements';
+import { useGamepadScope } from '../../hooks/useGamepadScope';
+import { DASHBOARD_SCOPE_ID } from '../../constants/dashboardNavigation';
 import { createSystemToast } from '../../utils/toastUtils';
 import { trpc } from '../../utils/trpc';
 
@@ -77,8 +79,16 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
     }
   }, [profile?.avatar, overrideAvatar]);
 
-  const playSelectSound = () => playSound('click');
   const playHoverSound = () => playSound('owawa');
+
+  const handleClick = () => {
+    playSound('click');
+    onClick?.();
+  };
+
+  // The D-pad belongs to the blades and cards, so it never lands here. Start is
+  // the controller's way into the Guide; the real Guide button is out of reach.
+  useGamepadScope({ id: DASHBOARD_SCOPE_ID, handlers: { start: handleClick } });
 
   const { localGamerscore } = useAchievements();
 
@@ -103,10 +113,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
       type="button"
       className={`${styles.card} ${isLoading ? styles['card--loading'] : ''}`}
       aria-label={displayName ? `Open profile for ${displayName}` : 'Open profile'}
-      onClick={() => {
-        playSelectSound();
-        onClick?.();
-      }}
+      onClick={handleClick}
       onMouseEnter={playHoverSound}
       onFocus={playHoverSound}
     >

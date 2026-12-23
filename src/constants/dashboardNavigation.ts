@@ -26,3 +26,10 @@ export const DASHBOARD_SCOPE_ID = 'dashboard';
  * XboxDashboard.module.css draws it; this copy only switches off left/right input.
  */
 export const CARD_GRID_QUERY = '(width <= 768px) and (height > 500px)';
+
+/**
+ * The link of the card at the front of the stack. The blades and the cards both
+ * need it, and only one of them renders it.
+ */
+export const getFrontCard = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>(`#${DASHBOARD_PANEL_ID} [data-front] a`);
