@@ -37,7 +37,19 @@ const findUnreachable = (page: Page) =>
             break;
           }
         }
+        // Cut off above or below, with nothing in between that could scroll it back.
         if (parent.overflowY === 'auto' || parent.overflowY === 'scroll') canScrollY = true;
+        else if (
+          parent.overflowY !== 'visible' &&
+          !canScrollY &&
+          node !== document.body &&
+          node !== document.documentElement
+        ) {
+          if (box.bottom > area.bottom + SLACK || box.top < area.top - SLACK) {
+            problems.push(`clipped vertically: ${describe(el)}`);
+            break;
+          }
+        }
       }
 
       const { clientWidth, clientHeight } = document.documentElement;
@@ -93,6 +105,20 @@ test.describe('nothing is cut off', () => {
       expect(await findUnreachable(page)).toEqual([]);
     });
   }
+});
+
+test('/projects scrolls to the last project with the mouse wheel', async ({ page }) => {
+  await page.goto('/projects');
+  await settle(page);
+
+  // The last line of the last card.
+  const end = page.getByText('Technologies:').last().locator('..');
+  await expect(end).not.toBeInViewport();
+
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.wheel(0, 10_000);
+  await expect(end).toBeInViewport({ ratio: 1 });
 });
 
 // Its loading state always fits; the page only fills up once Spotify answers.
