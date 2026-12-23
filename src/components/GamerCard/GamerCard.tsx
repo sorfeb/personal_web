@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useNavigationSound } from '../../hooks/useNavigationSound';
-import { useEventListener, useMountEffect, useScrollSpy } from '@/hooks';
+import { useEventListener, useGamepadScope, useMountEffect, useScrollSpy } from '@/hooks';
 import { useAchievements } from '../../hooks/useAchievements';
 import { useToast, createSystemToast } from '../ToastNotification';
 import { Clock } from '../ui/Clock/Clock';
@@ -93,7 +93,7 @@ const GamerCard: React.FC = () => {
   };
 
   // Console-style keyboard control (desktop): ↑/↓ move the selection
-  // bar, Enter activates, Escape backs out to the dashboard.
+  // bar, Enter activates.
   const handleKeyDown = (event: KeyboardEvent) => {
     if (window.innerWidth <= 768) return;
 
@@ -108,13 +108,13 @@ const GamerCard: React.FC = () => {
       const target = event.target as HTMLElement | null;
       if (target?.closest('button, a, input')) return;
       activateItem(MENU_ITEMS[cursorIndex]);
-    } else if (event.key === 'Escape') {
-      handleBack();
     }
   };
 
   // oxlint-disable-next-line personal-web/no-keydown-listener -- goes away when the keyboard joins the input router
   useEventListener(typeof window === 'undefined' ? null : window, 'keydown', handleKeyDown);
+
+  useGamepadScope({ id: 'gamercard', isScreen: true, handlers: { back: handleBack } });
 
   const sectionClass = (id: SectionId) =>
     `${styles.section} ${activeSection === id ? styles.sectionActive : ''}`;

@@ -91,6 +91,7 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
    */
   useGamepadScope({
     id: DASHBOARD_SCOPE_ID,
+    isScreen: true,
     enabled: !disabled,
     handlers: {
       up: handleNavigateUp,

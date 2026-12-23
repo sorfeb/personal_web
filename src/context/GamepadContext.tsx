@@ -6,6 +6,7 @@ import React, { createContext, useCallback, useContext, useRef, useState } from 
 // would leave these bindings undefined at module-init time.
 import { useGamepad } from '@/hooks/useGamepad';
 import { useEventListener } from '@/hooks/useEventListener';
+import { useKeyboardIntents } from '@/hooks/useKeyboardIntents';
 import { useMountEffect } from '@/hooks/useMountEffect';
 import { useIsMobile } from '@/utils/responsiveUtils';
 import type {
@@ -36,6 +37,7 @@ interface ScopeContribution {
  */
 interface RegisteredScope {
   id: string;
+  isScreen: boolean;
   contributions: ScopeContribution[];
   restoreFocusOnPop: boolean;
   previousFocus: HTMLElement | null;
@@ -44,6 +46,7 @@ interface RegisteredScope {
 export interface GamepadScopeRegistration {
   id: string;
   getHandlers: () => GamepadIntentHandlers;
+  isScreen?: boolean;
   restoreFocusOnPop?: boolean;
 }
 
@@ -135,12 +138,18 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!entry) {
       entry = {
         id: scope.id,
+        isScreen: scope.isScreen ?? false,
         contributions: [],
         restoreFocusOnPop: scope.restoreFocusOnPop ?? false,
         previousFocus:
           typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null),
       };
-      scopesRef.current.push(entry);
+      // The media player outlives the page it was opened on. The next screen goes
+      // under it, or that screen would answer for a window it is covered by.
+      const firstOverlay = scopesRef.current.findIndex((candidate) => !candidate.isScreen);
+      const position =
+        entry.isScreen && firstOverlay !== -1 ? firstOverlay : scopesRef.current.length;
+      scopesRef.current.splice(position, 0, entry);
     } else if (scope.restoreFocusOnPop) {
       /*
        * Contributions merge, so the entry's config must not depend on which
@@ -211,6 +220,8 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
     active.click();
     return true;
   }, []);
+
+  useKeyboardIntents(dispatchIntent);
 
   const handleActivity = useCallback(() => {
     applyInputMode('gamepad');

@@ -81,6 +81,7 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
   // pushes its own scope on top of this one, which silences it without being told.
   useGamepadScope({
     id: DASHBOARD_SCOPE_ID,
+    isScreen: true,
     enabled: !isGrid,
     handlers: {
       left: stepLeft,

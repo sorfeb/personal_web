@@ -85,6 +85,8 @@ export const useBodyScrollLock = (isLocked: boolean, onEscape?: () => void) => {
     const preventKeyScroll = (e: KeyboardEvent) => {
       // Handle Escape key
       if (e.key === 'Escape' && onEscape) {
+        // Claims the key, so the input router does not send a second `back`.
+        e.preventDefault();
         onEscape();
         return;
       }

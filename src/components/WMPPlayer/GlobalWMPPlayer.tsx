@@ -30,7 +30,7 @@ import styles from './GlobalWMPPlayer.module.css';
  * - Close button (pauses music per user preference)
  * - Position persistence via context/localStorage
  * - Portal rendering for global availability
- * - Keyboard shortcuts (Esc to close)
+ * - Escape and B close it
  */
 const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   const {
@@ -102,17 +102,6 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
     const constrained = constrainPosition(position);
     if (constrained.x !== position.x || constrained.y !== position.y) {
       setPosition(constrained);
-    }
-  });
-
-  // Keyboard shortcuts: Esc closes the player when visible.
-  // Conditional binding here is the poor-man's scope stack the real one below
-  // replaces; Phase 3d removes this listener once keyboard joins the router.
-  // oxlint-disable-next-line personal-web/no-keydown-listener -- goes away when the keyboard joins the input router
-  useEventListener(isVisible ? win : null, 'keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      hidePlayer();
     }
   });
 

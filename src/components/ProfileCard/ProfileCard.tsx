@@ -88,7 +88,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
 
   // The D-pad belongs to the blades and cards, so it never lands here. Start is
   // the controller's way into the Guide; the real Guide button is out of reach.
-  useGamepadScope({ id: DASHBOARD_SCOPE_ID, handlers: { start: handleClick } });
+  useGamepadScope({ id: DASHBOARD_SCOPE_ID, isScreen: true, handlers: { start: handleClick } });
 
   const { localGamerscore } = useAchievements();
 

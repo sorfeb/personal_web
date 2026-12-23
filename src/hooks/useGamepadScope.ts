@@ -10,6 +10,11 @@ interface UseGamepadScopeProps {
   /** Skip registration entirely (e.g. the mobile layout). */
   enabled?: boolean;
   /**
+   * This scope is a whole screen, not something opened on top of one. Screens
+   * always sit below overlays, whichever mounted last.
+   */
+  isScreen?: boolean;
+  /**
    * Hand focus back to whatever held it when this scope was pushed. Modals want
    * this; a long-lived page scope does not.
    */
@@ -37,6 +42,7 @@ export const useGamepadScope = ({
   id,
   handlers,
   enabled = true,
+  isScreen = false,
   restoreFocusOnPop = false,
 }: UseGamepadScopeProps) => {
   const { registerScope } = useGamepadContext();
@@ -48,6 +54,6 @@ export const useGamepadScope = ({
 
   useEffect(() => {
     if (!enabled) return;
-    return registerScope({ id, getHandlers, restoreFocusOnPop });
-  }, [enabled, id, restoreFocusOnPop, registerScope, getHandlers]);
+    return registerScope({ id, getHandlers, isScreen, restoreFocusOnPop });
+  }, [enabled, id, isScreen, restoreFocusOnPop, registerScope, getHandlers]);
 };
