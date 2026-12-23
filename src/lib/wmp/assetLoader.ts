@@ -15,6 +15,12 @@ const DEFAULT_COLOR_KEY = '#FF00FF';
 /** Formats that carry their own alpha, so blanket colour-keying would be wrong. */
 const ALPHA_CAPABLE = /\.(png|gif)$/i;
 
+/** Paints one colour key instead of leaving it clear. */
+interface Backdrop {
+  key: string;
+  color: string;
+}
+
 /**
  * Load all assets for a skin
  * @param skinPath - Base path to the skin folder (e.g., "/assets/skins/headspace")
@@ -31,15 +37,21 @@ export async function loadSkinAssets(
   // Collect all unique image filenames from every view in the skin
   const imageKeys = new Map<string, Set<string>>();
   const mappingFiles = new Set<string>();
+  const backdrops = new Map<string, Backdrop>();
 
   for (const view of skinDef.views) {
-    collectImageFiles(view.elements, imageKeys, mappingFiles, []);
+    collectImageFiles(view.elements, imageKeys, mappingFiles, backdrops, []);
   }
 
   // Load all regular images
   const imagePromises = Array.from(imageKeys).map(async ([filename, declared]) => {
     try {
-      const imageInfo = await loadImage(skinPath, filename, colorKeysFor(filename, declared));
+      const imageInfo = await loadImage(
+        skinPath,
+        filename,
+        colorKeysFor(filename, declared),
+        backdrops.get(filename),
+      );
       images.set(filename, imageInfo);
     } catch (error) {
       console.warn(`Failed to load image ${filename}:`, error);
@@ -89,6 +101,7 @@ function collectImageFiles(
   elements: SkinElement[],
   imageKeys: Map<string, Set<string>>,
   mappingFiles: Set<string>,
+  backdrops: Map<string, Backdrop>,
   inheritedKeys: string[],
 ): void {
   for (const element of elements) {
@@ -117,12 +130,25 @@ function collectImageFiles(
         imageKeys.set(filename, existing);
       }
 
+      /*
+       * `clippingColor` cuts the element's outline, its backgroundColor
+       * included. CSS would fill the whole box, so the backgroundColor goes
+       * into the bitmap, where `transparencyColor` lets it show.
+       */
+      const { backgroundColor, transparencyColor, clippingColor } = element.colors ?? {};
+      if (images.background && clippingColor && transparencyColor && backgroundColor) {
+        backdrops.set(images.background, {
+          key: transparencyColor.toUpperCase(),
+          color: backgroundColor,
+        });
+      }
+
       // Mapping images are read as pixel data, never colour-keyed.
       if (images.mapping) mappingFiles.add(images.mapping);
     }
 
     if (element.children && element.children.length > 0) {
-      collectImageFiles(element.children, imageKeys, mappingFiles, keys);
+      collectImageFiles(element.children, imageKeys, mappingFiles, backdrops, keys);
     }
   }
 }
@@ -134,12 +160,14 @@ function collectImageFiles(
  * @param filename - Image filename
  * @param colorKeys - Hex colours to punch to alpha 0. Empty leaves the image
  *   untouched, which is what alpha-carrying formats want.
+ * @param backdrop - A key to paint over rather than punch out
  * @returns Object with URL and dimensions
  */
 export async function loadImage(
   skinPath: string,
   filename: string,
   colorKeys: string[] = [DEFAULT_COLOR_KEY],
+  backdrop?: Backdrop,
 ): Promise<{ url: string; width: number; height: number }> {
   const fullPath = `${skinPath}/${filename}`;
 
@@ -173,9 +201,11 @@ export async function loadImage(
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imageData.data;
 
-        const targets = colorKeys
-          .map(hexToRgb)
-          .filter((rgb): rgb is { r: number; g: number; b: number } => rgb !== null);
+        const targets = colorKeys.flatMap((key) => {
+          const rgb = hexToRgb(key);
+          const fill = backdrop?.key === key ? hexToRgb(backdrop.color) : null;
+          return rgb ? [{ ...rgb, fill }] : [];
+        });
 
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
@@ -183,14 +213,18 @@ export async function loadImage(
           const b = data[i + 2];
 
           // Small tolerance absorbs the rounding older encoders introduced.
-          const keyed = targets.some(
+          const keyed = targets.find(
             (target) =>
               Math.abs(r - target.r) <= 5 &&
               Math.abs(g - target.g) <= 5 &&
               Math.abs(b - target.b) <= 5,
           );
 
-          if (keyed) {
+          if (keyed?.fill) {
+            data[i] = keyed.fill.r;
+            data[i + 1] = keyed.fill.g;
+            data[i + 2] = keyed.fill.b;
+          } else if (keyed) {
             data[i + 3] = 0;
           }
         }
