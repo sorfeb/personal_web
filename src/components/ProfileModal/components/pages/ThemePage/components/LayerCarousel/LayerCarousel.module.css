@@ -129,6 +129,7 @@
   gap: var(--spacing-3);
   padding: var(--spacing-2) var(--spacing-1);
   overflow-x: auto;
+  justify-content: safe center;
   scroll-behavior: smooth;
   cursor: grab;
 
@@ -184,5 +185,11 @@
 
   .track {
     gap: var(--spacing-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
   }
 }

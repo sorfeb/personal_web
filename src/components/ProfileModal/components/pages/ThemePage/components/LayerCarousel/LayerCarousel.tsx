@@ -116,6 +116,7 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
     setIsDragging(false);
   }, []);
 
+  const canScroll = canScrollLeft || canScrollRight;
   const carouselClass = `${styles.carousel} ${disabled || !toggleEnabled ? styles.disabled : ''}`;
   const trackWrapperClass = [
     styles.trackWrapper,
@@ -128,15 +129,17 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
   return (
     <div className={carouselClass}>
       <div className={styles.header}>
-        <button
-          type="button"
-          className={styles.arrow}
-          onClick={() => scroll('left')}
-          disabled={!canScrollLeft || disabled}
-          aria-label="Scroll left"
-        >
-          <ChevronLeft className={styles.arrowIcon} />
-        </button>
+        {canScroll && (
+          <button
+            type="button"
+            className={styles.arrow}
+            onClick={() => scroll('left')}
+            disabled={!canScrollLeft || disabled}
+            aria-label="Scroll left"
+          >
+            <ChevronLeft className={styles.arrowIcon} />
+          </button>
+        )}
         <div className={styles.titleSection}>
           <span className={styles.title}>{title}</span>
           {showToggle && (
@@ -148,15 +151,17 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
             />
           )}
         </div>
-        <button
-          type="button"
-          className={styles.arrow}
-          onClick={() => scroll('right')}
-          disabled={!canScrollRight || disabled}
-          aria-label="Scroll right"
-        >
-          <ChevronRight className={styles.arrowIcon} />
-        </button>
+        {canScroll && (
+          <button
+            type="button"
+            className={styles.arrow}
+            onClick={() => scroll('right')}
+            disabled={!canScrollRight || disabled}
+            aria-label="Scroll right"
+          >
+            <ChevronRight className={styles.arrowIcon} />
+          </button>
+        )}
       </div>
 
       <div className={trackWrapperClass}>

@@ -38,14 +38,11 @@
   gap: var(--spacing-3);
 }
 
-/* Layer carousels section */
+/* One column per layer: the wallpaper, then each kind of ripple */
 .carouselSection {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--spacing-3);
-  max-height: 280px;
-  overflow: hidden auto;
-  padding-right: var(--spacing-1);
 }
 
 /* Pull tab button */
@@ -119,7 +116,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-4);
+  padding: var(--spacing-3);
+
+  /* The preview is sized to fit whatever the controls leave. */
+  container-type: size;
 }
 
 /* Dirty state indicator */
@@ -164,28 +164,34 @@
   white-space: nowrap;
 }
 
-/* Responsive adjustments */
-@media (width <= 768px) {
+/* Too narrow for three columns: the wallpapers get their own row. */
+@media (width <= 480px) {
+  .carouselSection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .carouselSection > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width <= 768px), (height <= 500px) {
   .controlPanelContent {
-    padding: var(--spacing-3);
+    padding: var(--spacing-2);
     gap: var(--spacing-2);
   }
 
   .carouselSection {
-    gap: var(--spacing-2);
-    max-height: 220px;
-  }
-
-  .pullTab {
-    width: 100px;
-    height: 24px;
-  }
-
-  .dirtyText {
-    font-size: 10px;
+    gap: var(--spacing-1);
   }
 
   .previewSection {
-    padding: var(--spacing-3);
+    padding: var(--spacing-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dirtyDot {
+    animation: none;
   }
 }

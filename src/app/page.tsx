@@ -31,7 +31,8 @@ export default function Home() {
   // Hovering or touching the profile card is warning enough to have the Guide ready.
   const prepareProfileModal = () => {
     void loadProfileModal();
-    void utils.user.getAvailableAvatars.prefetch();
+    // The list ships with the server, so once is enough.
+    void utils.user.getAvailableAvatars.prefetch(undefined, { staleTime: Infinity });
   };
 
   const handleSelectionChange = (index: number) => {

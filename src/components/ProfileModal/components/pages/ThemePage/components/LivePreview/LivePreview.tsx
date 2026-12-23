@@ -2,7 +2,7 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { BASE_IMAGE_OPTIONS } from '../../data/layerOptions';
+import { getBackgroundById, getDefaultBackground } from '../../../../../../../data/backgrounds';
 import type { AnimationLayerId } from '../../../../../../../components/Background/types';
 import styles from './LivePreview.module.css';
 
@@ -20,9 +20,7 @@ interface LivePreviewProps {
  * Shows base image with enabled animation overlays.
  */
 const LivePreview: React.FC<LivePreviewProps> = ({ baseImageId, animationStates }) => {
-  // Find the selected base image
-  const baseImage = BASE_IMAGE_OPTIONS.find((img) => img.id === baseImageId);
-  const imageSrc = baseImage?.fullImage || BASE_IMAGE_OPTIONS[0]?.fullImage || '';
+  const { baseImage } = getBackgroundById(baseImageId) ?? getDefaultBackground();
 
   const circleRipplesEnabled = animationStates['circle-ripples'] ?? false;
   const waterRipplesEnabled = animationStates['water-ripples'] ?? false;
@@ -35,16 +33,14 @@ const LivePreview: React.FC<LivePreviewProps> = ({ baseImageId, animationStates 
         <div className={styles.preview}>
           {/* Base image layer */}
           <div className={styles.baseLayer}>
-            {imageSrc && (
-              <Image
-                src={imageSrc}
-                alt="Background preview"
-                fill
-                sizes="500px"
-                className={styles.baseImage}
-                priority
-              />
-            )}
+            <Image
+              src={baseImage}
+              alt="Background preview"
+              fill
+              sizes="500px"
+              className={styles.baseImage}
+              priority
+            />
           </div>
 
           {/* Animation layers - contained preview versions */}
