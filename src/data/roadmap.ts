@@ -20,68 +20,54 @@ import type { RoadmapEntry } from '@/types/roadmap';
  */
 export const ROADMAP: readonly RoadmapEntry[] = [
   {
-    id: 'gamepad',
-    title: 'Run the whole dashboard on a controller',
+    id: 'playlist-resolve',
+    title: 'Every Spotify playlist playable',
     blurb:
-      'One input router feeding a scope stack, so keyboard and gamepad emit the same intents. Blades, cards, modals and the media player all answer to a d-pad.',
-    status: 'in-progress',
-    issue: 'SOR-131',
-  },
-  {
-    id: 'spatial-nav',
-    title: 'Site-wide spatial navigation',
-    blurb:
-      'Every page and modal registers a scope, so focus moves by geometry instead of by DOM order and nothing traps the controller.',
-    status: 'in-progress',
-    issue: 'SOR-134',
+      'Find each Spotify track on YouTube, so the media player covers the whole library instead of three hand-picked playlists.',
+    status: 'someday',
+    issue: 'SOR-152',
   },
   {
     id: 'vibe-map',
     title: 'Music vibe map',
     blurb:
-      'Last.fm tag vectors plotted as a two-dimensional map of the playlist, so the library is browsable by mood rather than by title.',
-    status: 'in-progress',
+      'The playlist as a map to browse by mood rather than by title. Parked: the Last.fm tags it was meant to run on turned out too sparse.',
+    status: 'someday',
     issue: 'SOR-28',
   },
   {
-    id: 'chat-realtime',
-    title: 'Make the chat room actually realtime',
+    id: 'gamepad',
+    title: 'Run the whole site on a controller',
     blurb:
-      'The chat feature exists but is orphaned and polls. Reclaim it, harden the schema, and put it on a realtime transport with presence and typing indicators.',
-    status: 'next',
-    issue: 'SOR-156',
-  },
-  {
-    id: 'gamercard',
-    title: 'Rebuild /card as a Gamercard',
-    blurb:
-      'A mobile-first mini-CV shaped like an Xbox 360 gamercard, with a vCard download for anyone who wants the details in their contacts.',
-    status: 'next',
-    issue: 'SOR-59',
-  },
-  {
-    id: 'playlist-resolve',
-    title: 'Every Spotify playlist playable',
-    blurb:
-      'Auto-resolve Spotify tracks to YouTube so the media player covers the whole library instead of a hand-curated three albums.',
-    status: 'next',
-    issue: 'SOR-152',
+      'Keyboard and gamepad share one input router. Open a card with A, scroll with the right stick, and back out of any page with B or Escape.',
+    status: 'shipped',
+    issue: 'SOR-131',
   },
   {
     id: 'wmp-a11y',
-    title: 'Keyboard-reachable media player skin',
+    title: 'A media player without a mouse',
     blurb:
-      'The player is a skin interpreter, so its controls are hit regions on a bitmap rather than elements. Expose them as real buttons and sliders.',
-    status: 'someday',
+      'The skin is still a bitmap, but its controls are now real buttons and sliders, for keyboard, controller and touch.',
+    status: 'shipped',
     issue: 'SOR-136',
   },
   {
-    id: 'imagegen',
-    title: 'An image studio blade',
+    id: 'chat',
+    title: 'A chat room for visitors',
     blurb:
-      'Still a decision rather than a plan: which provider, which framework, and whether the running cost is worth it.',
-    status: 'someday',
-    issue: 'SOR-154',
+      'Read along without signing in, or sign in with GitHub to leave a message. New messages show up within seconds.',
+    status: 'shipped',
+    issue: 'SOR-156',
+    shippedIn: 'v1.9.0',
+  },
+  {
+    id: 'gamercard',
+    title: 'The card as a Gamercard',
+    blurb:
+      'A mobile-first mini-CV shaped like an Xbox 360 gamercard, with a vCard download for anyone who wants the details in their contacts.',
+    status: 'shipped',
+    issue: 'SOR-59',
+    shippedIn: 'v1.0.0',
   },
   {
     id: 'dos-games',

@@ -3,6 +3,15 @@ import type { Page } from '@playwright/test';
 
 import { ROUTES } from './routes';
 
+// Pages wait for images from other people's servers, which would let a slow
+// badge service fail these tests.
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route(
+    (url) => url.origin !== new URL(baseURL!).origin,
+    (route) => route.abort(),
+  );
+});
+
 /** Content rolls off the screen on purpose. */
 const MOVING = new Set(['/credits-assets', '/credits-tech']);
 
