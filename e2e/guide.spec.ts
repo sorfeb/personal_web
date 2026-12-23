@@ -410,3 +410,24 @@ test('a failed profile says so, and can be tried again', async ({ page }) => {
   await guide(page).getByRole('button', { name: 'Try again' }).click();
   await expect(guide(page).getByRole('button', { name: 'Gamer picture 20001' })).toBeVisible();
 });
+
+test('a focused button survives the profile arriving', async ({ page }) => {
+  await mockApi(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/trpc/**getAvailableAvatars**', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await openGuide(page);
+
+  const back = guide(page).getByRole('button', { name: 'Back' });
+  await back.focus();
+  release();
+  await expect(guide(page).getByRole('button', { name: 'Sign in' })).toBeVisible();
+  // Longer than the old buttons took to fade out.
+  await page.waitForTimeout(500);
+  await expect(back).toBeFocused();
+});

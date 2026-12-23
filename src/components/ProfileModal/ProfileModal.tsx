@@ -379,20 +379,18 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
         />
       </motion.div>
 
-      {/* Dynamic External Footer */}
+      {/* Keyed per action, not per page: Back stays the same element when the page
+          or its data changes, so it keeps the focus. */}
       <div className={styles.externalFooter}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeExternalFooter?.actions.map((a) => a.key).join('-') || 'default'}
-            className={styles.footerActions}
-            initial={fadeFrom({ y: 10 })}
-            animate={{ opacity: 1, y: 0 }}
-            exit={fadeFrom({ y: -10 })}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-          >
-            {activeExternalFooter?.actions.map((action) => (
+        <div className={styles.footerActions}>
+          {activeExternalFooter?.actions.map((action) => (
+            <motion.div
+              key={action.key}
+              initial={fadeFrom({ y: 10 })}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
               <Tooltip
-                key={action.key}
                 content={action.tooltip || action.label}
                 position="top"
                 disabled={!action.tooltip}
@@ -409,9 +407,9 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
                   <span className={styles.buttonText}>{action.label}</span>
                 </button>
               </Tooltip>
-            ))}
-          </motion.div>
-        </AnimatePresence>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </motion.div>
   );
