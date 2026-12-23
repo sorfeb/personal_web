@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useNavigationSound } from '../../hooks/useNavigationSound';
-import { useEventListener, useGamepadScope, useMountEffect, useScrollSpy } from '@/hooks';
+import { useEventListener, useMountEffect, useScrollSpy } from '@/hooks';
 import { useAchievements } from '../../hooks/useAchievements';
+import { useSpatialScope } from '../../hooks/useSpatialScope';
+import { useIsMobile } from '../../utils/responsiveUtils';
 import { useToast, createSystemToast } from '../ToastNotification';
 import { Clock } from '../ui/Clock/Clock';
 import { downloadVCard } from '../../utils/vcard';
@@ -37,6 +39,9 @@ const GamerCard: React.FC = () => {
   const { navigateWithSound } = useNavigationSound();
   const { showToast } = useToast();
   const { unlock, recordProgress } = useAchievements();
+
+  const pageRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   const [cursorIndex, setCursorIndex] = useState(0);
   const [activeSection, setActiveSection] = useState<SectionId>('experience');
@@ -114,14 +119,40 @@ const GamerCard: React.FC = () => {
   // oxlint-disable-next-line personal-web/no-keydown-listener -- goes away when the keyboard joins the input router
   useEventListener(typeof window === 'undefined' ? null : window, 'keydown', handleKeyDown);
 
-  useGamepadScope({ id: 'gamercard', isScreen: true, handlers: { back: handleBack } });
+  /**
+   * The menu opens with a row already highlighted, so with nothing focused the
+   * first press continues from that row, and confirm activates it. From then on
+   * the highlight follows focus. Phones hide the menu; its rows refuse focus.
+   */
+  const isUntouched = () => document.activeElement === document.body;
+  const enterMenu = (step: 1 | -1) => {
+    if (!isUntouched()) return false;
+    const rows = pageRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [];
+    rows[Math.min(Math.max(cursorIndex + step, 0), rows.length - 1)]?.focus();
+    return !isUntouched();
+  };
+
+  const { moveFocus } = useSpatialScope({
+    id: 'gamercard',
+    containerRef: pageRef,
+    isScreen: true,
+    handlers: {
+      up: () => enterMenu(-1) || moveFocus('up'),
+      down: () => enterMenu(1) || moveFocus('down'),
+      confirm: () => {
+        if (isMobile || !isUntouched()) return false;
+        activateItem(MENU_ITEMS[cursorIndex]);
+      },
+      back: handleBack,
+    },
+  });
 
   const sectionClass = (id: SectionId) =>
     `${styles.section} ${activeSection === id ? styles.sectionActive : ''}`;
 
   return (
     <ConceptGraphProvider sources={CARD_CONCEPT_SOURCES}>
-      <div className={styles.page}>
+      <div ref={pageRef} className={styles.page}>
         <header className={styles.chrome}>
           <h1 className={styles.chromeTitle}>Profile</h1>
           <div className={styles.chromeAvatar} aria-hidden="true">
@@ -155,7 +186,14 @@ const GamerCard: React.FC = () => {
               />
             </section>
 
-            <div className={styles.paneViewport}>
+            {/* Focusable, so sections without a single link can still be scrolled. */}
+            <div
+              className={styles.paneViewport}
+              role="region"
+              aria-label="Section"
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- see above
+              tabIndex={0}
+            >
               <section id={sectionDomId('experience')} className={sectionClass('experience')}>
                 <ExperiencePane />
               </section>

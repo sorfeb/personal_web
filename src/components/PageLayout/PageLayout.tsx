@@ -2,8 +2,7 @@
 
 import React, { useState, useId, useRef } from 'react';
 import { useNavigationSound } from '../../hooks/useNavigationSound';
-import { useGamepadScope } from '../../hooks/useGamepadScope';
-import { useSpatialNavigation } from '../../hooks/useSpatialNavigation';
+import { useSpatialScope } from '../../hooks/useSpatialScope';
 import { PAGE_SCOPE_ID } from '../../constants/pageNavigation';
 import { PageLayoutProps } from './PageLayout.types';
 import { PageLayoutProvider } from './PageLayout.context';
@@ -116,26 +115,17 @@ const PageLayoutRoot: React.FC<PageLayoutProps> = ({
    * Focus never leaves `dialogRef`, which is what makes this trapped — the
    * element is already `role="dialog" aria-modal="true"`, so the scope is only
    * making the input layer agree with what the markup has always claimed.
+   *
+   * No auto-focus on mount: the first D-pad press enters the page, and a mouse
+   * user never has focus yanked out from under them.
    */
-  const { moveFocus } = useSpatialNavigation({ containerRef: dialogRef });
-
-  /*
-   * No auto-focus on mount. `moveFocus` treats "nothing in here holds focus"
-   * as an entry rather than a move, so the first D-pad press lands somewhere
-   * sensible — and a mouse user never has focus yanked out from under them.
-   */
-  useGamepadScope({
+  useSpatialScope({
     id: PAGE_SCOPE_ID,
+    containerRef: dialogRef,
     isScreen: true,
     enabled: !isExiting,
     restoreFocusOnPop: true,
-    handlers: {
-      up: () => moveFocus('up'),
-      down: () => moveFocus('down'),
-      left: () => moveFocus('left'),
-      right: () => moveFocus('right'),
-      back: handleClose,
-    },
+    handlers: { back: handleClose },
   });
 
   const contextValue = {
