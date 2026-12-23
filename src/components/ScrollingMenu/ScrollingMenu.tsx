@@ -4,7 +4,6 @@ import React, { useCallback, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import styles from './ScrollingMenu.module.css';
 import { useAudioManager } from '../../hooks/useAudioManager';
-import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useEventListener, useGamepadScope } from '@/hooks';
 import {
   bladeTabId,
@@ -74,15 +73,6 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
   };
   const handleNavigateUp = () => stepBlade(selectedIndex - 1, 'channelUp');
   const handleNavigateDown = () => stepBlade(selectedIndex + 1, 'channelDown');
-
-  // Keyboard navigation (ArrowUp/ArrowDown)
-  useKeyboardNavigation({
-    onUp: handleNavigateUp,
-    onDown: handleNavigateDown,
-    canGoUp: selectedIndex > 0,
-    canGoDown: selectedIndex < items.length - 1,
-    enabled: !disabled,
-  });
 
   /**
    * The blade list's half of the dashboard scope — the card stack contributes

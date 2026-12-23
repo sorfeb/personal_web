@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useNavigationSound } from '../../hooks/useNavigationSound';
-import { useEventListener, useMountEffect, useScrollSpy } from '@/hooks';
+import { useMountEffect, useScrollSpy } from '@/hooks';
 import { useAchievements } from '../../hooks/useAchievements';
 import { useSpatialScope } from '../../hooks/useSpatialScope';
 import { useIsMobile } from '../../utils/responsiveUtils';
@@ -30,7 +30,7 @@ import styles from './GamerCard.module.css';
  * GamerCard — Xbox 360 blades-era Profile screen as a business card.
  *
  * Desktop: two-column replica — menu list on the left drives which
- * content pane shows on the right; Ⓐ/Ⓑ footer and keyboard navigation.
+ * content pane shows on the right; Ⓐ/Ⓑ footer.
  * Mobile (≤768px): one vertically scrollable column with a fixed bottom
  * tab bar; the green indicator tracks the section in view via scroll-spy.
  */
@@ -96,28 +96,6 @@ const GamerCard: React.FC = () => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   };
-
-  // Console-style keyboard control (desktop): ↑/↓ move the selection
-  // bar, Enter activates.
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (window.innerWidth <= 768) return;
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      handleCursorChange(Math.min(cursorIndex + 1, MENU_ITEMS.length - 1));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      handleCursorChange(Math.max(cursorIndex - 1, 0));
-    } else if (event.key === 'Enter') {
-      // Let focused interactive elements handle Enter themselves
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('button, a, input')) return;
-      activateItem(MENU_ITEMS[cursorIndex]);
-    }
-  };
-
-  // oxlint-disable-next-line personal-web/no-keydown-listener -- goes away when the keyboard joins the input router
-  useEventListener(typeof window === 'undefined' ? null : window, 'keydown', handleKeyDown);
 
   /**
    * The menu opens with a row already highlighted, so with nothing focused the

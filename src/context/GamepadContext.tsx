@@ -110,20 +110,15 @@ const findScrollArea = (scope: RegisteredScope | undefined): HTMLElement | null 
  * Scopes form a stack and only the **topmost** receives intents — there is no
  * fall-through between scopes. A modal that understands `up`/`down` but not
  * `left` swallows `left` rather than letting the dashboard behind it steer.
- * That is the property `useKeyboardNavigation`'s
- * `document.querySelector('[role="dialog"]')` guard was approximating; Phase 3
- * migrates keyboard input onto this same stack and deletes the sniff.
- *
- * Phase 2 is additive by construction: remove this provider from `layout.tsx`
- * and the entire feature is gone.
+ * The controller and the keyboard both arrive here, as the same intents.
  */
 export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [inputMode, setInputMode] = useState<InputMode>('pointer');
 
-  // Gamepad support is desktop-layout only, matching the existing
-  // `enabled: !isMobile` gate on keyboard navigation. The provider still mounts
-  // on mobile so consumers can call `useGamepadScope` unconditionally — it just
-  // never starts a poll loop, and registered scopes sit inert.
+  // Gamepad support is desktop-layout only. The provider still mounts on mobile
+  // so consumers can call `useGamepadScope` unconditionally — it just never
+  // starts a poll loop. The keyboard is not gated: a zoomed-in desktop window is
+  // narrow too.
   const isMobile = useIsMobile();
   const enabled = !isMobile;
 

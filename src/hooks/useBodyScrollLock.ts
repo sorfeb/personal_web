@@ -10,7 +10,7 @@ import { useEffect } from 'react';
  * - Locks body scroll via CSS (overflow, position, width)
  * - Prevents wheel events (desktop scroll)
  * - Prevents touch events (mobile scroll)
- * - Prevents keyboard scroll (arrow keys, page up/down, etc.)
+ * - Prevents keyboard scroll (page up/down, space, home, end)
  * - Optionally handles Escape key for modal closure
  * - Restores original styles on cleanup
  * - Non-passive event listeners for reliable prevention
@@ -79,7 +79,7 @@ export const useBodyScrollLock = (isLocked: boolean, onEscape?: () => void) => {
     };
 
     /**
-     * Prevent keyboard scrolling (arrow keys, page up/down, space, home, end)
+     * Prevent keyboard scrolling (page up/down, space, home, end)
      * Optionally trigger escape callback
      */
     const preventKeyScroll = (e: KeyboardEvent) => {
@@ -92,7 +92,8 @@ export const useBodyScrollLock = (isLocked: boolean, onEscape?: () => void) => {
       }
 
       // Prevent scroll-triggering keys
-      const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+      // Not the arrow keys: the input router moves focus with them inside the modal.
+      const scrollKeys = ['PageUp', 'PageDown', 'Home', 'End', ' '];
       if (scrollKeys.includes(e.key)) {
         e.preventDefault();
       }

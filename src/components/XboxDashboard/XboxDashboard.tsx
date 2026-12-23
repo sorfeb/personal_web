@@ -7,7 +7,6 @@ import styles from './XboxDashboard.module.css';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useCardNavigation } from '../../hooks/useCardNavigation';
 import { useUnfoldSound } from '../../hooks/useUnfoldSound';
-import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useGamepadScope } from '../../hooks/useGamepadScope';
 import { useMediaQuery } from '../../utils/responsiveUtils';
 import { stackPlacement } from '../../constants/cardAnimationConfig';
@@ -66,16 +65,6 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
     if (active !== document.body && active?.getAttribute('role') !== 'tab') return false;
     getFrontCard()?.click();
   };
-
-  // Keyboard navigation (ArrowLeft/ArrowRight). Phase 3 migrates this onto the
-  // same scope stack the gamepad already uses, so both share one router.
-  useKeyboardNavigation({
-    onLeft: stepLeft,
-    onRight: stepRight,
-    canGoLeft: canNavigateLeft,
-    canGoRight: canNavigateRight,
-    enabled: !isGrid,
-  });
 
   // The card stack's half of the dashboard scope. No modal gate: an open modal
   // pushes its own scope on top of this one, which silences it without being told.
