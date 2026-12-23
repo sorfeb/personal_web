@@ -303,19 +303,21 @@ test('a controller moves around the Guide, picks a blade and backs out', async (
       } as unknown as Gamepad,
     ];
   });
-  /** Standard mapping: A is 0, B is 1, the d-pad is 12 to 15. */
-  const press = async (button: number) => {
-    await page.evaluate(
-      (b) => (window as unknown as { __held: Set<number> }).__held.add(b),
-      button,
-    );
-    await page.waitForTimeout(100);
-    await page.evaluate(
-      (b) => (window as unknown as { __held: Set<number> }).__held.delete(b),
-      button,
-    );
-    await page.waitForTimeout(100);
-  };
+  /**
+   * Standard mapping: A is 0, B is 1, the d-pad is 12 to 15. Held for whole
+   * frames, because the pad is polled once per frame and a slow machine draws few.
+   */
+  const press = (button: number) =>
+    page.evaluate(async (b) => {
+      const held = (window as unknown as { __held: Set<number> }).__held;
+      const frames = async () => {
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      };
+      held.add(b);
+      await frames();
+      held.delete(b);
+      await frames();
+    }, button);
 
   await mockApi(page);
   await openGuide(page);
