@@ -117,7 +117,11 @@ const DeleteMessage = ({ id, roomSlug, own, authorName, describedBy }: DeleteMes
         onKeyDown={(event) => {
           // A held Enter must not arm and confirm in one go.
           if (event.repeat && event.key === 'Enter') event.preventDefault();
-          if (event.key === 'Escape') setArmed(false);
+          // Claims the key, so the same press does not also close the page.
+          if (event.key === 'Escape' && armed) {
+            event.preventDefault();
+            setArmed(false);
+          }
         }}
         data-delete
       >
