@@ -1,13 +1,18 @@
 'use client';
 
-import React, { memo, useMemo } from 'react';
+import React, { memo, useId, useMemo } from 'react';
 import Image from 'next/image';
+import DeleteMessage from './DeleteMessage';
 import styles from './ChatRoom.module.css';
 
 /**
  * MessageItem Component Props
  */
 interface MessageDisplayProps {
+  id: string;
+  roomSlug: string;
+  /** Why the viewer may delete this message; absent when they may not. */
+  canDelete?: 'own' | 'moderate';
   text: string;
   createdAt: Date;
   author: {
@@ -29,7 +34,10 @@ interface MessageDisplayProps {
  * - Responsive layout
  * - Optimized performance
  */
-const MessageItem = memo<MessageDisplayProps>(({ text, createdAt, author }) => {
+const MessageItem = memo<MessageDisplayProps>((props) => {
+  const { id, roomSlug, canDelete, text, createdAt, author } = props;
+  const textId = useId();
+
   // Memoized formatted time to prevent recalculation
   const formattedTime = useMemo(() => {
     return new Intl.DateTimeFormat('en-US', {
@@ -52,7 +60,7 @@ const MessageItem = memo<MessageDisplayProps>(({ text, createdAt, author }) => {
   }, [author.name]);
 
   return (
-    <div className={styles.messageItem}>
+    <div className={styles.messageItem} data-message>
       <div className={styles.messageAvatar}>
         {author.image ? (
           <Image
@@ -61,6 +69,9 @@ const MessageItem = memo<MessageDisplayProps>(({ text, createdAt, author }) => {
             className={styles.avatarImage}
             width={40}
             height={40}
+            // OAuth avatar hosts are not in `images.remotePatterns`, so the
+            // optimizer would refuse them.
+            unoptimized
           />
         ) : (
           <span>{authorInitials}</span>
@@ -68,8 +79,19 @@ const MessageItem = memo<MessageDisplayProps>(({ text, createdAt, author }) => {
       </div>
       <div className={styles.messageContent}>
         <div className={styles.messageAuthor}>{author.name || 'Anonymous'}</div>
-        <div className={styles.messageText}>{text}</div>
+        <div id={textId} className={styles.messageText}>
+          {text}
+        </div>
         <div className={styles.messageTime}>{formattedTime}</div>
+        {canDelete && (
+          <DeleteMessage
+            id={id}
+            roomSlug={roomSlug}
+            own={canDelete === 'own'}
+            authorName={author.name || 'Anonymous'}
+            describedBy={textId}
+          />
+        )}
       </div>
     </div>
   );
