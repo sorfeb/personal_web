@@ -38,7 +38,7 @@
 
 .item:hover .thumbnail,
 .item:focus-visible .thumbnail {
-  transform: scale(1.05);
+  transform: scale(calc(1 + 0.05 * var(--motion)));
   box-shadow: var(--shadow-glow-green);
 }
 
@@ -101,18 +101,23 @@
   outline: none;
 }
 
-/* The disc-flip entrance: spins in from nothing, and back out. */
+/* The disc-flip entrance: spins in from nothing, and back out. Reduced motion
+   leaves it in place, where it fades instead. */
 .picture {
   max-width: 92vw;
   max-height: 88dvh;
   object-fit: contain;
   border-radius: var(--radius-md);
-  transform: scale(0) rotateY(-180deg);
-  transition: transform var(--duration-normal) var(--ease-in-out);
+  transform: scale(calc(1 - var(--motion))) rotateY(calc(-180deg * var(--motion)));
+  opacity: var(--motion);
+  transition:
+    transform var(--duration-normal) var(--ease-in-out),
+    opacity var(--duration-normal) var(--ease-in-out);
 }
 
 .lightbox[open] .picture {
   transform: none;
+  opacity: 1;
   transition-duration: var(--duration-slow);
 }
 
@@ -122,14 +127,13 @@
   }
 
   .lightbox[open] .picture {
-    transform: scale(0) rotateY(-180deg);
+    transform: scale(calc(1 - var(--motion))) rotateY(calc(-180deg * var(--motion)));
+    opacity: var(--motion);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .thumbnail,
-  .picture,
-  .lightbox[open] .picture {
-    transition: none;
-  }
+/* The shared reduced-motion rule keeps only fades. These two hold the closing
+   lightbox on screen until its fade is over. */
+:global(html[data-motion='reduced']) .lightbox {
+  transition-property: overlay, display !important;
 }

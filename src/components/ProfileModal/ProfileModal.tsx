@@ -2,24 +2,20 @@
 
 import React, { useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  motion,
-  AnimatePresence,
-  MotionConfig,
-  useIsPresent,
-  useReducedMotionConfig,
-} from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig, useIsPresent } from 'framer-motion';
 import Image from 'next/image';
 import { authClient } from '../../lib/auth-client';
 import { Settings } from 'lucide-react';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useAchievements } from '../../hooks/useAchievements';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import { useIsMounted } from '@/hooks';
 import { useGamepadScope } from '../../hooks/useGamepadScope';
 import { useSpatialNavigation } from '../../hooks/useSpatialNavigation';
 import { useIsMobile } from '../../utils/responsiveUtils';
 import { trpc } from '../../utils/trpc';
+import MotionProvider from '../Providers/MotionProvider';
 import Tooltip from '../ui/Tooltip/Tooltip';
 import { Clock } from '../ui/Clock/Clock';
 import { useToast, createSystemToast } from '../ToastNotification';
@@ -72,8 +68,7 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const panelRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
 
-  // MotionConfig alone would snap to an exit offset and fade out from there.
-  const reduceMotion = useReducedMotionConfig();
+  const reduceMotion = useMotionReduced();
   const fadeFrom = (offset: { x?: number; y?: number; scale?: number }) =>
     reduceMotion ? { opacity: 0 } : { opacity: 0, ...offset };
 
@@ -390,26 +385,30 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
             exit={fadeFrom({ y: -10 })}
             transition={{ duration: 0.25, ease: 'easeOut' }}
           >
-            {activeExternalFooter?.actions.map((action) => (
-              <Tooltip
-                key={action.key}
-                content={action.tooltip || action.label}
-                position="top"
-                disabled={!action.tooltip}
-              >
-                <button
-                  className={styles.controlButton}
-                  onClick={action.onClick}
-                  disabled={action.disabled}
-                  onMouseEnter={() => playSound('owawa')}
+            <MotionProvider>
+              {activeExternalFooter?.actions.map((action) => (
+                <Tooltip
+                  key={action.key}
+                  content={action.tooltip || action.label}
+                  position="top"
+                  disabled={!action.tooltip}
                 >
-                  <span className={`${styles.buttonIcon} ${getButtonVariantClass(action.variant)}`}>
-                    {action.buttonIcon}
-                  </span>
-                  <span className={styles.buttonText}>{action.label}</span>
-                </button>
-              </Tooltip>
-            ))}
+                  <button
+                    className={styles.controlButton}
+                    onClick={action.onClick}
+                    disabled={action.disabled}
+                    onMouseEnter={() => playSound('owawa')}
+                  >
+                    <span
+                      className={`${styles.buttonIcon} ${getButtonVariantClass(action.variant)}`}
+                    >
+                      {action.buttonIcon}
+                    </span>
+                    <span className={styles.buttonText}>{action.label}</span>
+                  </button>
+                </Tooltip>
+              ))}
+            </MotionProvider>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -427,8 +426,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
   if (!mounted) return null;
 
   return createPortal(
-    // With reduced motion the Guide still fades; nothing in it moves or scales.
-    <MotionConfig reducedMotion="user">
+    // The choice can change while the Guide is open, and framer-motion fixes its own
+    // setting per element at mount. So the frame decides for itself (`fadeFrom`, and
+    // the variants in BladeNavigation); what is inside it gets a MotionProvider.
+    <MotionConfig reducedMotion="never">
       <AnimatePresence>{isOpen && <Guide onClose={onClose} />}</AnimatePresence>
     </MotionConfig>,
     document.body,

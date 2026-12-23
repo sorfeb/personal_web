@@ -52,7 +52,7 @@
   padding-inline: var(--spacing-4);
   overflow-wrap: anywhere;
   text-align: center;
-  animation: roll 14s linear infinite;
+  animation: roll 14s linear var(--motion-loop);
 }
 
 /* Stop the roll to click a link. */
@@ -72,15 +72,16 @@
 }
 
 /* Still readable without motion: a plain scrolling list. */
-@media (prefers-reduced-motion: reduce) {
-  .screen {
-    position: relative;
-    overflow-y: auto;
-  }
+:global(html[data-motion='reduced']) .screen {
+  position: relative;
+  overflow-y: auto;
+}
 
-  .roll {
-    position: static;
-    margin: 0 auto;
-    animation: none;
-  }
+:global(html[data-motion='reduced']) .closeButton {
+  position: fixed;
+}
+
+:global(html[data-motion='reduced']) .roll {
+  position: static;
+  margin: 0 auto;
 }

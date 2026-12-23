@@ -106,9 +106,3 @@
   line-height: var(--line-height-tight);
   white-space: pre-wrap;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .button {
-    transition: none;
-  }
-}

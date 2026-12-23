@@ -17,7 +17,9 @@
 }
 
 .book:hover {
-  transform: translateY(-15px) translateZ(50px) rotateX(5deg) rotateY(-5deg) scale(1.05);
+  transform: translateY(calc(-15px * var(--motion))) translateZ(calc(50px * var(--motion)))
+    rotateX(calc(5deg * var(--motion))) rotateY(calc(-5deg * var(--motion)))
+    scale(calc(1 + 0.05 * var(--motion)));
   z-index: 10;
   filter: drop-shadow(0 20px 25px rgb(0 0 0 / 40%)) brightness(110%);
 }
@@ -55,7 +57,7 @@
 }
 
 .bookCover:hover {
-  transform: scale(1.1);
+  transform: scale(calc(1 + 0.1 * var(--motion)));
 }
 
 .book:hover .bookCover {
@@ -67,8 +69,8 @@
 }
 
 .book:hover .bookCover::before {
-  top: -30%;
-  left: -30%;
+  top: calc(-50% + 20% * var(--motion));
+  left: calc(-50% + 20% * var(--motion));
   opacity: 1;
 }
 
@@ -114,7 +116,7 @@
 }
 
 .book:hover .coverImage {
-  transform: scale(1.02);
+  transform: scale(calc(1 + 0.02 * var(--motion)));
 }
 
 /* Placeholder for articles without cover images */
@@ -251,10 +253,10 @@
 }
 
 .book:hover .bookShadow {
-  bottom: -30px;
-  left: 5%;
-  right: 5%;
-  height: 15px;
+  bottom: calc(-20px - 10px * var(--motion));
+  left: calc(10% - 5% * var(--motion));
+  right: calc(10% - 5% * var(--motion));
+  height: calc(8px + 7px * var(--motion));
   background: radial-gradient(ellipse, rgb(0 0 0 / 60%), transparent);
 }
 
@@ -262,7 +264,7 @@
 @keyframes book-in {
   from {
     opacity: 0;
-    translate: 0 30px;
+    translate: 0 calc(30px * var(--motion));
   }
 }
 
@@ -278,12 +280,5 @@
   .mediumIcon {
     width: 14px;
     height: 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .book {
-    animation: none;
-    transition: none;
   }
 }

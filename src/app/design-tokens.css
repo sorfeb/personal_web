@@ -360,6 +360,15 @@
      TRANSITIONS & ANIMATIONS
      ============================================ */
 
+  /* What the visitor chose, as <html data-motion> (src/lib/motion.ts).
+     Multiply every offset, scale change and rotation by --motion:
+       translateY(calc(-4px * var(--motion)))
+     and end every endless animation with --motion-loop instead of `infinite`:
+       animation: spin 1s linear var(--motion-loop)
+     Reduced motion then leaves the fades and drops the rest. */
+  --motion: 1;
+  --motion-loop: infinite;
+
   /* Durations */
   --duration-instant: 100ms;
   --duration-fast: 200ms;
@@ -452,6 +461,11 @@
   --chat-transcript-min-height: 12rem;
   --chat-avatar-size: 40px;
   --chat-input-min-height: 80px;
+}
+
+:root[data-motion='reduced'] {
+  --motion: 0;
+  --motion-loop: 0;
 }
 
 /* ============================================

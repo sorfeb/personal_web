@@ -115,7 +115,7 @@
 }
 
 .slider::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
+  transform: scale(calc(1 + 0.1 * var(--motion)));
   box-shadow: 0 4px 12px rgb(59 130 246 / 60%);
 }
 
@@ -131,7 +131,7 @@
 }
 
 .slider::-moz-range-thumb:hover {
-  transform: scale(1.1);
+  transform: scale(calc(1 + 0.1 * var(--motion)));
   box-shadow: 0 4px 12px rgb(59 130 246 / 60%);
 }
 
@@ -177,7 +177,7 @@
 }
 
 .buttonGrid button:hover {
-  transform: translateY(-2px);
+  transform: translateY(calc(-2px * var(--motion)));
   box-shadow: 0 6px 16px rgb(0 0 0 / 40%);
 }
 
@@ -307,11 +307,11 @@
 
 .dismissButton:hover {
   background: rgb(239 68 68 / 100%);
-  transform: scale(1.05);
+  transform: scale(calc(1 + 0.05 * var(--motion)));
 }
 
 .dismissButton:active {
-  transform: scale(0.95);
+  transform: scale(calc(1 - 0.05 * var(--motion)));
 }
 
 .note {

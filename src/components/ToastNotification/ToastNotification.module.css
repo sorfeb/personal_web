@@ -68,24 +68,26 @@
   z-index: 1;
 }
 
-/* Success - bright green with blinking animation */
-.badge[data-ring='success']::before {
-  animation: ringBlinkGreen 1000ms steps(1, end) infinite;
+/* The ring blinks between grey and the colour of its status, and rests on the colour. */
+.badge[data-ring]:where(:not([data-ring='default']))::before {
+  background-image: var(--ring);
+  animation: ringBlink 1000ms steps(1, end) var(--motion-loop);
 }
 
-/* Info - blue with blinking animation */
-.badge[data-ring='info']::before {
-  animation: ringBlinkBlue 1000ms steps(1, end) infinite;
+.badge[data-ring='success'] {
+  --ring: url('/assets/icons/toast/achievement_popup_ring-green.svg');
 }
 
-/* Warning - yellow with blinking animation */
-.badge[data-ring='warning']::before {
-  animation: ringBlinkYellow 1000ms steps(1, end) infinite;
+.badge[data-ring='info'] {
+  --ring: url('/assets/icons/toast/achievement_popup_ring-blue.svg');
 }
 
-/* Error - red with blinking animation */
-.badge[data-ring='error']::before {
-  animation: ringBlinkRed 1000ms steps(1, end) infinite;
+.badge[data-ring='warning'] {
+  --ring: url('/assets/icons/toast/achievement_popup_ring-yellow.svg');
+}
+
+.badge[data-ring='error'] {
+  --ring: url('/assets/icons/toast/achievement_popup_ring-red.svg');
 }
 
 /* Default - no blinking, just gray ring */
@@ -226,7 +228,7 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(calc(20px * var(--motion)));
   }
 
   to {
@@ -238,7 +240,7 @@
 @keyframes fadeOut {
   to {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(calc(20px * var(--motion)));
   }
 }
 
@@ -304,11 +306,11 @@
 
   100% {
     opacity: 0;
-    transform: scale(2.5);
+    transform: scale(calc(1 + 1.5 * var(--motion)));
   }
 }
 
-@keyframes ringBlinkGreen {
+@keyframes ringBlink {
   0%,
   49% {
     background-image: url('/assets/icons/toast/achievement_popup_ring.svg');
@@ -316,43 +318,7 @@
 
   50%,
   100% {
-    background-image: url('/assets/icons/toast/achievement_popup_ring-green.svg');
-  }
-}
-
-@keyframes ringBlinkBlue {
-  0%,
-  49% {
-    background-image: url('/assets/icons/toast/achievement_popup_ring.svg');
-  }
-
-  50%,
-  100% {
-    background-image: url('/assets/icons/toast/achievement_popup_ring-blue.svg');
-  }
-}
-
-@keyframes ringBlinkYellow {
-  0%,
-  49% {
-    background-image: url('/assets/icons/toast/achievement_popup_ring.svg');
-  }
-
-  50%,
-  100% {
-    background-image: url('/assets/icons/toast/achievement_popup_ring-yellow.svg');
-  }
-}
-
-@keyframes ringBlinkRed {
-  0%,
-  49% {
-    background-image: url('/assets/icons/toast/achievement_popup_ring.svg');
-  }
-
-  50%,
-  100% {
-    background-image: url('/assets/icons/toast/achievement_popup_ring-red.svg');
+    background-image: var(--ring);
   }
 }
 
@@ -368,7 +334,7 @@
 @keyframes textFadeOut {
   to {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc(-4px * var(--motion)));
   }
 }
 
@@ -377,8 +343,10 @@
     transform: scaleX(1);
   }
 
+  /* Reduced motion counts down by fading. */
   to {
-    transform: scaleX(0);
+    transform: scaleX(calc(1 - var(--motion)));
+    opacity: calc(0.8 * var(--motion));
   }
 }
 
@@ -427,24 +395,46 @@
   }
 }
 
-/* ===== ACCESSIBILITY ===== */
+/* ===== REDUCED MOTION ===== */
 
-@media (prefers-reduced-motion: reduce) {
-  .toastWrapper,
-  .badge,
-  .badgeIcon,
-  .contentPill,
-  .title,
-  .subtitle {
-    animation: none !important;
-    transition: none !important;
-  }
+/* The two pictures trade places once, slowly, instead of four times at a cut. */
+:global(html[data-motion='reduced']) .badgeIcon.primary {
+  animation-name: badgeFadeAway;
+}
 
-  .toastWrapper.entering {
+:global(html[data-motion='reduced']) .badgeIcon.secondary {
+  animation-name: badgeFadeIn;
+}
+
+/* The toast fades out whole, so its pill keeps its width. */
+:global(html[data-motion='reduced']) .contentPill.exiting {
+  animation: none;
+}
+
+@keyframes badgeFadeAway {
+  0%,
+  30%,
+  90%,
+  100% {
     opacity: 1;
   }
 
-  .toastWrapper.exiting {
+  45%,
+  75% {
     opacity: 0;
+  }
+}
+
+@keyframes badgeFadeIn {
+  0%,
+  30%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+
+  45%,
+  75% {
+    opacity: 1;
   }
 }

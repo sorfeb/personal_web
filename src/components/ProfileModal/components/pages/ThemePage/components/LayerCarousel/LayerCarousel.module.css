@@ -67,7 +67,7 @@
 }
 
 .arrow:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(calc(1 - 0.05 * var(--motion)));
 }
 
 .arrow:disabled {
@@ -185,11 +185,5 @@
 
   .track {
     gap: var(--spacing-2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track {
-    scroll-behavior: auto;
   }
 }

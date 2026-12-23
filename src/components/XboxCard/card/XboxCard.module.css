@@ -39,7 +39,7 @@
 .card:hover,
 .card:focus-visible,
 :global(html[data-input='gamepad']) .card:focus {
-  transform: translateY(-5px) scale(1.03);
+  transform: translateY(calc(-5px * var(--motion))) scale(calc(1 + 0.03 * var(--motion)));
   box-shadow: var(--shadow-md), var(--shadow-inset-medium);
   background: var(--gradient-card-hover);
 }
@@ -53,8 +53,8 @@
 
 .card:hover::before,
 .card:focus-visible::before {
-  top: -30%;
-  left: -30%;
+  top: calc(-50% + 20% * var(--motion));
+  left: calc(-50% + 20% * var(--motion));
 }
 
 .card::after {
@@ -95,7 +95,7 @@
 
 .card:hover .shadowWrapper,
 .card:focus-visible .shadowWrapper {
-  height: 30%;
+  height: calc(45% - 15% * var(--motion));
 }
 
 /* ---- Game variant: cover art over a blurred backdrop, title on the bottom edge ---- */
@@ -205,32 +205,7 @@
 .card:hover .title,
 .card:focus-visible .iconWrapper,
 .card:focus-visible .title {
-  transform: translateY(-8px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .card::before,
-  .card::after,
-  .shadowWrapper,
-  .artScrim,
-  .iconWrapper,
-  .title {
-    transition: none;
-  }
-
-  .card:hover,
-  .card:focus-visible,
-  :global(html[data-input='gamepad']) .card:focus {
-    transform: none;
-  }
-
-  .card:hover .iconWrapper,
-  .card:hover .title,
-  .card:focus-visible .iconWrapper,
-  .card:focus-visible .title {
-    transform: none;
-  }
+  transform: translateY(calc(-8px * var(--motion)));
 }
 
 /* In the grid nothing sits behind a card, and a reflection would paint over the

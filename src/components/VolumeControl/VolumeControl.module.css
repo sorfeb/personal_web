@@ -27,7 +27,7 @@
     /* inner highlight */ inset -5px -5px 10px rgb(0 0 0 / 70%),
     /* inner shadow */ 0 6px 12px rgb(0 0 0 / 60%); /* outer shadow */
 
-  transform: scale(1.01);
+  transform: scale(calc(1 + 0.01 * var(--motion)));
 }
 
 .controls {
@@ -86,7 +86,7 @@
 }
 
 .slider::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
+  transform: scale(calc(1 + 0.2 * var(--motion)));
 }
 
 .slider::-moz-range-thumb {

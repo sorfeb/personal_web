@@ -2,7 +2,6 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { Lock, Trophy } from 'lucide-react';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import { useAchievements } from '../../../../hooks/useAchievements';
@@ -58,11 +57,10 @@ const AchievementsPage = memo(() => {
 
           return (
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- hover sound only
-            <motion.li
+            <li
               key={achievement.id}
               className={`${styles.tile} ${unlocked ? '' : styles.locked}`}
               onMouseEnter={() => playSound('owawa')}
-              whileHover={{ x: 4 }}
             >
               <span className={styles.badge} aria-hidden="true">
                 {unlocked ? (
@@ -93,7 +91,7 @@ const AchievementsPage = memo(() => {
               </span>
 
               <span className={styles.score}>{masked ? '??G' : `${achievement.score}G`}</span>
-            </motion.li>
+            </li>
           );
         })}
       </ul>

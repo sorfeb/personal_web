@@ -24,7 +24,7 @@
 }
 
 .demoButton:hover {
-  transform: translateY(-2px);
+  transform: translateY(calc(-2px * var(--motion)));
   box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
 }
 
@@ -125,7 +125,7 @@
 }
 
 .slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+  transform: scale(calc(1 + 0.15 * var(--motion)));
   box-shadow: var(--shadow-glow-green-hover);
 }
 
@@ -141,7 +141,7 @@
 }
 
 .slider::-moz-range-thumb:hover {
-  transform: scale(1.15);
+  transform: scale(calc(1 + 0.15 * var(--motion)));
   box-shadow: var(--shadow-glow-green-hover);
 }
 

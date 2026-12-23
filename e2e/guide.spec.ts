@@ -105,7 +105,7 @@ for (const [name, viewport] of Object.entries({
 
     // Each page, and the controls on it that have to be usable.
     for (const [label, title, controls] of [
-      ['Settings', 'System Settings', ['Toggle CRT filter']],
+      ['Settings', 'System Settings', ['Toggle CRT filter', 'Motion']],
       ['Achievements', 'Achievements', []],
       ['Theme', 'Customize Theme', ['Toggle Circle Ripples', 'Toggle Water Ripples']],
       ['Guest', 'Change Gamer Picture', ['Gamer picture 20001']],
@@ -205,7 +205,8 @@ test('every settings row changes something', async ({ page }) => {
 
   const rows = guide(page).getByRole('listitem');
   await expect(rows.first()).toBeVisible();
-  for (const row of await rows.all()) await expect(row.getByRole('switch')).toHaveCount(1);
+  for (const row of await rows.all())
+    await expect(row.getByRole('switch').or(row.getByRole('group'))).toHaveCount(1);
   for (const dead of ['Audio', 'Controls', 'Privacy', 'About', 'Select'])
     await expect(guide(page).getByText(dead, { exact: true })).toHaveCount(0);
 

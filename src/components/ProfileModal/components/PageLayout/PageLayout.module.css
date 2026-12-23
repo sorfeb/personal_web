@@ -102,6 +102,11 @@
 .footerButton:hover:not(:disabled) {
   background: hsl(0deg 0% 100% / 10%);
   border-color: hsl(0deg 0% 60% / 60%);
+  transform: scale(calc(1 + 0.02 * var(--motion)));
+}
+
+.footerButton:active:not(:disabled) {
+  transform: scale(calc(1 - 0.02 * var(--motion)));
 }
 
 .footerButton:disabled {

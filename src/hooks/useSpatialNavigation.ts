@@ -1,4 +1,5 @@
 import { useCallback, type RefObject } from 'react';
+import { scrollBehavior } from '@/lib/motion';
 import { canScroll, closestScroller, mainScroller, stepScroll } from '@/utils/scrollArea';
 import { useAudioManager } from './useAudioManager';
 
@@ -273,9 +274,8 @@ export const useSpatialNavigation = ({
           // smooth scroll. `nearest` keeps an already-visible element still.
           target.element.focus({ preventScroll: true });
           if (closestScroller(target.element.parentElement, container)) {
-            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             target.element.scrollIntoView({
-              behavior: reduceMotion ? 'auto' : 'smooth',
+              behavior: scrollBehavior(),
               block: 'nearest',
               inline: 'nearest',
             });
