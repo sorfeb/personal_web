@@ -53,5 +53,3 @@ export const Clock: React.FC<ClockProps> = ({
 
   return <div className={`${styles.clock} ${className}`}>{currentTime}</div>;
 };
-
-export default Clock;

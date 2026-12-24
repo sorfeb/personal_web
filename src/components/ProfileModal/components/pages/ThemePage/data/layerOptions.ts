@@ -91,8 +91,3 @@ export const ANIMATION_OPTIONS: AnimationOption[] = [
     thumbnail: '/assets/wallpapers/xbox360.webp',
   },
 ];
-
-/** Get animation option by ID */
-export const getAnimationOption = (id: AnimationLayerId): AnimationOption | undefined => {
-  return ANIMATION_OPTIONS.find((opt) => opt.id === id);
-};

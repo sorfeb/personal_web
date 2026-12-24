@@ -212,10 +212,6 @@
   fill: #0f5a0f;
 }
 
-.logoBackground {
-  fill: transparent;
-}
-
 .logoText {
   fill: #1a8917;
   font-size: 8px;
@@ -270,27 +266,6 @@
   }
 }
 
-/* Loading placeholder: a blank book, so the shelf is full from the start. */
-.bookSkeleton {
-  box-sizing: border-box;
-  width: var(--book-width, 140px);
-  aspect-ratio: 0.7;
-  margin-bottom: 25px;
-  border-radius: var(--radius-base);
-  background: var(--color-text-tertiary);
-  animation: skeleton-pulse 1.4s var(--ease-in-out) infinite alternate;
-}
-
-@keyframes skeleton-pulse {
-  from {
-    opacity: 0.35;
-  }
-
-  to {
-    opacity: 0.7;
-  }
-}
-
 @media (width <= 768px) {
   .username {
     padding: 3px 0;
@@ -307,8 +282,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .book,
-  .bookSkeleton {
+  .book {
     animation: none;
     transition: none;
   }

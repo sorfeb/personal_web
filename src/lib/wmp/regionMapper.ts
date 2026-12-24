@@ -146,26 +146,6 @@ export function getRegionAtPoint(
 }
 
 /**
- * Check if a point is inside a region's bounds
- * @param region - The region to check
- * @param x - X coordinate
- * @param y - Y coordinate
- * @returns True if point is inside region
- */
-export function isPointInRegion(region: ClickableRegion, x: number, y: number): boolean {
-  if (!region.bounds) {
-    return false;
-  }
-
-  return (
-    x >= region.bounds.x &&
-    x <= region.bounds.x + region.bounds.width &&
-    y >= region.bounds.y &&
-    y <= region.bounds.y + region.bounds.height
-  );
-}
-
-/**
  * Normalize a color string to uppercase hex format
  * @param color - Color string (can be "#FF0000" or "FF0000")
  * @returns Normalized color (e.g., "#FF0000")
@@ -176,52 +156,6 @@ function normalizeColor(color: string): string {
     normalized = `#${normalized}`;
   }
   return normalized;
-}
-
-/**
- * Create a debug visualization of regions
- * Draws colored rectangles on a canvas for debugging
- * @param canvas - Canvas element to draw on
- * @param regions - Regions to visualize
- * @param mappingImageData - Optional mapping image to show underneath
- */
-export function debugDrawRegions(
-  canvas: HTMLCanvasElement,
-  regions: ClickableRegion[],
-  mappingImageData?: ImageData,
-): void {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  // Draw mapping image if provided
-  if (mappingImageData) {
-    canvas.width = mappingImageData.width;
-    canvas.height = mappingImageData.height;
-    ctx.putImageData(mappingImageData, 0, 0);
-  }
-
-  // Draw region bounds
-  ctx.lineWidth = 2;
-  regions.forEach((region, index) => {
-    if (!region.bounds) return;
-
-    // Use different colors for each region
-    const hue = (index * 137.5) % 360;
-    ctx.strokeStyle = `hsla(${hue}, 100%, 50%, 0.8)`;
-    ctx.fillStyle = `hsla(${hue}, 100%, 50%, 0.2)`;
-
-    ctx.fillRect(region.bounds.x, region.bounds.y, region.bounds.width, region.bounds.height);
-    ctx.strokeRect(region.bounds.x, region.bounds.y, region.bounds.width, region.bounds.height);
-
-    // Draw label
-    ctx.fillStyle = 'white';
-    ctx.strokeStyle = 'black';
-    ctx.lineWidth = 3;
-    ctx.font = '12px monospace';
-    const label = region.id || 'unknown';
-    ctx.strokeText(label, region.bounds.x + 5, region.bounds.y + 15);
-    ctx.fillText(label, region.bounds.x + 5, region.bounds.y + 15);
-  });
 }
 
 /**

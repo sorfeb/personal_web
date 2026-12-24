@@ -18,28 +18,4 @@ export const ANIMATION_REGISTRY: Record<AnimationLayerId, AnimationLayerComponen
   'water-ripples': WaterRipples,
 };
 
-/** Animation layer metadata for UI display */
-export const ANIMATION_METADATA: Record<AnimationLayerId, { name: string; description: string }> = {
-  'circle-ripples': {
-    name: 'Circle Ripples',
-    description: 'Xbox 360-style expanding circle animations',
-  },
-  'water-ripples': {
-    name: 'Water Ripples',
-    description: 'Interactive water surface effect with rain drops',
-  },
-};
-
-/** Get all available animation IDs */
-export const getAnimationIds = (): AnimationLayerId[] => {
-  return Object.keys(ANIMATION_REGISTRY) as AnimationLayerId[];
-};
-
-/** Get animation component by ID */
-export const getAnimationComponent = (
-  id: AnimationLayerId,
-): AnimationLayerComponent | undefined => {
-  return ANIMATION_REGISTRY[id];
-};
-
 export { CircleRipples, WaterRipples };

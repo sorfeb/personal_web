@@ -1,16 +1,17 @@
 /* Book Skeleton - Loading state with dotted outline */
 .bookSkeleton {
   position: relative;
-  width: 140px;
-  height: 200px;
+
+  /* The same box as a real Book, so nothing moves when they arrive. */
+  width: var(--book-width, 140px);
+  aspect-ratio: 0.7;
   margin-bottom: 25px;
-  display: block;
-  place-self: end center;
   animation: pulse 2s infinite ease-in-out;
 }
 
 /* Skeleton Cover - Dotted outline */
 .skeletonCover {
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   border: 2px dashed rgb(255 255 255 / 30%);
@@ -27,10 +28,7 @@
 .skeletonCover::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent);
   animation: shimmer 1.5s infinite;
 }
@@ -55,11 +53,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.skeletonImageSection::after {
-  font-size: 24px;
-  opacity: 0.3;
 }
 
 /* Title skeleton */
@@ -134,44 +127,18 @@
 }
 
 @keyframes shimmer {
-  0% {
-    left: -100%;
+  from {
+    transform: translateX(-100%);
   }
 
-  100% {
-    left: 100%;
-  }
-}
-
-/* Responsive Design */
-@media (width <= 1200px) {
-  .bookSkeleton {
-    width: 130px;
-    height: 185px;
-    margin-bottom: 22px;
+  to {
+    transform: translateX(100%);
   }
 }
 
-@media (width <= 768px) {
-  .bookSkeleton {
-    width: 120px;
-    height: 170px;
-    margin-bottom: 20px;
-  }
-
-  .skeletonImageSection::after {
-    font-size: 20px;
-  }
-}
-
-@media (width <= 480px) {
-  .bookSkeleton {
-    width: 110px;
-    height: 155px;
-    margin-bottom: 18px;
-  }
-
-  .skeletonImageSection::after {
-    font-size: 18px;
+@media (prefers-reduced-motion: reduce) {
+  .bookSkeleton,
+  .skeletonCover::before {
+    animation: none;
   }
 }

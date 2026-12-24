@@ -75,26 +75,6 @@ export const ELEMENT_TAGS: Record<string, ElementTagSpec> = {
   dropdownplaylist: { type: 'playlist' },
 };
 
-/**
- * Tags that carry settings rather than pixels. Listing them explicitly keeps
- * them out of the "unknown tag" bucket, so a genuinely unrecognised tag stays
- * visible during development instead of hiding among the expected skips.
- */
-export const NON_VISUAL_TAGS = new Set([
-  'player',
-  'network',
-  'controls',
-  'settings',
-  'equalizersettings',
-  'videosettings',
-  'wmpeffects',
-  'wmpvideo',
-  'theme',
-  'view',
-  // A menu surface WMP raised on demand. Nothing to draw inline.
-  'popup',
-]);
-
 export type Coercion =
   /** Verbatim string. */
   | 'string'

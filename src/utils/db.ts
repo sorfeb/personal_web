@@ -80,9 +80,3 @@ export const db: PrismaClient = global.__prisma.prisma ?? createPrismaClient();
 if (process.env.NODE_ENV !== 'production') {
   global.__prisma.prisma = db;
 }
-
-/**
- * Type export for the database client
- * Useful for type inference in other parts of the application
- */
-export type DatabaseClient = typeof db;

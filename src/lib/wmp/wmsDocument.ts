@@ -205,8 +205,3 @@ export function findFirst(node: WmsNode, tag: string): WmsNode | null {
   }
   return null;
 }
-
-/** Direct children with the given (lowercase) tag. */
-export function childrenNamed(node: WmsNode, tag: string): WmsNode[] {
-  return node.children.filter((child) => child.tag === tag);
-}

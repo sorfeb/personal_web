@@ -6,47 +6,6 @@
   padding: 20px;
 }
 
-.loadingContainer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: auto;
-  height: 300px;
-}
-
-.text {
-  font-size: 18px;
-  font-weight: bold;
-  color: white;
-  animation: pulse-density 1.5s infinite;
-}
-
-.dots {
-  display: flex;
-  gap: 5px;
-}
-
-.dot {
-  width: 5px;
-  height: 5px;
-  background-color: white;
-  border-radius: 50%;
-  opacity: 0.3;
-  animation: pulse 1.5s infinite;
-}
-
-.dot:nth-child(1) {
-  animation-delay: 0s;
-}
-
-.dot:nth-child(2) {
-  animation-delay: 0.3s;
-}
-
-.dot:nth-child(3) {
-  animation-delay: 0.6s;
-}
-
 @keyframes pulse {
   0%,
   100% {

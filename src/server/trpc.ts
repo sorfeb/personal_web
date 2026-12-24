@@ -51,12 +51,6 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
 });
 
 /**
- * Create a server-side caller
- * @see https://trpc.io/docs/server/server-side-calls
- */
-export const createCallerFactory = t.createCallerFactory;
-
-/**
  * This is how you create new routers and sub-routers in your tRPC API.
  * @see https://trpc.io/docs/router
  */
