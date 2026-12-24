@@ -241,15 +241,16 @@ test('a controller confirms with two presses of A', async ({ page, isMobile }) =
   const room = await openChat(page, { viewer: 'bo' });
   await page.evaluate(() => window.dispatchEvent(new Event('gamepadconnected')));
 
-  const pressA = async () => {
-    for (const pressed of [true, false]) {
-      await page.evaluate(
-        (value) => (window as unknown as { __pressA: (p: boolean) => void }).__pressA(value),
-        pressed,
-      );
-      await page.waitForTimeout(100);
-    }
-  };
+  // The pad is read once per frame, so wait for frames: a slow machine can go
+  // longer than any fixed delay without drawing one.
+  const pressA = () =>
+    page.evaluate(async () => {
+      const press = (window as unknown as { __pressA: (pressed: boolean) => void }).__pressA;
+      for (const pressed of [true, false]) {
+        press(pressed);
+        for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    });
 
   await page.getByRole('button', { name: 'Delete your message' }).focus();
   await pressA();
