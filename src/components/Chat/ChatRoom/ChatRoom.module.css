@@ -8,6 +8,8 @@
 
 .container {
   display: flex;
+  flex: 1 1 0;
+  min-height: 0;
   flex-direction: column;
   width: 100%;
 }
@@ -28,14 +30,25 @@
   color: var(--color-text-tertiary);
 }
 
+/* Takes the height left over, so the composer stays in view. The cap is for the
+   room tabs, whose panel has no height of its own to fill. */
 .messagesContainer {
-  height: var(--chat-transcript-height);
+  flex: 1 1 0;
+  min-height: var(--chat-transcript-min-height);
+  max-height: 70dvh;
   overflow-y: auto;
   border: var(--border-width-thin) solid var(--color-border-primary);
   border-radius: var(--radius-base);
   padding: var(--spacing-4);
   margin-bottom: var(--spacing-4);
   background: var(--color-bg-secondary);
+}
+
+.messagesContainer:focus-visible,
+:global(html[data-input='gamepad']) .messagesContainer:focus,
+:global(html[data-input='gamepad']) .deleteButton:focus {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .messageItem {
@@ -94,6 +107,33 @@
   margin-top: var(--spacing-1);
 }
 
+.messageActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-1);
+}
+
+.deleteButton {
+  min-height: var(--spacing-6);
+}
+
+.deleteError {
+  font: var(--typography-caption);
+  color: var(--color-error);
+  overflow-wrap: anywhere;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .messageForm {
   display: flex;
   gap: var(--spacing-4);
@@ -106,6 +146,7 @@
 }
 
 .messageInput {
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--chat-input-min-height);
   padding: var(--spacing-3);
@@ -141,25 +182,14 @@
 
 .authPrompt {
   text-align: center;
-  padding: var(--spacing-6);
+  padding: var(--spacing-4);
   border-radius: var(--radius-base);
   background: var(--color-bg-subtle);
-  margin-top: var(--spacing-4);
-}
-
-.authPrompt h3 {
-  font: var(--typography-h5);
-  color: var(--color-text-primary);
-  margin-bottom: var(--spacing-4);
 }
 
 .authPrompt p {
   color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-5);
-}
-
-.signInButton {
-  margin-top: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
 }
 
 .loadingState {
@@ -198,10 +228,6 @@
 
 /* Responsive design */
 @media (width <= 768px) {
-  .messagesContainer {
-    height: 400px;
-  }
-
   .messageForm {
     flex-direction: column;
     align-items: stretch;

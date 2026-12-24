@@ -1,9 +1,10 @@
 import { useEffect, RefObject } from 'react';
 
 /**
- * Auto-scroll a ref'd element into view whenever the given dependencies change.
- * Useful for chat windows, logs, or anything that should stay pinned to the
- * latest entry.
+ * Pin a scrolling element to its end whenever the given dependencies change.
+ * Useful for chat windows, logs, or anything that should stay on the latest
+ * entry. Scrolls that element only: `scrollIntoView` would also move every
+ * scroller around it, such as the page window.
  */
 export function useAutoScroll<T extends HTMLElement>(
   ref: RefObject<T | null>,
@@ -12,7 +13,8 @@ export function useAutoScroll<T extends HTMLElement>(
 ): void {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    ref.current?.scrollIntoView({ behavior });
+    const element = ref.current;
+    element?.scrollTo({ top: element.scrollHeight, behavior });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }

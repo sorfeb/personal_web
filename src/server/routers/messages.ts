@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server';
 import type { PrismaClient } from '@/generated/prisma/client';
 import { createTRPCRouter, publicProcedure, protectedProcedure, ownerProcedure } from '../trpc';
 import { CHAT_LIMITS } from '../../constants/chat';
-import { sanitizeMessageText, assertWithinRateLimit } from '../services/chatService';
+import { sanitizeMessageText, assertWithinRateLimit, isSiteOwner } from '../services/chatService';
 import { env } from '../../env';
 
 /** Author fields the transcript renders. Nothing wider ever leaves the server. */
@@ -38,10 +38,7 @@ async function resolveRoomId(
     select: { id: true, isPublic: true },
   });
 
-  const ownerId = env.OWNER_USER_ID;
-  const isOwner = Boolean(ownerId) && userId === ownerId;
-
-  if (!room || (!room.isPublic && !isOwner)) {
+  if (!room || (!room.isPublic && !isSiteOwner(userId, env.OWNER_USER_ID))) {
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Room not found' });
   }
 
@@ -95,6 +92,8 @@ export const messagesRouter = createTRPCRouter({
       return {
         messages: [...newestFirst].reverse(),
         nextCursor: hasMore ? oldest?.id : undefined,
+        // Only decides which controls the client draws; `softDelete` checks again.
+        canModerate: isSiteOwner(ctx.user?.id, env.OWNER_USER_ID),
       };
     }),
 

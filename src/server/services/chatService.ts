@@ -3,6 +3,14 @@ import type { PrismaClient } from '@/generated/prisma/client';
 import { CHAT_LIMITS } from '../../constants/chat';
 
 /**
+ * Whether this caller is the site operator. Fails closed like `ownerProcedure`:
+ * with no owner configured, nobody is.
+ */
+export function isSiteOwner(userId: string | null | undefined, ownerId: string | undefined) {
+  return Boolean(ownerId) && userId === ownerId;
+}
+
+/**
  * Strip C0/C1 control characters, keeping the newline, carriage return and tab
  * that the caller normalises immediately afterwards.
  *
