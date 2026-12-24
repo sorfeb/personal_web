@@ -119,6 +119,13 @@
   --color-wmp-row-hover: hsl(86deg 93% 42% / 18%);
   --color-wmp-row-active: hsl(86deg 93% 42% / 28%);
 
+  /* The focus ring for skin art: a filter, so it follows a button's silhouette and
+     not its box. White with a dark edge, because the skins are green and blue and
+     the site's green ring would vanish on them. */
+  --focus-ring-wmp: drop-shadow(1px 0 0 var(--color-white)) drop-shadow(-1px 0 0 var(--color-white))
+    drop-shadow(0 1px 0 var(--color-white)) drop-shadow(0 -1px 0 var(--color-white))
+    drop-shadow(0 0 1px var(--color-black)) drop-shadow(0 0 2px var(--color-black));
+
   /* UI Background Colors */
   --color-bg-primary: hsl(0deg 0% 0% / 85%);
   --color-bg-secondary: hsl(215deg 12% 14% / 60%);

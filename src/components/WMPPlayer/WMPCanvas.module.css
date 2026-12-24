@@ -1,4 +1,8 @@
 .canvas {
   position: relative;
   overflow: hidden;
+
+  /* Skins put drawers at z-index -1. Without this they go behind the canvas
+     itself, where they can be seen but not clicked. */
+  isolation: isolate;
 }

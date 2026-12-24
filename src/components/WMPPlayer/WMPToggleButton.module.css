@@ -21,7 +21,7 @@
 .button:hover {
   background: linear-gradient(to bottom, #4a4a4a, #2a2a2a);
   border-color: #666;
-  transform: translateY(-1px);
+  transform: translateY(calc(-1px * var(--motion)));
   box-shadow: 0 4px 8px rgb(0 0 0 / 40%);
 }
 

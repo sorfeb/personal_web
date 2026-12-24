@@ -25,7 +25,8 @@ export const WMPToggleButton = memo(function WMPToggleButton({
   variant = 'full',
   className = '',
 }: WMPToggleButtonProps) {
-  const { isVisible, togglePlayer } = useWMPPlayerContext();
+  const { isVisible, isMinimized, togglePlayer } = useWMPPlayerContext();
+  const label = isVisible && !isMinimized ? 'Hide' : 'Show';
   const { playSound } = useAudioManager();
 
   const handleClick = () => {
@@ -39,13 +40,11 @@ export const WMPToggleButton = memo(function WMPToggleButton({
     <button
       className={buttonClasses}
       onClick={handleClick}
-      aria-label={isVisible ? 'Hide Music Player' : 'Show Music Player'}
-      title={isVisible ? 'Hide Music Player' : 'Show Music Player'}
+      aria-label={`${label} Music Player`}
+      title={`${label} Music Player`}
     >
       {variant !== 'text' && <span className={styles.icon}>🎵</span>}
-      {variant !== 'icon' && (
-        <span className={styles.label}>{isVisible ? 'Hide Player' : 'Show Player'}</span>
-      )}
+      {variant !== 'icon' && <span className={styles.label}>{label} Player</span>}
     </button>
   );
 });

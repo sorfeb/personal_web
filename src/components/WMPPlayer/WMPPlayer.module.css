@@ -5,15 +5,13 @@
 }
 
 /*
- * Reserve the skin's 760×394 footprint while it loads, but stay transparent —
+ * Reserve the skin's footprint while it loads, but stay transparent —
  * the loaded skin is an irregular shape on a transparent canvas, so an opaque
  * full-size box reads as a broken rectangle that then snaps into the skin.
  */
 .playerShell {
   display: grid;
   place-items: center;
-  width: 760px;
-  height: 394px;
 }
 
 .loading,
@@ -57,23 +55,39 @@
 }
 
 /*
- * Playlist drawer content area. `left` is driven by framer-motion in
- * WMPPlayer.tsx to sync with the sPlEar slide animation, so it is NOT
- * declared here. Static coords pin top/size to the inner sPlView region.
+ * Playlist drawer content area, over the inner sPlView of headspace.wms: 13px
+ * right of and 10px below sPlEar, which WMPSubview slides from 277 to 488.
  */
 .playlistDrawerOverlay {
   position: absolute;
   top: 96px;
+  left: 290px;
   width: 172px;
   height: 140px;
   z-index: 5;
   overflow: hidden;
   background: #285f03;
+
+  /* Closed: behind the head, so out of the tab order too. */
+  visibility: hidden;
+  opacity: 0;
+  /* In the order of the shared reduced-motion rule: opacity, then visibility. */
+  transition:
+    opacity var(--duration-instant) var(--ease-in-out),
+    visibility 0s var(--duration-instant),
+    left var(--duration-instant) var(--ease-in-out);
+}
+
+.playlistDrawerOverlay[data-open] {
+  left: 501px;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
 }
 
 .loading::after {
   content: '...';
-  animation: dots 1.5s infinite;
+  animation: dots 1.5s var(--motion-loop);
 }
 
 @keyframes dots {

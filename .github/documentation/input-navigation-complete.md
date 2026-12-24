@@ -36,7 +36,7 @@ before the change and all pass after it. **No physical controller was used.**
 ## Known limitations
 
 - Leaving a page returns to the first card of the first blade, not to the card that opened it.
-- The controller cannot reach the chip of a minimised player, the volume slider or the music button on
-  the dashboard. The keyboard can, with Tab.
+- The controller cannot reach the volume slider on the dashboard. The keyboard can, with Tab. The music
+  button and a minimised player are on X: see [the player](./wmp-player-access-complete.md).
 - The right stick scrolls the Guide only once focus is inside it.
 - Escape does nothing on a game's page. It belongs to the game; hold B, or use Power off.

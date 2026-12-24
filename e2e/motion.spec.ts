@@ -417,3 +417,59 @@ test('the choices work by controller', async ({ page, isMobile }) => {
 
 const isFocused = (page: Page, name: Choice) =>
   choice(page, name).evaluate((el) => el === document.activeElement);
+
+for (const [saved, moves] of [
+  ['reduced', false],
+  ['full', true],
+] as const) {
+  // The system says the opposite, so only the visitor's choice can explain it.
+  test.describe(`the media player on ${saved}`, () => {
+    test.use({ contextOptions: { reducedMotion: moves ? 'reduce' : 'no-preference' } });
+
+    test(moves ? 'slides its drawers' : 'only fades', async ({ page }) => {
+      await page.route('**/api/trpc/**getCatalog**', (route) => {
+        const procedures = new URL(route.request().url()).pathname.split('/').pop()!.split(',');
+        const catalog = [
+          {
+            source: 'audio',
+            id: 't',
+            name: 'Track',
+            artist: 'Artist',
+            url: '/assets/audio/ps2_ding.wav',
+            duration: 1,
+          },
+        ];
+        return route.fulfill({
+          json: procedures.map((name) => ({
+            result: { data: name === 'audio.getCatalog' ? catalog : (ANSWERS[name] ?? null) },
+          })),
+        });
+      });
+      await save(page, saved);
+      await watch(page);
+      await page.goto('/');
+      await expect(page.getByRole('button', { name: /^Open profile for / })).toBeVisible();
+      await page.waitForTimeout(1500);
+      await forget(page);
+
+      await page.getByRole('button', { name: 'Show Music Player' }).click();
+      const player = page.locator('#wmp-player-portal');
+      const drawer = player.getByRole('button', { name: 'Open playlist' }).first();
+      await expect(drawer).toBeVisible({ timeout: 15_000 });
+      await drawer.click();
+      await expect(player.getByRole('button', { name: /^Track/ })).toBeVisible();
+      await page.waitForTimeout(500);
+
+      const { moved, loops, faded } = await seen(page);
+      const inPlayer = (names: string[]) => names.filter((name) => /WMP/.test(name));
+      expect(inPlayer(faded)).not.toEqual([]);
+      if (moves) {
+        expect(inPlayer(moved)).not.toEqual([]);
+        expect(inPlayer(loops)).not.toEqual([]);
+      } else {
+        expect(inPlayer(moved)).toEqual([]);
+        expect(inPlayer(loops)).toEqual([]);
+      }
+    });
+  });
+}

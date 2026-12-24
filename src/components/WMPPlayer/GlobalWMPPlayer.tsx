@@ -1,22 +1,22 @@
 'use client';
 
-import React, { useState, useCallback, useRef, memo } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import { createPortal } from 'react-dom';
 import Button from '@/components/ui/Button';
-import { WMPPlayer } from './WMPPlayer';
+import { WMPPlayer, type DrawerSide } from './WMPPlayer';
 import { WMPSkinPicker } from './WMPSkinPicker';
+import { adjustSlider } from './WMPSlider';
+import { focusPlay, isPointerFocus } from './playerFocus';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useEventListener, useMountEffect } from '@/hooks';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
-import { useSpatialNavigation } from '@/hooks/useSpatialNavigation';
-import {
-  constrainPosition,
-  calculateDragOffset,
-  calculateDragPosition,
-  setUserSelectNone,
-} from '@/utils/windowUtils';
+import { useSpatialNavigation, type SpatialDirection } from '@/hooks/useSpatialNavigation';
+import { centreIn, keepReachable, readViewport } from '@/utils/windowUtils';
 import styles from './GlobalWMPPlayer.module.css';
+
+/** What a press is for, when it is not for dragging the window. */
+const NOT_A_HANDLE = 'button, input, iframe, [data-no-drag]';
 
 /**
  * GlobalWMPPlayer Component
@@ -25,12 +25,12 @@ import styles from './GlobalWMPPlayer.module.css';
  * Renders via React Portal to prevent re-renders and maintain independent z-index layer.
  *
  * Features:
- * - Draggable window with constrained bounds
+ * - Draggable by mouse, pen or finger, and never out of reach
  * - Minimize/restore functionality
  * - Close button (pauses music per user preference)
  * - Position persistence via context/localStorage
  * - Portal rendering for global availability
- * - Escape and B close it
+ * - Escape and B close it, and focus goes back to where it was
  */
 const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   const {
@@ -50,14 +50,18 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   const { playSound } = useAudioManager();
 
   const [isDragging, setIsDragging] = useState(false);
+  const [viewport, setViewport] = useState(readViewport);
+  /** The drawer the window has moved aside for, on a screen too narrow to show it. */
+  const [shownDrawer, setShownDrawer] = useState<DrawerSide | null>(null);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
 
-  const windowRef = useRef<HTMLDivElement>(null);
   // Spatial-navigation root: spans the window AND the minimized chip, so
   // gamepad focus still has somewhere to land while the window is hidden.
   const overlayRef = useRef<HTMLDivElement>(null);
-  const dragOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const cleanupRef = useRef<(() => void) | null>(null);
+  /** The pointer holding the window, and where on the window it took hold. */
+  const gripRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  /** What had focus before the minimised chip. */
+  const beforeChipRef = useRef<HTMLElement | null>(null);
   const internalPlayerRef = useRef<{ pause: () => void; play: () => void } | null>(null);
 
   // effect:audited — planned ref sync for external playback control via context.
@@ -93,82 +97,99 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
     };
   });
 
-  // SSR-safe references — `window`/`document` are undefined during server render
-  const win = typeof window !== 'undefined' ? window : null;
-  const doc = typeof document !== 'undefined' ? document : null;
+  useEventListener(typeof window === 'undefined' ? null : window, 'resize', () =>
+    setViewport(readViewport()),
+  );
 
-  // Handle viewport resize - constrain position to stay within bounds
-  useEventListener(win, 'resize', () => {
-    const constrained = constrainPosition(position);
-    if (constrained.x !== position.x || constrained.y !== position.y) {
-      setPosition(constrained);
-    }
-  });
+  // The drawers close with the player.
+  if (!isVisible && shownDrawer) setShownDrawer(null);
+
+  // Worked out on every render rather than corrected afterwards, so no resize or
+  // saved position can leave the window out of reach.
+  const place = keepReachable(position ?? centreIn(skin, viewport), skin.body, viewport);
+  if (shownDrawer === 'left') place.x = Math.max(place.x, 0);
+  if (shownDrawer === 'right') place.x = Math.min(place.x, viewport.width - skin.width);
 
   const { moveFocus } = useSpatialNavigation({ containerRef: overlayRef, enabled: isVisible });
 
+  // Left and right move a slider; up and down leave it.
+  const move = (direction: SpatialDirection) => {
+    const active = document.activeElement;
+    if (!overlayRef.current?.contains(active) && focusPlay(overlayRef.current)) return true;
+    if (direction === 'left' && adjustSlider(active, -1)) return true;
+    if (direction === 'right' && adjustSlider(active, 1)) return true;
+    return moveFocus(direction);
+  };
+
+  // Minimised, it is a chip in the corner: the page behind it has the input.
+  const isOpen = isVisible && !isMinimized;
+
   useGamepadScope({
     id: 'wmp-player',
-    // Minimised, it is a chip in the corner: the page behind it has the input.
-    enabled: isVisible && !isMinimized,
+    enabled: isOpen,
     restoreFocusOnPop: true,
     handlers: {
-      up: () => moveFocus('up'),
-      down: () => moveFocus('down'),
-      left: () => moveFocus('left'),
-      right: () => moveFocus('right'),
+      up: () => move('up'),
+      down: () => move('down'),
+      left: () => move('left'),
+      right: () => move('right'),
       back: hidePlayer,
     },
   });
 
-  // Drag handlers
-  const handleDragStart = useCallback(
-    (e: React.MouseEvent) => {
-      if (isMinimized) return; // Don't drag when minimized
+  const takeFocus = () => {
+    if (!isOpen || isPointerFocus()) return;
+    if (overlayRef.current?.contains(document.activeElement)) return;
+    focusPlay(overlayRef.current);
+  };
 
-      const rect = windowRef.current?.getBoundingClientRect();
-      if (!rect) return;
+  // effect:audited — restoring the window. After useGamepadScope on purpose: the
+  // scope has to note where focus came from before it moves. On first opening
+  // there is no skin to focus yet, and WMPPlayer's onReady does this instead.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  React.useEffect(takeFocus, [isOpen]);
 
-      // Calculate precise offset to prevent window jumping
-      dragOffsetRef.current = calculateDragOffset(e, rect);
-      setIsDragging(true);
-      cleanupRef.current = setUserSelectNone();
-    },
-    [isMinimized],
-  );
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (gripRef.current || event.button !== 0) return;
+    if ((event.target as Element).closest(NOT_A_HANDLE)) return;
 
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (!isDragging) return;
+    // Captured, so the drag goes on when the pointer outruns the window.
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gripRef.current = {
+      pointerId: event.pointerId,
+      x: event.clientX - place.x,
+      y: event.clientY - place.y,
+    };
+    setIsDragging(true);
+  };
 
-      // Calculate new position using drag offset
-      const newPosition = calculateDragPosition(e, dragOffsetRef.current);
+  const handlePointerMove = (event: React.PointerEvent) => {
+    const grip = gripRef.current;
+    if (grip?.pointerId !== event.pointerId) return;
 
-      // Apply constraints to keep window within bounds
-      const constrained = constrainPosition(newPosition);
+    const target = { x: event.clientX - grip.x, y: event.clientY - grip.y };
+    setPosition(keepReachable(target, skin.body, viewport));
+    // From here on it is where it was put, drawer or not.
+    setShownDrawer(null);
+  };
 
-      setPosition(constrained);
-    },
-    [isDragging, setPosition],
-  );
-
-  const handleMouseUp = useCallback(() => {
+  const handlePointerEnd = (event: React.PointerEvent) => {
+    if (gripRef.current?.pointerId !== event.pointerId) return;
+    gripRef.current = null;
     setIsDragging(false);
-    cleanupRef.current?.();
-    cleanupRef.current = null;
-  }, []);
+  };
 
-  // Drag event listeners — only bound while actively dragging
-  useEventListener(isDragging ? doc : null, 'mousemove', handleMouseMove, {
-    passive: true,
-  });
-  useEventListener(isDragging ? doc : null, 'mouseup', handleMouseUp);
+  // The chip disappears when used, so its focus goes back first.
+  const leaveChip = (action: () => void) => () => {
+    beforeChipRef.current?.focus({ preventScroll: true });
+    action();
+  };
 
   // Control handler for empty state
-  const handleClose = useCallback(() => {
+  const handleClose = () => {
     playSound('click');
     hidePlayer();
-  }, [playSound, hidePlayer]);
+  };
 
   // Don't render if loading, not visible, or no portal container
   if (isLoading || !isVisible || !portalContainer) return null;
@@ -186,15 +207,13 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
               floating window has no keyboard equivalent to lose. */}
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
           <div
-            ref={windowRef}
             className={`${styles.playerWindow} ${isDragging ? styles.dragging : ''} ${
               isMinimized ? styles.playerWindowMinimized : ''
             }`}
-            style={{
-              transform: `translate(${position.x}px, ${position.y}px)`,
-              pointerEvents: 'auto',
-            }}
-            onMouseDown={handleDragStart}
+            style={{ translate: `${place.x}px ${place.y}px` }}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onLostPointerCapture={handlePointerEnd}
           >
             <WMPPlayer
               skin={skin}
@@ -202,6 +221,8 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
               autoPlay={false}
               onClose={hidePlayer}
               onMinimize={minimize}
+              onReady={takeFocus}
+              onDrawerChange={setShownDrawer}
             />
           </div>
 
@@ -215,15 +236,26 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
             <div
               className={styles.skinPickerDock}
               style={{
-                transform: `translate(${Math.max(position.x, 8)}px, ${Math.max(position.y - 36, 8)}px)`,
+                translate: `${Math.max(place.x, 8)}px ${Math.max(place.y - 36, 8)}px`,
               }}
             >
               <WMPSkinPicker />
             </div>
           )}
           {isMinimized && (
-            <div className={styles.minimizedBar}>
-              <Button variant="ghost" size="sm" onClick={restore} aria-label="Restore player">
+            <div
+              className={styles.minimizedBar}
+              onFocus={({ currentTarget, relatedTarget }) => {
+                if (currentTarget.contains(relatedTarget)) return;
+                beforeChipRef.current = relatedTarget as HTMLElement | null;
+              }}
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={leaveChip(restore)}
+                aria-label="Restore player"
+              >
                 ♪ Windows Media Player
               </Button>
               <Button
@@ -232,20 +264,13 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
                 iconOnly
                 icon={<span aria-hidden="true">✕</span>}
                 aria-label="Close player"
-                onClick={hidePlayer}
+                onClick={leaveChip(hidePlayer)}
               />
             </div>
           )}
         </>
       ) : (
-        <div
-          ref={windowRef}
-          className={`${styles.emptyWindow} ${isDragging ? styles.dragging : ''}`}
-          style={{
-            transform: `translate(${position.x}px, ${position.y}px)`,
-            pointerEvents: 'auto',
-          }}
-        >
+        <div className={styles.emptyWindow}>
           <div className={styles.emptyState}>
             <p className={styles.emptyText}>Nothing queued up yet</p>
             <p className={styles.emptyHint}>

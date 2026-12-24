@@ -36,7 +36,7 @@ interface YTPlayer {
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   setVolume(volume: number): void;
   loadVideoById(videoId: string): void;
-  cueVideoById(videoId: string): void;
+  cueVideoById(videoId: string, startSeconds?: number): void;
   getCurrentTime(): number;
   getDuration(): number;
   destroy(): void;
@@ -135,6 +135,8 @@ export class YouTubeEngine {
   private readonly mountEl: HTMLDivElement;
   private player: YTPlayer | null = null;
   private ready = false;
+  /** Loaded, never played. */
+  private isCued = false;
   private destroyed = false;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private pending: { videoId: string; autoplay: boolean } | null = null;
@@ -210,6 +212,7 @@ export class YouTubeEngine {
     const state = event.data;
     switch (state) {
       case 1: // PLAYING
+        this.isCued = false;
         this.callbacks.onLoadingChange?.(false);
         this.emitDuration();
         this.startPolling();
@@ -276,6 +279,7 @@ export class YouTubeEngine {
     } else {
       this.player.cueVideoById(videoId);
     }
+    this.isCued = !autoplay;
   }
 
   play(): void {
@@ -304,7 +308,11 @@ export class YouTubeEngine {
   }
 
   seek(seconds: number): void {
-    if (this.ready && this.player) {
+    if (!this.ready || !this.player) return;
+    // seekTo() starts a video that has not played yet. Cue it from there instead.
+    if (this.isCued && this.currentVideoId) {
+      this.player.cueVideoById(this.currentVideoId, seconds);
+    } else {
       this.player.seekTo(seconds, true);
     }
   }

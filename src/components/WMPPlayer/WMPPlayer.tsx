@@ -5,8 +5,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { ClickableRegion, SkinAssets, SkinDefinition, SkinElement, Track } from '@/types/wmp';
 import { findElementById, loadSkin } from '@/lib/wmp/skinParser';
 import { loadSkinAssets } from '@/lib/wmp/assetLoader';
@@ -21,10 +20,15 @@ import { useWMPPlayer } from '@/hooks/useWMPPlayer';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useAchievements } from '@/hooks/useAchievements';
 import { useNavigationSound } from '@/hooks/useNavigationSound';
+import { focusControl, focusPlay } from './playerFocus';
+import type { SkinControl } from './WMPButton';
 import { WMPCanvas } from './WMPCanvas';
 import { WMPPlaylistDrawer } from './WMPPlaylistDrawer';
 import { SpotifyEmbed } from './engines/SpotifyEmbed';
 import styles from './WMPPlayer.module.css';
+
+/** Which way a drawer slides out of the head. */
+export type DrawerSide = 'left' | 'right';
 
 interface WMPPlayerProps {
   /** Which installed skin to render. See `src/lib/wmp/skinRegistry.ts`. */
@@ -33,6 +37,10 @@ interface WMPPlayerProps {
   autoPlay?: boolean;
   onClose?: () => void; // Callback when close button is clicked
   onMinimize?: () => void; // Callback when minimize button is clicked
+  /** The skin's controls are on screen. */
+  onReady?: () => void;
+  /** A drawer opened on this side, or closed. */
+  onDrawerChange?: (side: DrawerSide | null) => void;
 }
 
 export function WMPPlayer({
@@ -41,7 +49,10 @@ export function WMPPlayer({
   autoPlay = false,
   onClose,
   onMinimize,
+  onReady,
+  onDrawerChange,
 }: WMPPlayerProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const [skinDef, setSkinDef] = useState<SkinDefinition | null>(null);
   const [assets, setAssets] = useState<SkinAssets | null>(null);
   const [clickRegions, setClickRegions] = useState<Map<SkinElement, ClickableRegion[]>>(new Map());
@@ -117,6 +128,21 @@ export function WMPPlayer({
     };
   }, [skin]);
 
+  // effect:audited — the skin arrives after the player opens, so no event handler
+  // can tell the window that there is a Play button to focus now.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (skinDef) onReady?.();
+  }, [skinDef]);
+
+  // effect:audited — headspace draws Pause over Play, so whichever was pressed
+  // disappears under the focus. A track that ends does the same with no press.
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if (!active || !rootRef.current?.contains(active)) return;
+    if (getComputedStyle(active).visibility === 'hidden') focusPlay(rootRef.current);
+  }, [player.state.isPlaying]);
+
   // effect:audited — sync incoming playlist prop into the useWMPPlayer hook's
   // internal state. Using useEffect because the hook exposes imperative setters
   // (setPlaylist, play) rather than accepting the playlist as a controlled prop.
@@ -172,35 +198,62 @@ export function WMPPlayer({
   const clickHandlersRef = useRef(clickHandlers);
   clickHandlersRef.current = clickHandlers;
 
+  const { eqDrawerOpen, playlistDrawerOpen } = player.state;
+
+  const togglePlaylist = () => {
+    playSound('click');
+    unlock('deep-cuts');
+    player.togglePlaylistDrawer();
+    onDrawerChange?.(playlistDrawerOpen ? null : 'right');
+  };
+  // The skin calls this drawer an equalizer. Volume is what works in it.
+  const toggleVolume = () => {
+    playSound('click');
+    player.toggleEqDrawer();
+    onDrawerChange?.(eqDrawerOpen ? null : 'left');
+  };
+  const playlistToggle = {
+    label: playlistDrawerOpen ? 'Close playlist' : 'Open playlist',
+    onPress: togglePlaylist,
+  };
+  const volumeToggle = {
+    label: eqDrawerOpen ? 'Close volume controls' : 'Open volume controls',
+    onPress: toggleVolume,
+  };
+
   /*
-   * Top-level (non-buttongroup) handlers, passed live to WMPCanvas each
-   * render. WMPButton resolves these by element.id, then element.type, then
-   * the `returnToMediaCenter` themebutton heuristic — see `topLevelHandler`
-   * in WMPButton.tsx.
+   * Buttons outside any buttongroup, passed live to WMPCanvas each render.
+   * WMPButton looks them up by element.id, then element.type.
    */
-  const topLevelHandlers = useMemo(() => {
-    const handlers = new Map<string, () => void>();
-
-    handlers.set('pausebutton', () => {
-      playSound('click');
-      player.pause();
-    });
-
-    const togglePlaylist = () => {
-      playSound('click');
-      unlock('deep-cuts');
-      player.togglePlaylistDrawer();
-    };
-    handlers.set('bPl', togglePlaylist);
-    handlers.set('bPlHandle', togglePlaylist);
-    handlers.set('bPlClose', togglePlaylist);
-
-    handlers.set('returnToMediaCenter', () => {
-      navigateWithSound('/music', 'navigation');
-    });
-
-    return handlers;
-  }, [player, playSound, navigateWithSound, unlock]);
+  const topLevelControls = new Map<string, SkinControl>([
+    ['pausebutton', { onPress: clickHandlers.pausebutton }],
+    ['bPl', playlistToggle],
+    ['bPlHandle', playlistToggle],
+    ['bEq', volumeToggle],
+    ['bEqHandle', volumeToggle],
+    // These two slide out of sight with their drawer, so focus moves to its twin.
+    [
+      'bPlClose',
+      {
+        ...playlistToggle,
+        onPress: () => {
+          togglePlaylist();
+          focusControl(rootRef.current, 'bPl');
+        },
+      },
+    ],
+    [
+      'bEqClose',
+      {
+        ...volumeToggle,
+        onPress: () => {
+          toggleVolume();
+          focusControl(rootRef.current, 'bEq');
+        },
+      },
+    ],
+    ['returnToMediaCenter', { onPress: () => navigateWithSound('/music', 'navigation') }],
+  ]);
 
   /*
    * The playlist overlay below is positioned from headspace's own geometry.
@@ -212,9 +265,11 @@ export function WMPPlayer({
     [skinDef],
   );
 
+  const shellSize = { width: skin.width, height: skin.height };
+
   if (isLoading) {
     return (
-      <div className={styles.playerShell}>
+      <div className={styles.playerShell} style={shellSize}>
         <div className={styles.loading}>Loading skin</div>
       </div>
     );
@@ -222,7 +277,7 @@ export function WMPPlayer({
 
   if (error || !skinDef || !assets) {
     return (
-      <div className={styles.playerShell}>
+      <div className={styles.playerShell} style={shellSize}>
         <div className={styles.error}>{error || 'Failed to load skin'}</div>
       </div>
     );
@@ -230,6 +285,7 @@ export function WMPPlayer({
 
   return (
     <div
+      ref={rootRef}
       className={styles.playerContainer}
       style={{
         width: skinDef.view.width,
@@ -240,12 +296,10 @@ export function WMPPlayer({
         skinDef={skinDef}
         assets={assets}
         clickRegions={clickRegions}
-        topLevelHandlers={topLevelHandlers}
+        topLevelControls={topLevelControls}
         playerState={player.state}
         onSeek={player.seek}
         onVolumeChange={player.setVolume}
-        onBalanceChange={player.setBalance}
-        onEqGainChange={player.setEqGain}
       />
 
       {player.state.currentTrack?.source === 'spotify-embed' && (
@@ -256,27 +310,18 @@ export function WMPPlayer({
 
       {/*
        * Playlist drawer content layered over the sliding sPlEar subview.
-       * Coordinates derived from headspace.wms: inner sPlView at
-       * (sPlEar.left + 13, sPlEar.top + 10). Closed sPlEar.left=277 → 290.
-       * Open sPlEar.left=488 → 501. Animation duration matches the
-       * sPlEar slide in WMPSubview.tsx (0.12s ease-in-out).
+       * It sits over the inner sPlView; the stylesheet has the coordinates,
+       * and slides it in step with the drawer in WMPSubview.
        *
        * Gated on the skin actually declaring sPlEar: these are headspace's
        * coordinates, and painting them over a skin without that drawer would
        * drop a playlist in the middle of unrelated art.
        */}
       {hasHeadspaceDrawer && (
-        <motion.div
+        <div
           className={styles.playlistDrawerOverlay}
-          initial={false}
-          animate={{
-            left: player.state.playlistDrawerOpen ? 501 : 290,
-            opacity: player.state.playlistDrawerOpen ? 1 : 0,
-          }}
-          transition={{ duration: 0.12, ease: 'easeInOut' }}
-          style={{
-            pointerEvents: player.state.playlistDrawerOpen ? 'auto' : 'none',
-          }}
+          data-open={playlistDrawerOpen || undefined}
+          data-no-drag
         >
           <WMPPlaylistDrawer
             playlist={player.state.playlist}
@@ -286,7 +331,7 @@ export function WMPPlayer({
               player.play();
             }}
           />
-        </motion.div>
+        </div>
       )}
 
       {/* Hidden audio element managed by useWMPPlayer for `source: 'audio'` tracks. */}

@@ -1,215 +1,153 @@
 /**
- * WMP Button - Renders buttons and buttongroups with state-based images
+ * WMP Button - Renders buttons and buttongroups as real buttons over the artwork
  */
 
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import type { SkinElement, SkinAssets, ClickableRegion } from '@/types/wmp';
-import { getRegionAtPoint } from '@/lib/wmp/regionMapper';
+import { evaluateModelCondition } from '@/lib/wmp/expression';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import styles from './WMPButton.module.css';
+
+/** What a button outside any buttongroup does. */
+export interface SkinControl {
+  /** Overrides the skin's own tooltip. */
+  label?: string;
+  onPress: () => void;
+}
 
 interface WMPButtonProps {
   element: SkinElement;
   assets: SkinAssets;
   clickRegions?: ClickableRegion[];
-  /**
-   * Handlers for non-buttongroup ("top-level") buttons, keyed by `element.id`
-   * first then by `element.type`. The WMS authors typed-only elements (like
-   * <pausebutton>) and id'd elements (like <button id="bPl">) — both paths
-   * land here. Without this map, top-level button clicks silently no-op.
-   */
-  topLevelHandlers?: Map<string, () => void>;
+  /** Keyed by `element.id` first, then by `element.type`: `<pausebutton>` has no id. */
+  topLevelControls: Map<string, SkinControl>;
+  playerModel: Record<string, unknown>;
   left: number;
   top: number;
+  /** Not showing, but still there, so that focus can be handed on from it. */
+  isHidden: boolean;
 }
+
+/** The skins name these in script, which we do not run. */
+const LABELS: Record<string, string> = {
+  playelement: 'Play',
+  pausebutton: 'Pause',
+  stopelement: 'Stop',
+  nextelement: 'Next',
+  prevelement: 'Previous',
+  minimize: 'Minimize',
+  close: 'Close',
+};
+
+/** Which entry of `topLevelControls` an element answers to, if any. */
+const controlNameOf = (element: SkinElement, controls: Map<string, SkinControl>) => {
+  // "Return to Full Mode" has no id and no type of its own, only its script.
+  const names = [
+    element.id,
+    element.type,
+    element.onClick?.includes('returnToMediaCenter') ? 'returnToMediaCenter' : undefined,
+  ];
+  return names.find((name) => name !== undefined && controls.has(name));
+};
 
 export function WMPButton({
   element,
   assets,
   clickRegions,
-  topLevelHandlers,
+  topLevelControls,
+  playerModel,
   left,
   top,
+  isHidden,
 }: WMPButtonProps) {
-  const [buttonState, setButtonState] = useState<'default' | 'hover' | 'down' | 'disabled'>(
-    'default',
-  );
-  const [hoveredRegion, setHoveredRegion] = useState<ClickableRegion | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const { playSound } = useAudioManager();
 
+  const imageOf = (file?: string) => (file ? assets.images.get(file) : undefined);
+  const face = imageOf(element.images?.default);
+  const hover = imageOf(element.images?.hover) ?? face;
+  const down = imageOf(element.images?.down) ?? face;
+  // The stylesheet picks one of these, so no state is needed to follow the pointer.
+  const art = face && {
+    '--art': `url(${face.url})`,
+    '--art-hover': `url(${hover?.url})`,
+    '--art-down': `url(${down?.url})`,
+  };
+
+  const box = {
+    ...art,
+    left,
+    top,
+    width: element.dimensions?.width ?? face?.width ?? 0,
+    height: element.dimensions?.height ?? face?.height ?? 0,
+    zIndex: element.position.zIndex,
+    visibility: isHidden ? 'hidden' : undefined,
+  } as CSSProperties;
+
+  const name = controlNameOf(element, topLevelControls);
+  const control = name === undefined ? undefined : topLevelControls.get(name);
+
+  if (control && name !== undefined) {
+    const label = control.label ?? element.toolTip ?? LABELS[name];
+    return (
+      // oxlint-disable-next-line personal-web/use-ui-button -- drawn by the skin's bitmaps
+      <button
+        type="button"
+        className={`${styles.button} ${styles.control}`}
+        style={box}
+        data-control={name}
+        aria-label={label}
+        title={label}
+        onClick={control.onPress}
+        onMouseEnter={() => playSound('hover')}
+      />
+    );
+  }
+
   /*
-   * Resolve a top-level button's handler. Tries the explicit id first, then
-   * the WMS tag type (catches <pausebutton> which has no id), then the
-   * "Return to Full Mode" themebutton heuristic — it has neither id nor a
-   * unique type, only its WMS onClick string identifies it.
+   * A group is one picture of several buttons. Each working one is a button of
+   * its own shape on top; the dead ones stay part of the picture.
    */
-  const topLevelHandler = (() => {
-    if (!topLevelHandlers) return undefined;
-    if (element.id && topLevelHandlers.has(element.id)) {
-      return topLevelHandlers.get(element.id);
-    }
-    if (element.type && topLevelHandlers.has(element.type)) {
-      return topLevelHandlers.get(element.type);
-    }
-    if (
-      element.onClick?.includes('returnToMediaCenter') &&
-      topLevelHandlers.has('returnToMediaCenter')
-    ) {
-      return topLevelHandlers.get('returnToMediaCenter');
-    }
-    return undefined;
-  })();
-
-  // A button is "live" if it has a click target. Buttongroups manage liveness
-  // per-region internally; top-level buttons are live only when a handler
-  // resolves. Inert buttons render only their default image and use the
-  // default cursor — no misleading hover/down promises.
-  const isLive = clickRegions !== undefined || topLevelHandler !== undefined;
-
-  // Get the appropriate image based on state
-  const getCurrentImage = useCallback(() => {
-    if (element.enabled === false) {
-      return element.images?.disabled || element.images?.default;
-    }
-
-    switch (buttonState) {
-      case 'hover':
-        return element.images?.hover || element.images?.default;
-      case 'down':
-        return element.images?.down || element.images?.default;
-      case 'disabled':
-        return element.images?.disabled || element.images?.default;
-      default:
-        return element.images?.default;
-    }
-  }, [buttonState, element.enabled, element.images]);
-
-  const currentImageFile = getCurrentImage();
-  const currentImageInfo = currentImageFile ? assets.images.get(currentImageFile) : undefined;
-
-  // Use image dimensions if element dimensions not specified
-  const width = element.dimensions?.width ?? currentImageInfo?.width ?? 0;
-  const height = element.dimensions?.height ?? currentImageInfo?.height ?? 0;
-
-  // Handle mouse events for buttongroups with mapping
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!clickRegions || !containerRef.current) return;
-
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const mappingImage = element.images?.mapping
-        ? assets.mappings.get(element.images.mapping)
-        : undefined;
-
-      if (mappingImage) {
-        const region = getRegionAtPoint(clickRegions, x, y, mappingImage);
-        if (region !== hoveredRegion) {
-          setHoveredRegion(region);
-          if (region) {
-            playSound('hover');
-          }
-        }
-      }
-    },
-    [clickRegions, element.images?.mapping, assets.mappings, hoveredRegion, playSound],
-  );
-
-  const handleMouseEnter = useCallback(() => {
-    if (!clickRegions && isLive) {
-      setButtonState('hover');
-      playSound('hover');
-    }
-  }, [clickRegions, isLive, playSound]);
-
-  const handleMouseLeave = useCallback(() => {
-    setButtonState('default');
-    setHoveredRegion(null);
-  }, []);
-
-  const handleMouseDown = useCallback(() => {
-    if (isLive) setButtonState('down');
-  }, [isLive]);
-
-  const handleMouseUp = useCallback(() => {
-    if (isLive) setButtonState('hover');
-  }, [isLive]);
-
-  const handleClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!clickRegions || !containerRef.current) {
-        if (topLevelHandler) {
-          playSound('click');
-          topLevelHandler();
-        }
-        return;
-      }
-
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const mappingImage = element.images?.mapping
-        ? assets.mappings.get(element.images.mapping)
-        : undefined;
-
-      if (mappingImage) {
-        const region = getRegionAtPoint(clickRegions, x, y, mappingImage);
-        if (region?.onClick) {
-          region.onClick();
-        }
-      }
-    },
-    [clickRegions, element.images?.mapping, assets.mappings, playSound, topLevelHandler],
-  );
-
-  // effect:audited — buttonState is partially derived from hoveredRegion
-  // (the clickRegions/mapping path) and partially from imperative mouse
-  // handlers (the non-region path, plus the `down` transition in both).
-  // Unifying would require promoting hoveredRegion/isMouseDown to a single
-  // state machine; deferred.
-  useEffect(() => {
-    if (hoveredRegion) {
-      setButtonState('hover');
-    } else if (clickRegions) {
-      setButtonState('default');
-    }
-  }, [hoveredRegion, clickRegions]);
-
   return (
-    // DEFERRED — tracked as SOR-136. A skin
-    // button can carry several hit regions addressed by pointer position, which
-    // has no keyboard equivalent — exposing it needs the regions surfaced as
-    // separate controls, a design change rather than an element swap. Converting
-    // the container alone would add every decorative skin element to the tab order.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
-      ref={containerRef}
-      className={styles.button}
-      style={{
-        position: 'absolute',
-        left,
-        top,
-        width,
-        height,
-        zIndex: element.position.zIndex,
-        backgroundImage: currentImageInfo ? `url(${currentImageInfo.url})` : undefined,
-        backgroundRepeat: 'no-repeat',
-        backgroundSize: 'contain',
-        cursor: element.enabled !== false && isLive ? 'pointer' : 'default',
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onClick={handleClick}
-      title={hoveredRegion?.toolTip || element.toolTip}
-    />
+    <div className={styles.button} style={box}>
+      {clickRegions?.map((region) => {
+        if (!region.onClick || !region.bounds) return null;
+        const { x, y, width, height } = region.bounds;
+        const label = region.toolTip ?? LABELS[region.control ?? ''];
+        const shape: CSSProperties = {
+          clipPath: region.outline,
+          backgroundPosition: `${-x}px ${-y}px`,
+        };
+        const place: CSSProperties = {
+          left: x,
+          top: y,
+          width,
+          height,
+          visibility:
+            evaluateModelCondition(region.tabStop, playerModel) === false ? 'hidden' : undefined,
+        };
+
+        return (
+          <div key={region.id} className={styles.region} style={place}>
+            {/* oxlint-disable-next-line personal-web/use-ui-button -- a piece of the skin's bitmap */}
+            <button
+              type="button"
+              className={styles.piece}
+              style={shape}
+              data-control={region.control}
+              aria-label={label}
+              title={label}
+              onClick={region.onClick}
+              onMouseEnter={() => playSound('hover')}
+            />
+            {/* The clip that gives the button its shape would cut its own ring off. */}
+            <span className={styles.ring} aria-hidden="true">
+              <span className={styles.piece} style={shape} />
+            </span>
+          </div>
+        );
+      })}
+    </div>
   );
 }

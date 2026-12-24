@@ -146,7 +146,7 @@ function checkRegions(skinId: string, definition: SkinDefinition): void {
   );
 
   // Bounds scanning is irrelevant to handler resolution; empty pixel data
-  // makes calculateColorBounds a no-op.
+  // makes traceRegion a no-op.
   const stubImageData = {
     width: 0,
     height: 0,

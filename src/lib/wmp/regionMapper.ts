@@ -1,6 +1,6 @@
 /**
  * Region mapper for WMP skins
- * Handles parsing mapping images and detecting clickable regions by color
+ * Turns the colours of a mapping image into controls with a shape and a handler
  */
 
 import type { ClickableRegion, SkinElement } from '@/types/wmp';
@@ -52,24 +52,17 @@ export function parseButtonGroup(
      * headspace gives its own none.
      */
     const viewMethod = buttonElement.onClick?.match(/^\s*view\.(\w+)\s*\(/)?.[1];
+    const control = viewMethod ?? buttonElement.type;
+    const onClick = onClickHandlers.get(control);
+
     const region: ClickableRegion = {
-      id: buttonElement.id || viewMethod || buttonElement.type,
-      elementId: buttonElement.id,
-      color: normalizeColor(buttonElement.mappingColor),
+      id: buttonElement.id || control,
+      control: onClick && control,
+      onClick,
       toolTip: buttonElement.toolTip,
+      tabStop: buttonElement.tabStop,
+      ...traceRegion(mappingImageData, normalizeColor(buttonElement.mappingColor)),
     };
-
-    // Get click handler if available
-    const handler = onClickHandlers.get(viewMethod ?? buttonElement.type);
-    if (handler) {
-      region.onClick = handler;
-    }
-
-    // Calculate bounds by scanning the mapping image
-    const bounds = calculateColorBounds(mappingImageData, region.color);
-    if (bounds) {
-      region.bounds = bounds;
-    }
 
     regions.push(region);
   }
@@ -78,71 +71,49 @@ export function parseButtonGroup(
 }
 
 /**
- * Calculate the bounding box of a specific color in an image
- * @param imageData - The image data to scan
- * @param targetColor - The color to find (hex string)
- * @returns Bounding box or null if color not found
+ * Find a control in the mapping image by its colour: the box around it, and its
+ * outline as a CSS `clip-path` inside that box, so a real button can have the
+ * exact shape. Each row counts as one run, which holds for anything without
+ * notches or holes in its sides.
  */
-function calculateColorBounds(
+function traceRegion(
   imageData: ImageData,
   targetColor: string,
-): { x: number; y: number; width: number; height: number } | null {
-  let minX = imageData.width;
-  let minY = imageData.height;
-  let maxX = 0;
-  let maxY = 0;
-  let found = false;
+): Pick<ClickableRegion, 'bounds' | 'outline'> {
+  const rows: { y: number; start: number; end: number }[] = [];
 
-  // Scan all pixels
   for (let y = 0; y < imageData.height; y++) {
+    let start = -1;
+    let end = -1;
     for (let x = 0; x < imageData.width; x++) {
       const pixelColor = getPixelColor(imageData, x, y);
-      if (pixelColor && normalizeColor(pixelColor) === targetColor) {
-        found = true;
-        minX = Math.min(minX, x);
-        minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x);
-        maxY = Math.max(maxY, y);
-      }
+      if (!pixelColor || normalizeColor(pixelColor) !== targetColor) continue;
+      if (start === -1) start = x;
+      end = x + 1;
     }
+    if (start !== -1) rows.push({ y, start, end });
   }
+  if (rows.length === 0) return {};
 
-  if (!found) {
-    return null;
-  }
+  const x = Math.min(...rows.map((row) => row.start));
+  const y = rows[0].y;
+  const width = Math.max(...rows.map((row) => row.end)) - x;
+  const height = rows[rows.length - 1].y + 1 - y;
 
-  return {
-    x: minX,
-    y: minY,
-    width: maxX - minX + 1,
-    height: maxY - minY + 1,
-  };
-}
+  // Down the right side, then back up the left.
+  const corners = [
+    ...rows.flatMap((row) => [
+      [row.end, row.y],
+      [row.end, row.y + 1],
+    ]),
+    ...[...rows].reverse().flatMap((row) => [
+      [row.start, row.y + 1],
+      [row.start, row.y],
+    ]),
+  ];
+  const points = corners.map(([px, py]) => `${px - x}px ${py - y}px`);
 
-/**
- * Detect which region is at a specific point
- * @param regions - Array of clickable regions
- * @param x - X coordinate (relative to buttongroup)
- * @param y - Y coordinate (relative to buttongroup)
- * @param mappingImageData - Pixel data from the mapping image
- * @returns The region at that point, or null
- */
-export function getRegionAtPoint(
-  regions: ClickableRegion[],
-  x: number,
-  y: number,
-  mappingImageData: ImageData,
-): ClickableRegion | null {
-  // Get the color at this pixel
-  const pixelColor = getPixelColor(mappingImageData, Math.floor(x), Math.floor(y));
-  if (!pixelColor) {
-    return null;
-  }
-
-  const normalizedColor = normalizeColor(pixelColor);
-
-  // Find matching region
-  return regions.find((region) => region.color === normalizedColor) || null;
+  return { bounds: { x, y, width, height }, outline: `polygon(${points.join(', ')})` };
 }
 
 /**
