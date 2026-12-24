@@ -6,7 +6,11 @@
 
 import { motion } from 'framer-motion';
 import type { SkinElement, SkinAssets, ClickableRegion, WMPPlayerState } from '@/types/wmp';
-import { parseAttributeExpression, readModelPath } from '@/lib/wmp/expression';
+import {
+  evaluateModelCondition,
+  parseAttributeExpression,
+  readModelPath,
+} from '@/lib/wmp/expression';
 import { WMPButton } from './WMPButton';
 import { WMPSlider } from './WMPSlider';
 import styles from './WMPSubview.module.css';
@@ -14,7 +18,7 @@ import styles from './WMPSubview.module.css';
 interface WMPSubviewProps {
   element: SkinElement;
   assets: SkinAssets;
-  clickRegions: Map<string, ClickableRegion[]>;
+  clickRegions: Map<SkinElement, ClickableRegion[]>;
   topLevelHandlers: Map<string, () => void>;
   playerState: WMPPlayerState;
   /** WMP object graph that `wmpprop:` bindings resolve against. Built once per
@@ -38,6 +42,13 @@ export function WMPSubview({
   onBalanceChange,
   onEqGainChange,
 }: WMPSubviewProps) {
+  /*
+   * Only live bindings hide an element here. A literal `visible="false"` on a
+   * nested element is a starting value that skin scripts flip (the drawers'
+   * close buttons); we run no scripts, so honouring it would lose them.
+   */
+  if (evaluateModelCondition(element.visible, playerModel) === false) return null;
+
   /*
    * `resolved` is filled by `resolveLayout` after assets load, and carries
    * jscript arithmetic (`left="jscript:balance.left+3"`) already evaluated to
@@ -88,9 +99,7 @@ export function WMPSubview({
       <WMPButton
         element={element}
         assets={assets}
-        clickRegions={
-          element.type === 'buttongroup' ? clickRegions.get(element.id || '') : undefined
-        }
+        clickRegions={clickRegions.get(element)}
         topLevelHandlers={topLevelHandlers}
         left={left}
         top={top}
@@ -174,7 +183,10 @@ export function WMPSubview({
         backgroundImage: backgroundImageInfo ? `url(${backgroundImageInfo.url})` : undefined,
         backgroundRepeat: 'no-repeat',
         backgroundSize: 'contain',
-        backgroundColor: element.colors?.backgroundColor,
+        // A clipped subview's fill follows its outline, so assetLoader paints it.
+        backgroundColor: element.colors?.clippingColor
+          ? undefined
+          : element.colors?.backgroundColor,
       }}
       {...(shouldAnimate && {
         animate: { left: animatedLeft },

@@ -7,10 +7,26 @@ import type { ClickableRegion, SkinElement } from '@/types/wmp';
 import { getPixelColor } from './assetLoader';
 
 /**
+ * What a buttongroup region can do. Transport keys are element types from
+ * `ELEMENT_TAGS`; minimize/close come from a region's `view.<method>()` script.
+ */
+export const REGION_HANDLER_KEYS = [
+  'playelement',
+  'pausebutton',
+  'stopelement',
+  'nextelement',
+  'prevelement',
+  'minimize',
+  'close',
+] as const;
+
+export type RegionHandlerKey = (typeof REGION_HANDLER_KEYS)[number];
+
+/**
  * Parse a buttongroup element and create clickable regions from its mapping image
  * @param buttongroupElement - The buttongroup skin element
  * @param mappingImageData - Pixel data from the mapping image
- * @param onClickHandlers - Map of button IDs to click handlers
+ * @param onClickHandlers - Click handlers by `REGION_HANDLER_KEYS`
  * @returns Array of clickable regions
  */
 export function parseButtonGroup(
@@ -31,24 +47,20 @@ export function parseButtonGroup(
     }
 
     /*
-     * Region id resolution: explicit `id` attr wins (e.g. <buttonelement id="vis">),
-     * then a `view.<method>();` onClick script — headspace's minimize/close
-     * buttons carry no id and are addressed purely by script action, and the
-     * bare tag-type fallback would give them the same colliding
-     * 'buttonelement' id with no handler. After that, the WMS tag type
-     * (e.g. <playelement> → 'playelement') so typed transport buttons can be
-     * looked up by type, and finally a positional `button_N` index.
+     * What a region does comes from its `view.<method>();` script or its tag
+     * type. An `id` only names it: cerulean calls its play button `bgPlay`,
+     * headspace gives its own none.
      */
     const viewMethod = buttonElement.onClick?.match(/^\s*view\.(\w+)\s*\(/)?.[1];
     const region: ClickableRegion = {
-      id: buttonElement.id || viewMethod || buttonElement.type || `button_${regions.length}`,
+      id: buttonElement.id || viewMethod || buttonElement.type,
       elementId: buttonElement.id,
       color: normalizeColor(buttonElement.mappingColor),
       toolTip: buttonElement.toolTip,
     };
 
     // Get click handler if available
-    const handler = onClickHandlers.get(region.id);
+    const handler = onClickHandlers.get(viewMethod ?? buttonElement.type);
     if (handler) {
       region.onClick = handler;
     }
@@ -216,24 +228,23 @@ export function debugDrawRegions(
  * Parse all buttongroups in a skin and create region maps
  * @param elements - Skin elements to parse
  * @param mappingImages - Map of mapping image filenames to ImageData
- * @param onClickHandlers - Map of button IDs to click handlers
- * @returns Map of buttongroup IDs to their regions
+ * @param onClickHandlers - Click handlers by `REGION_HANDLER_KEYS`
+ * @returns Regions keyed by the buttongroup element itself. Most groups have no
+ *   id, so any derived name is one the renderer has to guess.
  */
 export function parseAllButtonGroups(
   elements: SkinElement[],
   mappingImages: Map<string, ImageData>,
   onClickHandlers: Map<string, () => void>,
-): Map<string, ClickableRegion[]> {
-  const regionMaps = new Map<string, ClickableRegion[]>();
+): Map<SkinElement, ClickableRegion[]> {
+  const regionMaps = new Map<SkinElement, ClickableRegion[]>();
 
   function processElements(elementList: SkinElement[]): void {
     for (const element of elementList) {
       if (element.type === 'buttongroup' && element.images?.mapping) {
         const mappingImage = mappingImages.get(element.images.mapping);
         if (mappingImage) {
-          const regions = parseButtonGroup(element, mappingImage, onClickHandlers);
-          const id = element.id || `buttongroup_${regionMaps.size}`;
-          regionMaps.set(id, regions);
+          regionMaps.set(element, parseButtonGroup(element, mappingImage, onClickHandlers));
         }
       }
 
