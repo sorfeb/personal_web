@@ -2,7 +2,6 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import Tooltip from '../../../ui/Tooltip/Tooltip';
 import type { BladePageHeader, BladePageFooter } from '../../types';
@@ -50,17 +49,16 @@ const PageLayout = memo<PageLayoutProps>(({ header, footer, children }) => {
               position="top"
               disabled={!action.tooltip}
             >
-              <motion.button
+              {/* oxlint-disable-next-line personal-web/use-ui-button -- brings its own sound and look */}
+              <button
                 className={styles.footerButton}
                 onClick={action.onClick}
                 disabled={action.disabled}
                 onMouseEnter={() => playSound('owawa')}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
               >
                 <span className={styles.buttonIcon}>{action.buttonIcon}</span>
                 <span className={styles.buttonLabel}>{action.label}</span>
-              </motion.button>
+              </button>
             </Tooltip>
           ))}
         </div>

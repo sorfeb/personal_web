@@ -10,6 +10,7 @@ import { useSpatialScope } from '../../hooks/useSpatialScope';
 import { useIsMobile } from '../../utils/responsiveUtils';
 import { useToast, createSystemToast } from '../ToastNotification';
 import { Clock } from '../ui/Clock/Clock';
+import { scrollBehavior } from '../../lib/motion';
 import { downloadVCard } from '../../utils/vcard';
 import { identity } from '../../data/card';
 import { CARD_CONCEPT_SOURCES } from '../../data/concepts';
@@ -93,8 +94,7 @@ const GamerCard: React.FC = () => {
     playSound('click');
     recordProgress('gamercardSections', id);
     const target = document.getElementById(sectionDomId(id));
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    target?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   };
 
   /**

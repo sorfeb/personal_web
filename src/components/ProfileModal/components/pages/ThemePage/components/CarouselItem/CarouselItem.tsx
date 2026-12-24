@@ -2,7 +2,6 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { useAudioManager } from '../../../../../../../hooks/useAudioManager';
 import type { AnimationLayerId } from '../../../../../../../components/Background/types';
 import styles from './CarouselItem.module.css';
@@ -97,20 +96,18 @@ const CarouselItem: React.FC<CarouselItemProps> = ({
     .join(' ');
 
   return (
-    <motion.button
+    // oxlint-disable-next-line personal-web/use-ui-button -- a thumbnail, not button-shaped
+    <button
       type="button"
       className={classNames}
       onClick={handleClick}
       disabled={disabled}
-      whileHover={disabled ? {} : { scale: 1.05 }}
-      whileTap={disabled ? {} : { scale: 0.98 }}
-      transition={{ duration: 0.15 }}
       aria-pressed={selected}
       aria-label={`${name}${selected ? ' (selected)' : ''}${disabled ? ' (disabled)' : ''}`}
     >
       {renderContent()}
       <span className={styles.label}>{name}</span>
-    </motion.button>
+    </button>
   );
 };
 

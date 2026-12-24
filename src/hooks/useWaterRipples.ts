@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useMotionReduced } from './useMotionReduced';
 
 declare global {
   interface JQuery {
@@ -18,11 +19,13 @@ const SETTLE_MS = 4000;
  * - it loads when the page is idle, never competing with the first render
  * - with a mouse it rains continuously, and stops while the tab is hidden
  * - on touch it loads on the first touch and only runs while the water moves
- * - with reduced motion it never loads
+ * - with reduced motion it never loads, or stops
  */
 export const useWaterRipples = (enabled: boolean): void => {
+  const reduced = useMotionReduced();
+
   useEffect(() => {
-    if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!enabled || reduced) return;
 
     const water = document.querySelector<HTMLElement>('.crt');
     if (!water) return;
@@ -85,5 +88,5 @@ export const useWaterRipples = (enabled: boolean): void => {
       cancelled = true;
       cleanups.reverse().forEach((cleanup) => cleanup());
     };
-  }, [enabled]);
+  }, [enabled, reduced]);
 };

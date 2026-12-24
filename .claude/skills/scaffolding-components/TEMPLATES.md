@@ -109,12 +109,6 @@ Declaration order is layout, dimensions, spacing, visual, motion last.
     padding: var(--spacing-3);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .container {
-    transition-duration: 0.01ms;
-  }
-}
 ```
 
 Every value above is a token. If `pnpm lint:css` reports more warnings after your component

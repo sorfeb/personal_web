@@ -154,7 +154,7 @@
   background:
     radial-gradient(circle at 25% 75%, var(--np-viz-b) 0%, transparent 45%),
     radial-gradient(circle at 75% 20%, var(--np-viz-a) 0%, transparent 50%), var(--gradient-np-viz);
-  animation: viz-drift 12s var(--ease-in-out) infinite alternate;
+  animation: viz-drift 12s var(--ease-in-out) var(--motion-loop) alternate;
 }
 
 .vizPlaceholder::after {
@@ -302,7 +302,7 @@
   width: 3px;
   background: var(--color-text-inverse);
   transform-origin: bottom;
-  animation: eq-bounce 0.9s var(--ease-in-out) infinite alternate;
+  animation: eq-bounce 0.9s var(--ease-in-out) var(--motion-loop) alternate;
 }
 
 .eqIcon span:nth-child(1) {
@@ -417,7 +417,7 @@
   font-size: 18px;
   font-weight: 700;
   color: var(--color-white);
-  animation: pulse-density 1.5s infinite;
+  animation: pulse-density 1.5s var(--motion-loop);
 }
 
 .dots {
@@ -431,7 +431,7 @@
   background-color: var(--color-white);
   border-radius: var(--radius-full);
   opacity: 0.3;
-  animation: pulse 1.5s infinite;
+  animation: pulse 1.5s var(--motion-loop);
 }
 
 .dot:nth-child(1) {
@@ -470,29 +470,7 @@
   }
 }
 
-/* ── Motion & layout adaptations ───────────────────────────────────── */
-
-@media (prefers-reduced-motion: reduce) {
-  .vizPlaceholder,
-  .eqIcon span,
-  .loadingText,
-  .dot {
-    animation: none;
-  }
-
-  .list {
-    scroll-behavior: auto;
-  }
-
-  .row,
-  .transportBtn,
-  .playlistStrip,
-  .bumper,
-  .chevronBtn,
-  .progressFill {
-    transition: none;
-  }
-}
+/* ── Layout adaptations ────────────────────────────────────────────── */
 
 @media (width <= 768px) {
   .nowPlaying {

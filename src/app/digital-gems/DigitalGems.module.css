@@ -28,7 +28,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   translate: var(--nudge) 0;
-  animation: float var(--drift-time) var(--ease-in-out) infinite alternate;
+  animation: float var(--drift-time) var(--ease-in-out) var(--motion-loop) alternate;
   transition: background var(--duration-normal) var(--ease-out);
 }
 
@@ -54,11 +54,5 @@
     --nudge: 0;
 
     padding-block: var(--spacing-2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gem {
-    animation: none;
   }
 }

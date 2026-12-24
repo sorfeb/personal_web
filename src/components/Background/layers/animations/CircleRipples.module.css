@@ -30,7 +30,7 @@
 /* Individual circle animation - ripple effect */
 .animatedCircle {
   transform-origin: center;
-  animation: ripple 4s ease-in-out infinite;
+  animation: ripple 4s ease-in-out var(--motion-loop);
   will-change: transform, opacity;
 }
 
@@ -250,13 +250,6 @@
   100% {
     transform: scale(1);
     opacity: 1;
-  }
-}
-
-/* Accessibility: Respect user's motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  .animatedCircle {
-    animation: none;
   }
 }
 

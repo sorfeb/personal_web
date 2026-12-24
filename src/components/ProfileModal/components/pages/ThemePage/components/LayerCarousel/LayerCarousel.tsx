@@ -4,6 +4,7 @@ import React, { memo, useRef, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAudioManager } from '../../../../../../../hooks/useAudioManager';
 import { useMountEffect } from '../../../../../../../hooks';
+import { scrollBehavior } from '@/lib/motion';
 import { Toggle } from '../../../../../../ui/Toggle';
 import styles from './LayerCarousel.module.css';
 
@@ -75,7 +76,7 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
       if (!track) return;
 
       const scrollAmount = direction === 'left' ? -200 : 200;
-      track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      track.scrollBy({ left: scrollAmount, behavior: scrollBehavior() });
       playSound('owawa');
     },
     [playSound],

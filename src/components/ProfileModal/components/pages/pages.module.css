@@ -17,6 +17,7 @@
 
 .settingRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-4);
@@ -32,6 +33,7 @@
 }
 
 .settingText {
+  flex: 1 1 11rem;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -45,6 +47,20 @@
 .settingDescription {
   font: var(--typography-caption);
   color: var(--color-text-secondary);
+}
+
+/* One of a few: the chosen one is lit. */
+.choices {
+  display: flex;
+  flex-shrink: 0;
+  background: var(--color-bg-subtle);
+  border: var(--border-width-thin) solid var(--color-border-primary);
+  border-radius: var(--radius-base);
+}
+
+/* Inset, so the neighbouring choice cannot cover it. */
+.choice:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 /* ============================================
@@ -93,6 +109,11 @@
 .avatarOption:hover {
   border-color: hsl(0deg 0% 40%);
   background: hsl(0deg 0% 25%);
+  transform: scale(calc(1 + 0.05 * var(--motion)));
+}
+
+.avatarOption:active {
+  transform: scale(calc(1 - 0.05 * var(--motion)));
 }
 
 .avatarOption.selected {
@@ -220,6 +241,10 @@
     padding: var(--spacing-3);
   }
 
+  .choice {
+    min-height: 44px;
+  }
+
   .profilePageContainer {
     padding: var(--spacing-3);
     gap: var(--spacing-3);
@@ -279,12 +304,5 @@
     width: 100%;
     min-width: unset;
     max-width: unset;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .avatarOption,
-  .settingRow {
-    transition: none;
   }
 }

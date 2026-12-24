@@ -135,7 +135,7 @@
 @keyframes paneIn {
   from {
     opacity: 0;
-    transform: translateX(14px);
+    transform: translateX(calc(14px * var(--motion)));
   }
 
   to {
@@ -198,7 +198,7 @@
 }
 
 .controlButton:hover .buttonIcon {
-  transform: scale(1.1);
+  transform: scale(calc(1 + 0.1 * var(--motion)));
 }
 
 .buttonText {
@@ -251,11 +251,5 @@
 
   .chromeFooter {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sectionActive {
-    animation: none;
   }
 }

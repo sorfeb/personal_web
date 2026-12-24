@@ -60,10 +60,12 @@
   border-radius: var(--radius-base);
   transition:
     background var(--duration-normal) var(--ease-smooth),
-    opacity var(--duration-normal) var(--ease-smooth);
+    opacity var(--duration-normal) var(--ease-smooth),
+    var(--transition-transform);
 }
 
 .tile:hover {
+  transform: translateX(calc(var(--spacing-1) * var(--motion)));
   background: var(--color-bg-panel-hover);
 }
 
@@ -121,12 +123,6 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-brand-primary-light);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tile {
-    transition: none;
-  }
 }
 
 @media (width <= 768px) {

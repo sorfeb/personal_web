@@ -91,7 +91,8 @@
       "files": [
         "src/components/ProfileModal/**",
         "src/components/WMPPlayer/**",
-        "src/components/ui/Tooltip/**"
+        "src/components/ui/Tooltip/**",
+        "src/components/Providers/MotionProvider.tsx"
       ],
       "rules": {
         "no-restricted-imports": [

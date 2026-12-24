@@ -223,9 +223,17 @@ html[data-input='pointer'] :focus {
     box-shadow var(--duration-fast) var(--ease-in);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html[data-input='gamepad'] :focus,
-  html[data-input='pointer'] :focus {
-    transition: none;
-  }
+/* ---------------------------------------------------------------------------
+ * Reduced motion. The tokens stop loops and offsets; this keeps transitions to
+ * fades, so whatever changes place does it at once. Durations stay each rule's
+ * own, matched to this list by position: a rule that delays `visibility` lists
+ * it second, after `opacity`.
+ * ------------------------------------------------------------------------ */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  transition-property:
+    opacity, visibility, color, background-color, border-color, outline-color, box-shadow,
+    text-shadow, fill, stroke, filter !important;
+  scroll-behavior: auto !important;
 }

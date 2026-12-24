@@ -14,7 +14,7 @@ import styles from './CircleRipples.module.css';
  * - Multiple circle groups positioned to match the original wallpaper design
  * - Concentric circles that expand and contract in a ripple effect
  * - Staggered animation delays for organic movement
- * - Respects prefers-reduced-motion for accessibility
+ * - Holds still with reduced motion
  */
 
 interface CircleGroup {

@@ -19,6 +19,7 @@ import ToastContainer from '../components/ToastNotification/ToastContainer';
 import WMPPlayerHost from '../components/WMPPlayer/WMPPlayerHost';
 import GamepadDebugOverlay from '../components/GamepadDebugOverlay/GamepadDebugOverlay';
 import { getDefaultBackground } from '../data/backgrounds';
+import { MOTION_SCRIPT } from '../lib/motion';
 import './globals.css';
 
 const siteUrl = 'https://www.sorosfebria.co';
@@ -66,8 +67,10 @@ const inter = Roboto({ weight: '300', subsets: ['latin'] });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The script below adds an attribute the server cannot know.
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         {process.env.NODE_ENV === 'development' && (
           <Script
             src="//unpkg.com/react-grab/dist/index.global.js"

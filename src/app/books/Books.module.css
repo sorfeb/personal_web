@@ -10,7 +10,7 @@
   font-size: 18px;
   font-weight: bold;
   color: white;
-  animation: pulse-density 1.5s infinite;
+  animation: pulse-density 1.5s var(--motion-loop);
 }
 
 .dots {
@@ -24,7 +24,7 @@
   background-color: white;
   border-radius: 50%;
   opacity: 0.3;
-  animation: pulse 1.5s infinite;
+  animation: pulse 1.5s var(--motion-loop);
 }
 
 .dot:nth-child(1) {

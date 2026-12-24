@@ -58,7 +58,7 @@
 }
 
 .copyButton:active {
-  transform: translateY(1px);
+  transform: translateY(calc(1px * var(--motion)));
   box-shadow:
     0 1px 2px rgb(0 0 0 / 30%),
     inset 0 1px 2px rgb(0 0 0 / 10%);

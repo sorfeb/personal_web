@@ -2,7 +2,6 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import { useAchievements } from '../../../../hooks/useAchievements';
 import { ACHIEVEMENT_LIST } from '../../../../constants/achievements';
@@ -38,7 +37,8 @@ const ProfilePage = memo<ProfilePageProps>(
       <div className={styles.profilePageContainer}>
         <div className={styles.avatarGrid}>
           {avatars.map((avatar) => (
-            <motion.button
+            // oxlint-disable-next-line personal-web/use-ui-button -- a picture, not button-shaped
+            <button
               key={avatar.id}
               type="button"
               aria-pressed={currentAvatar === avatar.id}
@@ -48,8 +48,6 @@ const ProfilePage = memo<ProfilePageProps>(
               }`}
               onClick={() => handleAvatarClick(avatar.id)}
               onMouseEnter={() => playSound('owawa')}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
             >
               <Image
                 src={avatar.path}
@@ -58,7 +56,7 @@ const ProfilePage = memo<ProfilePageProps>(
                 height={64}
                 className={styles.avatarImage}
               />
-            </motion.button>
+            </button>
           ))}
         </div>
 

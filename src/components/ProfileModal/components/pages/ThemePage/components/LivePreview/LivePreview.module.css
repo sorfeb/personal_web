@@ -78,7 +78,7 @@
 }
 
 .animatedCircle {
-  animation: circleRipple 4s ease-in-out infinite;
+  animation: circleRipple 4s ease-in-out var(--motion-loop);
   transform-origin: center;
 }
 
@@ -131,7 +131,7 @@
     rgb(255 255 255 / 3%) 10%,
     transparent 20%
   );
-  animation: waterWave 4s linear infinite;
+  animation: waterWave 4s linear var(--motion-loop);
 }
 
 .waterEffect:nth-child(2) {
@@ -204,7 +204,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--color-brand-primary);
-  animation: pulse 2s ease-in-out infinite;
+  animation: pulse 2s ease-in-out var(--motion-loop);
 }
 
 .statusText {
@@ -223,13 +223,5 @@
 
   50% {
     opacity: 0.5;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animatedCircle,
-  .waterEffect,
-  .statusDot {
-    animation: none;
   }
 }

@@ -199,7 +199,7 @@
 }
 
 .controlButton:hover .buttonIcon {
-  transform: scale(1.1);
+  transform: scale(calc(1 + 0.1 * var(--motion)));
 }
 
 .buttonText {
@@ -235,11 +235,5 @@
   .externalHeader,
   .externalFooter {
     padding-block: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .controlButton:hover .buttonIcon {
-    transform: none;
   }
 }

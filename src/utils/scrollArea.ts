@@ -1,3 +1,5 @@
+import { scrollBehavior } from '@/lib/motion';
+
 /** One press of a direction. Short enough that no line of text is skipped. */
 const STEP_PX = 120;
 /** Presses closer together than this add up, instead of restarting the glide. */
@@ -48,6 +50,5 @@ export const stepScroll = (area: Element, sign: 1 | -1) => {
   const top = Math.min(Math.max(from + sign * STEP_PX, 0), area.scrollHeight - area.clientHeight);
   glide = { area, top, at: now };
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  area.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
+  area.scrollTo({ top, behavior: scrollBehavior() });
 };
