@@ -2,6 +2,15 @@ import { expect, test } from '@playwright/test';
 
 import { ROUTES } from './routes';
 
+// Pages wait for images from other people's servers, which would let a slow
+// badge service fail these tests.
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route(
+    (url) => url.origin !== new URL(baseURL!).origin,
+    (route) => route.abort(),
+  );
+});
+
 // js-dos asks for keyboard lock from inside its iframe, which browsers refuse.
 // The emulator runs fine without it.
 const KEYBOARD_LOCK = /'lock' on 'Keyboard'/;
