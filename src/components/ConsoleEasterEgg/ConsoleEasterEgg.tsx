@@ -42,6 +42,7 @@ const asciiArt = `
 
 export default function ConsoleEasterEgg() {
   useMountEffect(() => {
+    // oxlint-disable-next-line no-console -- the easter egg is the console output
     console.log(asciiArt);
   });
   return null;

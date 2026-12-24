@@ -8,11 +8,24 @@
   top: 0;
   width: 38px;
   height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
   cursor: pointer;
   transform-style: preserve-3d;
   transition:
     transform var(--duration-normal) var(--ease-smooth),
     box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* Inset, so the neighbouring blade cannot cover it. */
+.bladeTab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.bladeTab:focus-visible .tabLabel {
+  color: var(--color-text-primary);
 }
 
 /* Left tab styling - anchored to right edge of bladeSide, offset left */

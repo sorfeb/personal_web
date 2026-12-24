@@ -117,7 +117,7 @@ Declaration order is layout, dimensions, spacing, visual, motion last.
 }
 ```
 
-Every value above is a token. If `npm run lint:css` reports more warnings after your component
+Every value above is a token. If `pnpm lint:css` reports more warnings after your component
 than before it, something in here became a literal.
 
 ## Barrel Export

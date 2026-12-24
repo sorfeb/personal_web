@@ -1,6 +1,6 @@
 ---
 name: Storybook
-command: npm run storybook
+command: pnpm storybook
 description: Component development environment on port 6006.
 tags:
   - dev

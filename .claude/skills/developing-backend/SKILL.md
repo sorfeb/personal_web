@@ -1,7 +1,7 @@
 ---
 name: developing-backend
 description: |
-  Backend development with tRPC v11, Prisma v6, and Neon PostgreSQL.
+  Backend development with tRPC v11, Prisma 7, and Neon PostgreSQL.
   Use when creating API routes, database operations, validation, or server logic.
   Triggers: "tRPC", "router", "API", "endpoint", "database", "Prisma", "query", "mutation", "backend".
 ---
@@ -96,7 +96,8 @@ Read `trpc.ts` for where the caller's id currently lives on the context.
   succeed or fail together.
 - Add an `@@index` in `prisma/schema.prisma` for any field combination you filter or sort on.
 
-Schema changes need `.env.local` loaded explicitly; the Prisma CLI does not read it on its own.
+Schema changes go through `pnpm db:migrate`; see "Database Migrations" in `CLAUDE.md`.
+`prisma.config.ts` loads `.env.local` for you.
 
 ## Pre-Completion Checklist
 

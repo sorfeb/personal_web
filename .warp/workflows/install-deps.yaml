@@ -1,8 +1,6 @@
 ---
 name: Install dependencies
-command: npm install --legacy-peer-deps
-description: >-
-  Install with --legacy-peer-deps — required in this repo (peer-dep conflicts
-  until the Storybook 9 upgrade); a plain npm install will fail.
+command: pnpm install
+description: Install from pnpm-lock.yaml. package.json pins the pnpm version.
 tags:
   - setup

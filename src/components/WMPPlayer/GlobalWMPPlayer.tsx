@@ -108,6 +108,7 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   // Keyboard shortcuts: Esc closes the player when visible.
   // Conditional binding here is the poor-man's scope stack the real one below
   // replaces; Phase 3d removes this listener once keyboard joins the router.
+  // oxlint-disable-next-line personal-web/no-keydown-listener -- goes away when the keyboard joins the input router
   useEventListener(isVisible ? win : null, 'keydown', (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();

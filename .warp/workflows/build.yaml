@@ -1,6 +1,6 @@
 ---
 name: Production build
-command: npm run build
+command: pnpm build
 description: prisma generate + next build + sitemap generation (postbuild).
 tags:
   - build

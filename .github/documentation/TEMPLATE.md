@@ -181,7 +181,7 @@ export default function Page() {
 
 View component variants in Storybook:
 ```bash
-npm run storybook
+pnpm storybook
 # Navigate to: Components/ComponentName
 ```
 
@@ -220,8 +220,8 @@ npx prisma migrate dev --name add_feature_model
 ## Verification Completed
 
 ### Pre-Completion Checklist
-- [x] TypeScript compiles without errors (`npm run compile`)
-- [x] ESLint passes (`npm run lint`)
+- [x] TypeScript compiles without errors (`pnpm compile`)
+- [x] ESLint passes (`pnpm lint`)
 - [x] Audio integration works on all interactive elements
 - [x] Responsive design verified at 768px breakpoint
 - [x] Storybook story displays correctly
