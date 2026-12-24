@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigationSound } from '@/hooks/useNavigationSound';
+import { useSpatialScope } from '@/hooks/useSpatialScope';
 import styles from './RollingCredits.module.css';
 
 interface RollingCreditsProps {
@@ -16,14 +17,23 @@ const EXIT_MS = 200;
 const RollingCredits: React.FC<RollingCreditsProps> = ({ title, items }) => {
   const { navigateWithSound } = useNavigationSound();
   const [isExiting, setIsExiting] = useState(false);
+  const screenRef = useRef<HTMLDivElement>(null);
 
   const handleClose = () => {
     setIsExiting(true);
     setTimeout(() => navigateWithSound('/', 'back'), EXIT_MS);
   };
 
+  useSpatialScope({
+    id: 'credits',
+    containerRef: screenRef,
+    isScreen: true,
+    enabled: !isExiting,
+    handlers: { back: handleClose },
+  });
+
   return (
-    <div className={styles.screen} data-exiting={isExiting || undefined}>
+    <div ref={screenRef} className={styles.screen} data-exiting={isExiting || undefined}>
       <button
         type="button"
         className={styles.closeButton}

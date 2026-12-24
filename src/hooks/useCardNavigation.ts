@@ -14,9 +14,13 @@ interface UseCardNavigationProps {
  */
 export const useCardNavigation = ({ totalCards, activeIndex }: UseCardNavigationProps) => {
   const { playSound } = useAudioManager();
-  // Tagged with its blade, so switching blades resets it without an effect.
-  const [position, setPosition] = useState({ blade: activeIndex, card: 0 });
-  const currentCardIndex = position.blade === activeIndex ? position.card : 0;
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  // Reset while rendering, so no frame shows the new blade at the old card.
+  const [blade, setBlade] = useState(activeIndex);
+  if (blade !== activeIndex) {
+    setBlade(activeIndex);
+    setCurrentCardIndex(0);
+  }
 
   const canNavigateLeft = currentCardIndex > 0;
   const canNavigateRight = currentCardIndex < totalCards - 1;
@@ -24,14 +28,14 @@ export const useCardNavigation = ({ totalCards, activeIndex }: UseCardNavigation
   const navigateLeft = useCallback(() => {
     if (!canNavigateLeft) return;
     playSound('panelLeft');
-    setPosition({ blade: activeIndex, card: currentCardIndex - 1 });
-  }, [activeIndex, canNavigateLeft, currentCardIndex, playSound]);
+    setCurrentCardIndex(currentCardIndex - 1);
+  }, [canNavigateLeft, currentCardIndex, playSound]);
 
   const navigateRight = useCallback(() => {
     if (!canNavigateRight) return;
     playSound('panel');
-    setPosition({ blade: activeIndex, card: currentCardIndex + 1 });
-  }, [activeIndex, canNavigateRight, currentCardIndex, playSound]);
+    setCurrentCardIndex(currentCardIndex + 1);
+  }, [canNavigateRight, currentCardIndex, playSound]);
 
   return { currentCardIndex, navigateLeft, navigateRight, canNavigateLeft, canNavigateRight };
 };

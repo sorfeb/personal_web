@@ -41,9 +41,10 @@ export const REPEATABLE_INTENTS: readonly GamepadIntent[] = [
 
 /**
  * Handlers a scope may supply. Every intent is optional — a scope declares only
- * what it understands.
+ * what it understands. Return `false` for "nothing happened here": a `confirm`
+ * then clicks whatever holds focus, and a key keeps its browser default.
  */
-export type GamepadIntentHandlers = Partial<Record<GamepadIntent, () => void>>;
+export type GamepadIntentHandlers = Partial<Record<GamepadIntent, () => boolean | void>>;
 
 /** Which device last produced input. Mirrored onto `<html data-input>`. */
 export type InputMode = 'pointer' | 'gamepad';

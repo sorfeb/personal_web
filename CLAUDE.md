@@ -162,10 +162,19 @@ document "Gamepad support — design record".
   - Selects which panel is shown → WAI-ARIA tabs pattern, roving tabindex, **one** tab stop
   - Never blanket-apply `tabIndex={0}`: it turns composite widgets into N tab stops and makes
     keyboard navigation worse than none
-- **One input router, not many listeners.** Handlers register with `useGamepadScope`, and the topmost
-  scope receives the intent. **Only the gamepad is on it so far.** The keyboard still goes through
-  `useKeyboardNavigation`, which checks for an open `[role="dialog"]` itself, so register directional
-  handlers with both. Lint rejects new `keydown` listeners outside `src/hooks/` and `src/context/`.
+- **One input router, not many listeners.** The controller and the keyboard both become intents, and
+  the topmost scope receives them. Register with `useGamepadScope`, or `useSpatialScope` when the
+  directions should simply move focus around a container. `useKeyboardIntents` is the only place that
+  reads navigation keys, and lint rejects new `keydown` listeners outside `src/hooks/` and
+  `src/context/`. A component that handles a key itself says so with `preventDefault()`.
+- **Every screen registers a scope with `back`.** Without one a controller is stuck there: B and
+  Escape are the same intent, and there is no other way out. Pass `isScreen` so an overlay that
+  outlives its page stays on top. In a text field Escape leaves the field first.
+- **Arrow keys are the D-pad.** They move to the next control in view and scroll when nothing in view
+  lies that way. Space, Page Up/Down, Home and End stay with the browser. Text with no control in it
+  needs a scroll area to be reachable: content clipped by `overflow: hidden` is lost to everyone.
+- **Move focus only for a key or the pad.** The wheel and the mouse drive the card stack too, and must
+  leave focus where it is.
 - **A scope is a region of the UI, not a component.** Sibling components that own halves of
   the same navigation (blade list = `up`/`down`, card stack = `left`/`right`) contribute to
   **one** scope id rather than pushing two and competing for the top of the stack.
@@ -184,7 +193,8 @@ document "Gamepad support — design record".
   Pointer mode always returns instantly on `mousemove` — never delay giving the cursor back.
 - **Controller glyphs are always Xbox glyphs** (A/B/X/Y via `ui/Button`'s `badge` prop),
   regardless of connected hardware. The site is an Xbox replica; that premise wins.
-- **Gamepad support is desktop-layout only**, matching the existing `enabled: !isMobile` gate.
+- **Gamepad support is desktop-layout only.** `GamepadProvider` does the gating; do not repeat it in a
+  scope, because the keyboard shares it and a zoomed-in desktop window is narrow too.
 - **Never cache the object `navigator.getGamepads()` returns.** Chrome hands back frozen
   snapshots, so a cached pad silently stops updating; re-call it every frame. Filter the
   sparse `null` slots a wireless receiver exposes before use.

@@ -106,6 +106,15 @@
   overscroll-behavior: contain;
 }
 
+.paneViewport:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+}
+
+/* Inside the edge: the panel clips whatever its ring would paint outside. */
+:global(html[data-input]) .paneViewport:focus {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
 .section {
   scroll-margin-top: var(--spacing-3);
 }

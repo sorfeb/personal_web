@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useNavigationSound } from '@/hooks/useNavigationSound';
+import { useSpatialScope } from '@/hooks/useSpatialScope';
 import { useToast } from '@/hooks/useToast';
 import { useAchievements } from '@/hooks/useAchievements';
 import { TOTAL_GAMERSCORE, ACHIEVEMENTS } from '@/constants/achievements';
@@ -17,6 +19,15 @@ export default function ToastDemoPage() {
   const [lastToastId, setLastToastId] = useState<string | null>(null);
   const [customDuration, setCustomDuration] = useState(4000);
   const [showProgress, setShowProgress] = useState(false);
+  const { navigateWithSound } = useNavigationSound();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useSpatialScope({
+    id: 'toast-demo',
+    containerRef,
+    isScreen: true,
+    handlers: { back: () => navigateWithSound('/', 'back') },
+  });
 
   // Achievement toast
   const handleAchievement = () => {
@@ -137,7 +148,7 @@ export default function ToastDemoPage() {
   };
 
   return (
-    <div className={styles.container}>
+    <div ref={containerRef} className={styles.container}>
       <div className={styles.content}>
         <h1 className={styles.title}>Toast Notification Design Lab</h1>
         <p className={styles.description}>

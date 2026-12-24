@@ -2,8 +2,7 @@
 
 import React, { useRef } from 'react';
 import { useAudioManager } from '@/hooks/useAudioManager';
-import { useGamepadScope } from '@/hooks/useGamepadScope';
-import { useSpatialNavigation } from '@/hooks/useSpatialNavigation';
+import { useSpatialScope } from '@/hooks/useSpatialScope';
 import { getConcept } from '@/data/concepts';
 import type { ConceptBacklink } from '@/utils/conceptGraph';
 import styles from './ConceptPopover.module.css';
@@ -37,22 +36,12 @@ const ConceptPopover: React.FC<ConceptPopoverProps> = ({
 
   // Registered before the early return below — hooks run unconditionally and
   // `enabled` does the gating.
-  const { moveFocus } = useSpatialNavigation({
+  useSpatialScope({
+    id: 'concept-popover',
     containerRef: popoverRef,
     enabled: Boolean(concept),
-  });
-
-  useGamepadScope({
-    id: 'concept-popover',
-    enabled: Boolean(concept),
     restoreFocusOnPop: true,
-    handlers: {
-      up: () => moveFocus('up'),
-      down: () => moveFocus('down'),
-      left: () => moveFocus('left'),
-      right: () => moveFocus('right'),
-      back: onClose,
-    },
+    handlers: { back: onClose },
   });
 
   if (!concept) return null;

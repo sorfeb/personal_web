@@ -1,12 +1,12 @@
 'use client';
 
 import React, { memo } from 'react';
+import { flushSync } from 'react-dom';
 import XboxCard from '../XboxCard/card/XboxCard';
 import styles from './XboxDashboard.module.css';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useCardNavigation } from '../../hooks/useCardNavigation';
 import { useUnfoldSound } from '../../hooks/useUnfoldSound';
-import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useGamepadScope } from '../../hooks/useGamepadScope';
 import { useMediaQuery } from '../../utils/responsiveUtils';
 import { stackPlacement } from '../../constants/cardAnimationConfig';
@@ -15,6 +15,7 @@ import {
   CARD_GRID_QUERY,
   DASHBOARD_PANEL_ID,
   DASHBOARD_SCOPE_ID,
+  getFrontCard,
 } from '../../constants/dashboardNavigation';
 import type { DashboardData } from '../../types/dashboard';
 
@@ -45,26 +46,38 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
 
   const playHoverSound = () => playSound('ting');
 
-  // Keyboard navigation (ArrowLeft/ArrowRight). Phase 3 migrates this onto the
-  // same scope stack the gamepad already uses, so both share one router.
-  useKeyboardNavigation({
-    onLeft: navigateLeft,
-    onRight: navigateRight,
-    canGoLeft: canNavigateLeft,
-    canGoRight: canNavigateRight,
-    enabled: !isGrid,
-  });
+  /*
+   * Keyboard and controller only. The arrow buttons and the wheel move the stack
+   * too, and must not pull focus out from under a pointer. Flushed first because
+   * a card that is still passed is invisible, and so cannot take focus.
+   */
+  const stepAndFocus = (step: () => void) => {
+    flushSync(step);
+    getFrontCard()?.focus({ preventScroll: true });
+  };
+  const stepLeft = () => stepAndFocus(navigateLeft);
+  const stepRight = () => stepAndFocus(navigateRight);
+
+  // Nothing is focused on arrival, yet the front card already looks chosen, so
+  // open that. A blade tab has nothing of its own to open either.
+  const openFrontCard = () => {
+    const active = document.activeElement;
+    if (active !== document.body && active?.getAttribute('role') !== 'tab') return false;
+    getFrontCard()?.click();
+  };
 
   // The card stack's half of the dashboard scope. No modal gate: an open modal
   // pushes its own scope on top of this one, which silences it without being told.
   useGamepadScope({
     id: DASHBOARD_SCOPE_ID,
+    isScreen: true,
     enabled: !isGrid,
     handlers: {
-      left: navigateLeft,
-      right: navigateRight,
-      pageLeft: navigateLeft,
-      pageRight: navigateRight,
+      left: stepLeft,
+      right: stepRight,
+      pageLeft: stepLeft,
+      pageRight: stepRight,
+      confirm: openFrontCard,
     },
   });
 
@@ -83,6 +96,7 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
               key={`${sectionName}-${index}-${card.title}`}
               className={styles.card}
               data-passed={index < currentCardIndex || undefined}
+              data-front={index === currentCardIndex || undefined}
               style={
                 {
                   '--card-index': index,

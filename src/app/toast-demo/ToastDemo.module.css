@@ -1,7 +1,10 @@
 .container {
-  min-height: 100vh;
+  /* The document does not scroll, so the page has to. */
+  box-sizing: border-box;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: 2rem;
   background: linear-gradient(135deg, #1a1d22 0%, #2a2d32 100%);
