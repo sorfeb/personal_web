@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.11.0](https://github.com/sorfeb/personal_web/compare/v1.10.0...v1.11.0) (2026-12-24)
+
+
+### Features
+
+* **chat:** let guests read the room and people delete messages ([bf4e30d](https://github.com/sorfeb/personal_web/commit/bf4e30db4fe41c8cc4b14cb8e89d66c2f98c50d9))
+* **chat:** let guests read the room and people delete messages ([544b16d](https://github.com/sorfeb/personal_web/commit/544b16dc435a5e408b04c4e7c35019d2653befbb))
+* **input:** open, read and leave every page by controller or keyboard ([25efe93](https://github.com/sorfeb/personal_web/commit/25efe93caa0dc36c070c82019422eba63d4f7614))
+* **input:** scroll with the right stick ([b5af640](https://github.com/sorfeb/personal_web/commit/b5af640e6b0afd025018f4c7d9105148065c3635))
+* **lint:** enforce the button, input and import rules ([f445b73](https://github.com/sorfeb/personal_web/commit/f445b73ac06806783e28fae17dd6c418ec2767b3))
+* **settings:** let visitors choose how much the site moves ([5fe1698](https://github.com/sorfeb/personal_web/commit/5fe16986fab3ffc114ff8789f4d794f7d485d04d))
+* **settings:** let visitors choose how much the site moves ([c4f0089](https://github.com/sorfeb/personal_web/commit/c4f008945a40fd211b5fd825613a56ded4aabbe2))
+* **wmp:** use the media player by keyboard, controller and touch ([a2f2f2b](https://github.com/sorfeb/personal_web/commit/a2f2f2b5b9bf941b6359ec107e27aa307f6eab78))
+* **wmp:** use the media player by keyboard, controller and touch ([6ff4606](https://github.com/sorfeb/personal_web/commit/6ff46067083412dfcedf941f149dbccda7eff89e))
+
+
+### Bug Fixes
+
+* **blog:** bring back the dashed loading books ([4b22e0d](https://github.com/sorfeb/personal_web/commit/4b22e0ddb9e42786a234f059e80c3ca1103f57af))
+* **chat:** fit the room to its window and scroll only the transcript ([11362ff](https://github.com/sorfeb/personal_web/commit/11362ff3be799933981ee382073ddfd8d5a44011))
+* **chat:** keep the message box inside its panel on phones ([931dade](https://github.com/sorfeb/personal_web/commit/931dadee045c3c0f8d86574bc6e2d5d399aab4ea))
+* **chat:** let Escape cancel a delete without doing anything else ([93b0e66](https://github.com/sorfeb/personal_web/commit/93b0e66343baed11248029a8f9b78968f82dac4c))
+* **dashboard:** let the controller open what it selects ([f0fa577](https://github.com/sorfeb/personal_web/commit/f0fa577097da3274cbb493120948ed431c9d668c))
+* **dashboard:** start every blade at its first card ([01b5661](https://github.com/sorfeb/personal_web/commit/01b5661da007d287880b3d78ea74ffd7f7c312fd))
+* **guide:** keep the focus when the footer buttons change ([04addcb](https://github.com/sorfeb/personal_web/commit/04addcb87893b66532508b2470abdc31ebb82ee5))
+* **guide:** make every page work on a phone and show only real data ([9769cc1](https://github.com/sorfeb/personal_web/commit/9769cc14bef788e3adcde7ed7054d09b52f8783f))
+* **guide:** make every page work on a phone and show only real data ([1a5f087](https://github.com/sorfeb/personal_web/commit/1a5f087589fe048ddcd2e3a467cd96833c88e3bc))
+* **input:** close pages with Escape, one layer per press ([36f82c9](https://github.com/sorfeb/personal_web/commit/36f82c92cbaa0b2adeaf80d62c44f22deaca47e1))
+* **input:** give the card, the credits and the toast demo a way out ([7e2428c](https://github.com/sorfeb/personal_web/commit/7e2428cbd7a18eea3cab66e24b120e0141e9a46c))
+* **input:** go down a row, and scroll when there is nothing to go to ([2ce444a](https://github.com/sorfeb/personal_web/commit/2ce444ae36dcc86eb555e6a2dcbc5dbb17397c0e))
+* **input:** prefer what lies straight ahead ([020c7e8](https://github.com/sorfeb/personal_web/commit/020c7e80cfaaae9b87e9493341e007eaf48e7484))
+* **player:** follow the visitor's motion choice ([bbfe6ca](https://github.com/sorfeb/personal_web/commit/bbfe6cab5e8a390470ca97010e4227f8daa9bf95))
+* **player:** give the input back when the player is minimised ([85f481a](https://github.com/sorfeb/personal_web/commit/85f481a2f0cf155e4f087a710f2fecad020c5e4a))
+* **projects:** let the window scroll to every project ([ee5f17f](https://github.com/sorfeb/personal_web/commit/ee5f17ff594774035e550f27351fa56d5018dc2f))
+* **projects:** let the window scroll to every project ([94ca79a](https://github.com/sorfeb/personal_web/commit/94ca79a14230db46dc10efe8746ea1c0e2c7daca))
+* **wmp:** make the player skins' controls work ([2e34a85](https://github.com/sorfeb/personal_web/commit/2e34a850a813675abb4b07dbc599b0faab7eddaf))
+* **wmp:** make the player skins' controls work ([5bc7e67](https://github.com/sorfeb/personal_web/commit/5bc7e674096293d196a07ac1015be3ba58163f61))
+
+
+### Refactoring
+
+* **input:** move the keyboard onto the input router ([fbf45c7](https://github.com/sorfeb/personal_web/commit/fbf45c79d0950169e1807c371253db86a9228008))
+
+
+### Styling
+
+* **card:** show the focus ring on the menu's green bar ([f5be5ef](https://github.com/sorfeb/personal_web/commit/f5be5ef6037ab9a797ac8f65f2ff8f02f696d5fb))
+* **dashboard:** make the selected card stand out ([9bfcdbb](https://github.com/sorfeb/personal_web/commit/9bfcdbb019224b037257944e6af238fb42be5fbe))
+
 ## [1.10.0](https://github.com/sorfeb/personal_web/compare/v1.9.1...v1.10.0) (2026-12-22)
 
 
