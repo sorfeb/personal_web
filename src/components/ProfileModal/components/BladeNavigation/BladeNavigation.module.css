@@ -1,74 +1,61 @@
-/* ============================================
-   XBOX 360 BLADE NAVIGATION SYSTEM
-   Sequential page navigation with stacked tabs
-   ============================================ */
+/* The Guide's window and the blades that switch its page.
+   Room to spare: blades stack on the x-axis at either side of the window.
+   Narrow or short: they line up as a bar above it, or a rail beside it. */
 
 .bladeContainer {
-  display: flex;
-  align-items: stretch;
   position: relative;
   width: 100%;
   height: 100%;
+  isolation: isolate;
 }
 
-/* ============================================
-   SIDE CONTAINERS (LEFT/RIGHT TAB STACKS)
-   Tabs stack HORIZONTALLY (x-axis) - layered like cards
-   Each tab peeks out from behind the one closer to center
-   ============================================ */
-
-.bladeSide {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 80%;
-  max-height: 400px;
-  min-height: 200px;
-  z-index: 40;
+/* The blades position themselves against .bladeContainer. */
+.blades {
+  display: contents;
 }
 
-.bladeSide[data-side='left'] {
-  right: 100%;
-  width: 200px;
+/* Paired with .modal, which draws the window. */
+.panel {
+  z-index: var(--z-sticky);
 }
 
-.bladeSide[data-side='right'] {
-  left: 100%;
-  width: 200px;
-}
-
-/* ============================================
-   CENTER CONTENT CONTAINER
-   ============================================ */
-
-.contentContainer {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: stretch;
-  z-index: 50;
-  min-width: 0;
-  height: 100%;
+.panel:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .contentWrapper {
-  width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-
-@media (width <= 768px) {
-  .bladeSide {
-    display: none;
+@media (width <= 768px), (height <= 500px) {
+  .bladeContainer {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
+  .blades {
+    display: flex;
+    gap: var(--spacing-1);
+    min-width: 0;
+    padding-inline: var(--spacing-2);
+  }
+}
+
+/* A phone on its side has no height to spare for a bar. */
+@media (height <= 500px) and (width > 480px) {
   .bladeContainer {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .blades {
+    flex-direction: column;
     justify-content: center;
+    padding: 0;
   }
 }

@@ -1,16 +1,17 @@
+/* Header, window, footer. The window takes the height that is left, up to 500px. */
 .backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgb(0 0 0 / 80%);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  gap: 16px;
+  inset: 0;
+
+  /* Above the page's own layers, below the toasts. */
+  z-index: var(--z-max);
+  display: grid;
+  grid-template-rows: auto minmax(0, 500px) auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: var(--spacing-4);
+  background-color: var(--color-bg-primary);
 }
 
 /* External Header - Outside modal */
@@ -25,12 +26,10 @@
   color: white;
 }
 
-/* Blade navigation wrapper */
+/* Leaves room at either side for three stacked blades (86px) */
 .bladeWrapper {
-  width: 90vw;
-  max-width: 1100px;
-  height: 70vh;
-  max-height: 500px;
+  width: min(100% - 11.5rem, 1100px);
+  height: 100%;
 }
 
 /* Modal container - the central content box */
@@ -38,6 +37,7 @@
   background: var(--gradient-metallic);
   border: var(--border-width-medium) solid var(--color-border-secondary);
   border-radius: var(--radius-lg);
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   box-shadow:
@@ -49,7 +49,6 @@
   color: var(--color-text-primary);
   font-family: var(--font-primary);
   position: relative;
-  z-index: 50;
   overflow: hidden;
 }
 
@@ -208,21 +207,39 @@
   color: #fff;
 }
 
-/* Responsive adjustments */
-@media (width <= 768px) {
-  .modal {
-    width: 95vw;
-    height: 70vh;
-    max-height: none;
+/* The blades move inside the window's column, so it can have the full width. */
+@media (width <= 768px), (height <= 500px) {
+  .backdrop {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0;
+    padding: var(--spacing-2);
   }
 
-  .externalHeader {
-    width: 95%;
-    padding: var(--spacing-3) var(--spacing-4);
+  .bladeWrapper {
+    width: 100%;
   }
 
+  .externalHeader,
   .externalFooter {
-    width: 95%;
-    padding: var(--spacing-3) var(--spacing-4);
+    width: 100%;
+    max-width: none;
+    padding: var(--spacing-2);
+  }
+
+  .controlButton {
+    min-height: 44px;
+  }
+}
+
+@media (height <= 500px) {
+  .externalHeader,
+  .externalFooter {
+    padding-block: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controlButton:hover .buttonIcon {
+    transform: none;
   }
 }

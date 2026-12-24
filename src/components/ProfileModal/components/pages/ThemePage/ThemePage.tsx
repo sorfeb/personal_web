@@ -6,7 +6,8 @@ import { ChevronUp, ChevronDown } from 'lucide-react';
 import { LayerCarousel, CarouselItem, LivePreview } from './components';
 import { useThemePreviewState } from './hooks/useThemePreviewState';
 import { useAudioManager } from '../../../../../hooks/useAudioManager';
-import { BASE_IMAGE_OPTIONS, ANIMATION_OPTIONS } from './data/layerOptions';
+import { backgrounds } from '../../../../../data/backgrounds';
+import { ANIMATION_OPTIONS } from './data/layerOptions';
 import type { AnimationLayerId } from '../../../../../components/Background/types';
 import styles from './ThemePage.module.css';
 
@@ -119,15 +120,15 @@ const ThemePage = forwardRef<ThemePageRef>((_, ref) => {
             <div className={styles.carouselSection}>
               {/* Base Background Carousel */}
               <LayerCarousel title="Background">
-                {BASE_IMAGE_OPTIONS.map((option) => (
+                {backgrounds.map((background) => (
                   <CarouselItem
-                    key={option.id}
-                    id={option.id}
-                    name={option.name}
-                    thumbnail={option.thumbnail}
-                    selected={previewState.baseImageId === option.id}
+                    key={background.id}
+                    id={background.id}
+                    name={background.name}
+                    thumbnail={background.thumbnail}
+                    selected={previewState.baseImageId === background.id}
                     aspect="wide"
-                    onClick={() => handleBaseImageSelect(option.id)}
+                    onClick={() => handleBaseImageSelect(background.id)}
                   />
                 ))}
               </LayerCarousel>

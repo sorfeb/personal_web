@@ -4,12 +4,29 @@ import React, { memo } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
+import { useAchievements } from '../../../../hooks/useAchievements';
+import { ACHIEVEMENT_LIST } from '../../../../constants/achievements';
 import type { ProfilePageProps } from '../../types';
 import styles from './pages.module.css';
 
 const ProfilePage = memo<ProfilePageProps>(
-  ({ profile, avatars, selectedAvatar, onAvatarSelect }) => {
+  ({ profile, avatars, isLoading, selectedAvatar, onAvatarSelect }) => {
     const { playSound } = useAudioManager();
+    const { unlockedIds, localGamerscore } = useAchievements();
+
+    if (!profile || !avatars) {
+      return (
+        <div className={styles.message} role="status">
+          <p className={styles.messageTitle}>
+            {isLoading ? 'Loading profile…' : 'Your profile could not be loaded.'}
+          </p>
+          {!isLoading && <p>Check your connection, then try again.</p>}
+        </div>
+      );
+    }
+
+    // Same rule as the profile card: guests earn in this browser, accounts on the server.
+    const gamerscore = profile.isGuest ? localGamerscore : profile.gamerscore;
     const currentAvatar = selectedAvatar || profile.avatar;
 
     const handleAvatarClick = (avatarId: string) => {
@@ -20,7 +37,7 @@ const ProfilePage = memo<ProfilePageProps>(
     return (
       <div className={styles.profilePageContainer}>
         <div className={styles.avatarGrid}>
-          {avatars?.map((avatar) => (
+          {avatars.map((avatar) => (
             <motion.button
               key={avatar.id}
               type="button"
@@ -61,13 +78,9 @@ const ProfilePage = memo<ProfilePageProps>(
               <h2 className={styles.profileName}>{profile.name}</h2>
               <div className={styles.statsRow}>
                 <div className={styles.stat}>
-                  <span className={styles.statLabel}>Games</span>
-                  <span className={styles.statValue}>0</span>
-                </div>
-                <div className={styles.stat}>
                   <span className={styles.statLabel}>Gamerscore</span>
                   <span className={styles.statValue}>
-                    {profile.gamerscore?.toLocaleString('en-US')}
+                    {gamerscore.toLocaleString('en-US')}
                     <Image
                       src="/assets/icons/Gamerscore.gif"
                       alt="Gamerscore"
@@ -79,7 +92,9 @@ const ProfilePage = memo<ProfilePageProps>(
                 </div>
                 <div className={styles.stat}>
                   <span className={styles.statLabel}>Achievements</span>
-                  <span className={styles.statValue}>0</span>
+                  <span className={styles.statValue}>
+                    {unlockedIds.length} of {ACHIEVEMENT_LIST.length}
+                  </span>
                 </div>
               </div>
             </div>
