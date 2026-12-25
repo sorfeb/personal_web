@@ -202,6 +202,22 @@
   --color-glyph-gloss-soft: hsl(0deg 0% 100% / 12%);
   --color-glyph-gloss-none: hsl(0deg 0% 100% / 0%);
 
+  /* Icons (ui/Icon). Silver, as in the 2008 dashboard's lists, lit from above with
+     a gloss line half way down. The dark set is for icons on the silver rows. */
+  --icon-silver-light: hsl(0deg 0% 100%);
+  --icon-silver-gloss-end: hsl(210deg 13% 85%);
+  --icon-silver-shade: hsl(210deg 11% 71%);
+  --icon-silver-bounce: hsl(207deg 14% 87%);
+  --icon-silver-edge: hsl(209deg 10% 41%);
+  --icon-silver-mark: hsl(207deg 14% 27%);
+  --icon-dark-light: hsl(209deg 10% 41%);
+  --icon-dark-gloss-end: hsl(208deg 13% 28%);
+  --icon-dark-shade: hsl(208deg 16% 20%);
+  --icon-dark-bounce: hsl(208deg 13% 28%);
+  --icon-dark-edge: hsl(208deg 20% 11%);
+  --icon-dark-mark: hsl(214deg 8% 68%);
+  --icon-shadow: hsl(0deg 0% 0% / 50%);
+
   /* TV Frame (DOS games) — mid-2000s CRT plastic + screen effects */
   --tv-bezel: hsl(0deg 0% 13%);
   --tv-bezel-dark: hsl(0deg 0% 7%);

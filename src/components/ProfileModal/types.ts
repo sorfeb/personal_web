@@ -12,7 +12,7 @@ import type { ReactNode, RefObject } from 'react';
 export interface BladeExternalHeader {
   /** Main title displayed in the header */
   title: string;
-  /** Optional icon (React node for Lucide icons) */
+  /** Optional icon (from ui/Icon) */
   icon?: ReactNode;
   /** Optional icon image path (for static images) */
   iconSrc?: string;

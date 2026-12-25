@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Info, Settings, Flag } from 'lucide-react';
 import PageLayout from '@/components/PageLayout/PageLayout';
+import Icon from '@/components/ui/Icon';
 import Tabs, { type TabItem, type TabsHandle } from '@/components/ui/Tabs';
 import { PAGE_SCOPE_ID } from '@/constants/pageNavigation';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
@@ -72,18 +72,18 @@ const AboutView = ({ system }: AboutViewProps) => {
   });
 
   const items: readonly TabItem[] = [
-    { value: 'about', label: 'About', icon: <Info size={18} /> },
+    { value: 'about', label: 'About', icon: <Icon name="info" /> },
     {
       value: 'system',
       label: 'System',
-      icon: <Settings size={18} />,
+      icon: <Icon name="settings" />,
       badge: system.version,
       badgeLabel: `version ${system.version}`,
     },
     {
       value: 'roadmap',
       label: 'Roadmap',
-      icon: <Flag size={18} />,
+      icon: <Icon name="flag" />,
       badge: OPEN_ROADMAP_COUNT,
       badgeLabel: `${OPEN_ROADMAP_COUNT} items not yet shipped`,
     },

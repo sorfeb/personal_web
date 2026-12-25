@@ -1,19 +1,18 @@
 'use client';
 
 import React, { memo } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { Clapperboard, Copy, Github, Globe, Linkedin, Mail } from 'lucide-react';
 import { useAudioManager } from '../../../hooks/useAudioManager';
 import { useToast, createSystemToast } from '../../ToastNotification';
 import { contacts, email } from '../../../data/card';
+import Icon, { type IconName } from '@/components/ui/Icon';
 import styles from './panes.module.css';
 
-const CONTACT_ICONS: Record<string, LucideIcon> = {
-  GitHub: Github,
-  LinkedIn: Linkedin,
-  Email: Mail,
-  Website: Globe,
-  Letterboxd: Clapperboard,
+const CONTACT_ICONS: Record<string, IconName> = {
+  GitHub: 'github',
+  LinkedIn: 'linkedin',
+  Email: 'mail',
+  Website: 'globe',
+  Letterboxd: 'film',
 };
 
 const ContactPane = memo(() => {
@@ -33,13 +32,12 @@ const ContactPane = memo(() => {
   return (
     <div className={styles.pane}>
       <div className={styles.paneHeader}>
-        <Mail className={styles.paneHeaderIcon} size={20} strokeWidth={1.5} />
+        <Icon name="mail" size={24} />
         <h2 className={styles.paneTitle}>Contact</h2>
       </div>
 
       <ul className={styles.contactList}>
         {contacts.map((contact) => {
-          const Icon = CONTACT_ICONS[contact.label] ?? Globe;
           const isMail = contact.href.startsWith('mailto:');
           return (
             <li
@@ -54,7 +52,7 @@ const ContactPane = memo(() => {
                 onClick={() => playSound('click')}
                 onMouseEnter={() => playSound('hover')}
               >
-                <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                <Icon name={CONTACT_ICONS[contact.label] ?? 'globe'} />
                 <span className={styles.contactLabel}>{contact.label}</span>
                 <span className={styles.contactDisplay}>{contact.display}</span>
               </a>
@@ -66,7 +64,7 @@ const ContactPane = memo(() => {
                   onMouseEnter={() => playSound('hover')}
                   aria-label="Copy email address"
                 >
-                  <Copy size={16} strokeWidth={1.5} />
+                  <Icon name="copy" size={20} />
                 </button>
               )}
             </li>

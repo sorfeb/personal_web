@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, MotionConfig, useIsPresent } from 'framer-motion';
 import Image from 'next/image';
 import { authClient } from '../../lib/auth-client';
-import { Settings } from 'lucide-react';
+import Icon from '@/components/ui/Icon';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useAchievements } from '../../hooks/useAchievements';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
@@ -207,9 +207,6 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
     return profile.isGuest ? [signInAction, backAction] : [saveAction, logoutAction, backAction];
   };
 
-  // Icon style for consistent gray gradient aesthetic
-  const iconClass = styles.headerIcon;
-
   // Order: Settings -> Achievements -> Profile (center) -> Theme
   const bladePages: BladePage[] = [
     {
@@ -218,7 +215,7 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
       content: <SettingsPage />,
       externalHeader: {
         title: 'System Settings',
-        icon: <Settings className={iconClass} size={22} strokeWidth={1.5} />,
+        icon: <Icon name="settings" size={26} />,
         showClock: true,
       },
       externalFooter: {
@@ -266,7 +263,7 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
       content: <ThemePage ref={themePageRef} />,
       externalHeader: {
         title: 'Customize Theme',
-        iconSrc: '/assets/icons/profile-modal/pallette.webp',
+        icon: <Icon name="palette" size={26} />,
         showClock: true,
       },
       externalFooter: {

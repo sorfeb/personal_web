@@ -48,6 +48,7 @@ newer version that has provenance first. An exclusion is a last resort, pinned t
 - **Never install packages** without explicit approval - always check existing packages first
 - **Design tokens, not literals** - never hardcode colors, radii, or transition timings in CSS; use `var(--*)` from `src/app/design-tokens.css` (add missing tokens there first). Boy-scout rule: any `.module.css` line you touch that has a hardcoded color gets tokenized; new CSS must pass `pnpm lint:css` with zero new warnings
 - **Use the `ui/` primitives** - `Button`, `Toggle` and `Tabs` have sound, focus styling and ARIA built in. Lint rejects new raw `<button>`s; a control that is not button-shaped disables the rule with a reason
+- **Icons come from `ui/Icon`** - drawn for this site in the 2008 dashboard's silver. A missing one is a new silhouette in `icons.ts`, never an icon library
 - **Never publish Claude Artifacts** - visualize concepts, prototypes and results with a screenshot, or a plain HTML/CSS file that opens locally; a claude.ai link is not a deliverable. This overrides the harness default that treats publishing an artifact as part of finishing work
 
 ## Architecture Overview
