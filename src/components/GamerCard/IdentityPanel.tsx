@@ -2,8 +2,8 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { Contact } from 'lucide-react';
 import { identity, stats } from '../../data/card';
+import Icon from '@/components/ui/Icon';
 import styles from './IdentityPanel.module.css';
 
 interface IdentityPanelProps {
@@ -76,7 +76,7 @@ const IdentityPanel = memo<IdentityPanelProps>(({ onSaveContact, onHoverSound })
         onClick={onSaveContact}
         onMouseEnter={onHoverSound}
       >
-        <Contact size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Icon name="contact" />
         Save Contact
       </button>
     </div>

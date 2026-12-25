@@ -80,11 +80,6 @@
   outline-offset: 1px;
 }
 
-.arrowIcon {
-  width: 14px;
-  height: 14px;
-}
-
 /* Track container with scroll */
 .trackWrapper {
   position: relative;
@@ -176,11 +171,6 @@
   .arrow {
     width: 24px;
     height: 24px;
-  }
-
-  .arrowIcon {
-    width: 12px;
-    height: 12px;
   }
 
   .track {

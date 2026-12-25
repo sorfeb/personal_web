@@ -1,15 +1,15 @@
 'use client';
 
 import React, { memo } from 'react';
-import { FolderGit2 } from 'lucide-react';
 import { projects } from '../../../data/card';
+import Icon from '@/components/ui/Icon';
 import styles from './panes.module.css';
 
 const WorkPane = memo(() => {
   return (
     <div className={styles.pane}>
       <div className={styles.paneHeader}>
-        <FolderGit2 className={styles.paneHeaderIcon} size={20} strokeWidth={1.5} />
+        <Icon name="folder" size={24} />
         <h2 className={styles.paneTitle}>Selected Work</h2>
       </div>
 
