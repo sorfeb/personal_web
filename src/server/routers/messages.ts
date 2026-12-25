@@ -3,7 +3,13 @@ import { TRPCError } from '@trpc/server';
 import type { PrismaClient } from '@/generated/prisma/client';
 import { createTRPCRouter, publicProcedure, protectedProcedure, ownerProcedure } from '../trpc';
 import { CHAT_LIMITS } from '../../constants/chat';
-import { sanitizeMessageText, assertWithinRateLimit, isSiteOwner } from '../services/chatService';
+import {
+  sanitizeMessageText,
+  assertWithinRateLimit,
+  isSiteOwner,
+  withAuthorLock,
+} from '../services/chatService';
+import { publicName, publicPicture } from '../config/publicProfile';
 import { env } from '../../env';
 
 /** Author fields the transcript renders. Nothing wider ever leaves the server. */
@@ -23,6 +29,17 @@ const messageSelect = {
   authorId: true,
   author: authorSelect,
 } as const;
+
+const withPublicAuthor = <T extends { author: { name: string; image: string | null } }>(
+  message: T,
+) => ({
+  ...message,
+  author: {
+    ...message.author,
+    name: publicName(message.author.name),
+    image: publicPicture(message.author.image),
+  },
+});
 
 /**
  * Resolve a room slug to its id, honouring the same visibility rule as
@@ -90,7 +107,7 @@ export const messagesRouter = createTRPCRouter({
       const oldest = newestFirst.at(-1);
 
       return {
-        messages: [...newestFirst].reverse(),
+        messages: newestFirst.map(withPublicAuthor).reverse(),
         nextCursor: hasMore ? oldest?.id : undefined,
         // Only decides which controls the client draws; `softDelete` checks again.
         canModerate: isSiteOwner(ctx.user?.id, env.OWNER_USER_ID),
@@ -128,11 +145,13 @@ export const messagesRouter = createTRPCRouter({
         });
       }
 
-      await assertWithinRateLimit(ctx.db, ctx.user.id);
+      const message = await withAuthorLock(ctx.db, ctx.user.id, async (tx) => {
+        await assertWithinRateLimit(tx, ctx.user.id);
 
-      const message = await ctx.db.message.create({
-        data: { text, roomId, authorId: ctx.user.id },
-        select: messageSelect,
+        return tx.message.create({
+          data: { text, roomId, authorId: ctx.user.id },
+          select: messageSelect,
+        });
       });
 
       // Server-authoritative achievement: posting proves it. Never let a
@@ -143,7 +162,7 @@ export const messagesRouter = createTRPCRouter({
         // Achievement grant is best-effort; the next merge retries it.
       }
 
-      return message;
+      return withPublicAuthor(message);
     }),
 
   /** Retract your own message. Soft delete, so moderation history survives. */

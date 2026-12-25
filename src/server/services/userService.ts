@@ -1,5 +1,6 @@
-import { PrismaClient, Prisma } from '@/generated/prisma/client';
-import { GUEST_PROFILE, DEFAULT_AVATAR } from '../config/userConfig';
+import type { PrismaClient } from '@/generated/prisma/client';
+import { AVAILABLE_AVATARS, DEFAULT_AVATAR, GUEST_PROFILE } from '../config/userConfig';
+import { publicName } from '../config/publicProfile';
 import { computeGamerscore, isAchievementId } from '../../constants/achievements';
 
 type DbClient =
@@ -35,33 +36,12 @@ export class UserService {
 
     return {
       id: dbUser.id,
-      name: dbUser.name ?? 'Player',
+      name: publicName(dbUser.name),
       gamerscore: dbUser.gamerscore,
-      avatar: dbUser.avatar ?? DEFAULT_AVATAR,
+      avatar:
+        dbUser.avatar && AVAILABLE_AVATARS.includes(dbUser.avatar) ? dbUser.avatar : DEFAULT_AVATAR,
       isGuest: false,
     };
-  }
-
-  /**
-   * Updates a user's profile data.
-   */
-  async updateUserProfile(id: string, data: { name?: string; avatar?: string }) {
-    try {
-      return await this.db.user.update({
-        where: { id },
-        data,
-      });
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2025') {
-          throw new Error(`User with ID '${id}' not found.`);
-        }
-        if (error.code === 'P2002') {
-          throw new Error('The provided data conflicts with an existing user.');
-        }
-      }
-      throw error;
-    }
   }
 
   /**

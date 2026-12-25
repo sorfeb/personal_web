@@ -16,19 +16,19 @@ export const userRouter = createTRPCRouter({
   }),
 
   /**
-   * Updates an authenticated user's profile.
+   * Changes the signed-in user's gamer picture. The name comes from GitHub.
    */
   updateProfile: protectedProcedure
     .input(
       z.object({
-        name: z.string().min(1).optional(),
-        avatar: z.enum(AVAILABLE_AVATARS as [string, ...string[]]).optional(),
+        avatar: z.enum(AVAILABLE_AVATARS as [string, ...string[]]),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       return await ctx.db.user.update({
         where: { id: ctx.user.id },
-        data: input,
+        data: { avatar: input.avatar },
+        select: { id: true, avatar: true },
       });
     }),
 
