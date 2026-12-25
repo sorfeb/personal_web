@@ -51,6 +51,18 @@ const pick = async (page: Page, name: string) => {
 };
 
 test('a skin from the Archive is drawn, plays and is remembered', async ({ page }) => {
+  // The content policy only reports for now, so breaking it would not show.
+  const violations: string[] = [];
+  await page.exposeFunction('recordViolation', (what: string) => violations.push(what));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      const { recordViolation } = window as unknown as {
+        recordViolation: (what: string) => void;
+      };
+      recordViolation(`${event.effectiveDirective}: ${event.blockedURI}`);
+    });
+  });
+
   await openPlayer(page);
   // The Archive drops a file now and then. Once is not the end of it.
   await page.route('https://archive.org/cors/**/*.wmz', (route) => route.abort(), { times: 1 });
@@ -69,6 +81,7 @@ test('a skin from the Archive is drawn, plays and is remembered', async ({ page 
 
   await page.reload();
   await expect(canvas).toHaveCSS('width', '240px', { timeout: 15_000 });
+  expect(violations).toEqual([]);
 });
 
 test('the gallery credits its source and gives focus back', async ({ page }) => {
