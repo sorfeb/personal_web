@@ -1,22 +1,21 @@
 /**
- * The catalogue of installed skins.
+ * The skins the player can wear.
+ *
+ * Two are installed with the site. The rest stay on the Internet Archive, which
+ * keeps them for everyone: their artwork belongs to many owners and none of it
+ * is licensed for us to publish, so the visitor's browser fetches a skin from
+ * there when it is chosen. `archiveSkins.json` lists the ones that were opened,
+ * looked at and played here.
  *
  * A `.wmz` is a zip whose manifest name has no relation to the archive name:
- * `9SeriesDefault.wmz` contains `Corona.wms`, `Halloween.wmz` contains
- * `wood.wms`. Unpacked into `public/assets/skins/<id>/`, the manifest keeps
- * its original name, so the registry records it rather than guessing.
- *
- * Adding a skin is: unpack the .wmz into `public/assets/skins/<id>/`, add a
- * row here. No parser change.
+ * `9SeriesDefault.wmz` contains `Corona.wms`.
  */
 
-export interface SkinManifest {
-  /** Stable id. Doubles as the folder name and the persisted preference. */
+interface SkinBase {
+  /** Stable id, and the persisted preference. */
   id: string;
   /** Shown in the skin picker. */
   label: string;
-  /** The `.wms` file inside the folder. Not derivable from `id`. */
-  manifest: string;
   /** Author credit, shown in the picker so attribution travels with the art. */
   credit: string;
   /**
@@ -32,7 +31,31 @@ export interface SkinManifest {
   body: { left: number; top: number; width: number; height: number };
 }
 
-export const SKINS: SkinManifest[] = [
+export interface InstalledSkin extends SkinBase {
+  /** The `.wms` inside `public/assets/skins/<id>/`. Not derivable from `id`. */
+  manifest: string;
+}
+
+export interface ArchivedSkin extends SkinBase {
+  /** The Internet Archive item, and the `.wmz` in it. */
+  item: string;
+  file: string;
+  /** Whether the Archive has a picture of it. */
+  hasPreview: boolean;
+}
+
+export type SkinManifest = InstalledSkin | ArchivedSkin;
+
+/** Where the skins come from, for people. */
+export const ARCHIVE_PAGE = 'https://archive.org/details/windows-media-player-skins-archive';
+/** A second item, with a screenshot of each skin in the real player. */
+const PREVIEW_ITEM = 'windowsmediaplayerskinscollection';
+
+/** Unlike `/download/`, this address lets other sites read the file. */
+export const archiveUrl = (item: string, file: string): string =>
+  `https://archive.org/cors/${item}/${file.split('/').map(encodeURIComponent).join('/')}`;
+
+export const SKINS: InstalledSkin[] = [
   {
     id: 'headspace',
     label: 'Headspace',
@@ -53,23 +76,24 @@ export const SKINS: SkinManifest[] = [
   },
 ];
 
-export const DEFAULT_SKIN_ID = 'headspace';
+export const DEFAULT_SKIN: SkinManifest = SKINS[0];
 
-/** Public URL of a skin's asset folder. */
-export function skinPathFor(skin: SkinManifest): string {
-  return `/assets/skins/${skin.id}`;
-}
+export const previewUrl = (skin: SkinManifest): string | null =>
+  'item' in skin && skin.hasPreview
+    ? archiveUrl(
+        PREVIEW_ITEM,
+        `${skin.file
+          .split('/')
+          .pop()
+          ?.replace(/\.wmz$/i, '')}_thumb.jpg`,
+      )
+    : null;
 
-/** Public URL of a skin's manifest. */
-export function manifestUrlFor(skin: SkinManifest): string {
-  return `${skinPathFor(skin)}/${skin.manifest}`;
-}
-
-/** Look up a skin by id, falling back to the default for unknown ids. */
-export function getSkin(id: string | null | undefined): SkinManifest {
-  return (
-    SKINS.find((skin) => skin.id === id) ??
-    SKINS.find((skin) => skin.id === DEFAULT_SKIN_ID) ??
-    SKINS[0]
-  );
+/** Look up a skin by id, falling back to the default for one that is gone. */
+export async function findSkin(id: string): Promise<SkinManifest> {
+  const installed = SKINS.find((skin) => skin.id === id);
+  if (installed) return installed;
+  // Every page loads this module, and few visitors need the list.
+  const { default: archived } = await import('./archiveSkins.json');
+  return (archived as ArchivedSkin[]).find((skin) => skin.id === id) ?? DEFAULT_SKIN;
 }

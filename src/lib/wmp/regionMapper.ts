@@ -3,22 +3,22 @@
  * Turns the colours of a mapping image into controls with a shape and a handler
  */
 
-import type { ClickableRegion, SkinElement } from '@/types/wmp';
+import type { ClickableRegion, SkinCommand, SkinElement } from '@/types/wmp';
 import { getPixelColor } from './assetLoader';
 
-/**
- * What a buttongroup region can do. Transport keys are element types from
- * `ELEMENT_TAGS`; minimize/close come from a region's `view.<method>()` script.
- */
+/** What a buttongroup region can do. */
 export const REGION_HANDLER_KEYS = [
   'playelement',
   'pausebutton',
+  'playpause',
   'stopelement',
   'nextelement',
   'prevelement',
+  'mute',
   'minimize',
   'close',
-] as const;
+  'returnToMediaCenter',
+] as const satisfies SkinCommand[];
 
 export type RegionHandlerKey = (typeof REGION_HANDLER_KEYS)[number];
 
@@ -47,12 +47,10 @@ export function parseButtonGroup(
     }
 
     /*
-     * What a region does comes from its `view.<method>();` script or its tag
-     * type. An `id` only names it: cerulean calls its play button `bgPlay`,
-     * headspace gives its own none.
+     * An `id` only names a region: cerulean calls its play button `bgPlay`,
+     * headspace gives its own none. What it does is its command.
      */
-    const viewMethod = buttonElement.onClick?.match(/^\s*view\.(\w+)\s*\(/)?.[1];
-    const control = viewMethod ?? buttonElement.type;
+    const control = buttonElement.command ?? buttonElement.type;
     const onClick = onClickHandlers.get(control);
 
     const region: ClickableRegion = {

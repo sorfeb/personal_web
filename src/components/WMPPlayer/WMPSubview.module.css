@@ -1,5 +1,8 @@
 .subview {
   position: absolute;
+
+  /* Decoration often lies over the controls, and was never in their way. */
+  pointer-events: none;
 }
 
 .drawer {

@@ -1,3 +1,11 @@
+import { entryKey, readSkinArchive } from './skinArchive';
+import {
+  archiveUrl,
+  type ArchivedSkin,
+  type InstalledSkin,
+  type SkinManifest,
+} from './skinRegistry';
+
 /**
  * Byte-level loading for .wms manifests.
  *
@@ -38,13 +46,66 @@ export function decodeSkinText(bytes: ArrayBuffer): string {
   return new TextDecoder('windows-1252').decode(bytes);
 }
 
-/** Fetch a manifest and decode it. Throws with the URL on a non-2xx response. */
-export async function fetchSkinText(url: string): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load skin manifest ${url}: ${response.status} ${response.statusText}`,
-    );
-  }
-  return decodeSkinText(await response.arrayBuffer());
+/** An opened skin: its manifest, and where to read each picture from. */
+export interface SkinFiles {
+  manifest: string;
+  /** Empty for a file the skin names but does not have. */
+  urlOf: (filename: string) => string;
+  /** Lets go of the memory the pictures take. */
+  close: () => void;
 }
+
+/** The Archive can take ten seconds to answer. After this it will not. */
+const DOWNLOAD_TIMEOUT_MS = 60_000;
+
+const download = async (url: string): Promise<ArrayBuffer> => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
+  if (!response.ok) throw new Error(`${response.status} for ${url}`);
+  return response.arrayBuffer();
+};
+
+/** The Archive now and then drops a file halfway, and sends it whole the next time. */
+const ATTEMPTS = 3;
+
+const downloadWithRetries = async (url: string, attempts = ATTEMPTS): Promise<ArrayBuffer> => {
+  try {
+    return await download(url);
+  } catch (error) {
+    if (attempts <= 1) throw error;
+    return downloadWithRetries(url, attempts - 1);
+  }
+};
+
+/** Installed with the site, already unpacked. */
+async function openInstalled(skin: InstalledSkin): Promise<SkinFiles> {
+  const folder = `/assets/skins/${skin.id}`;
+  return {
+    manifest: decodeSkinText(await download(`${folder}/${skin.manifest}`)),
+    urlOf: (filename) => `${folder}/${filename}`,
+    close: () => {},
+  };
+}
+
+/** Fetched from the Internet Archive and unpacked here. */
+async function openArchived(skin: ArchivedSkin): Promise<SkinFiles> {
+  const files = await readSkinArchive(await downloadWithRetries(archiveUrl(skin.item, skin.file)));
+  const manifest = [...files].find(([name]) => name.endsWith('.wms'))?.[1];
+  if (!manifest) throw new Error(`${skin.file} has no manifest`);
+
+  const urls = new Map<string, string>();
+  return {
+    manifest: decodeSkinText(manifest.buffer),
+    urlOf: (filename) => {
+      const key = entryKey(filename);
+      const bytes = files.get(key);
+      if (!bytes) return '';
+      const url = urls.get(key) ?? URL.createObjectURL(new Blob([bytes]));
+      urls.set(key, url);
+      return url;
+    },
+    close: () => urls.forEach((url) => URL.revokeObjectURL(url)),
+  };
+}
+
+export const openSkin = (skin: SkinManifest): Promise<SkinFiles> =>
+  'item' in skin ? openArchived(skin) : openInstalled(skin);

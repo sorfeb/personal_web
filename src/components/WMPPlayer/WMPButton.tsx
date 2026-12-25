@@ -21,36 +21,34 @@ interface WMPButtonProps {
   element: SkinElement;
   assets: SkinAssets;
   clickRegions?: ClickableRegion[];
-  /** Keyed by `element.id` first, then by `element.type`: `<pausebutton>` has no id. */
+  /** Keyed by `element.id` first, then by `element.command`: most have no id. */
   topLevelControls: Map<string, SkinControl>;
   playerModel: Record<string, unknown>;
   left: number;
   top: number;
   /** Not showing, but still there, so that focus can be handed on from it. */
   isHidden: boolean;
+  /** A picture whose outline cuts this one. */
+  stencil?: string;
 }
 
 /** The skins name these in script, which we do not run. */
 const LABELS: Record<string, string> = {
   playelement: 'Play',
   pausebutton: 'Pause',
+  playpause: 'Play or pause',
   stopelement: 'Stop',
   nextelement: 'Next',
   prevelement: 'Previous',
+  mute: 'Mute',
   minimize: 'Minimize',
   close: 'Close',
+  returnToMediaCenter: 'Return to Full Mode',
 };
 
 /** Which entry of `topLevelControls` an element answers to, if any. */
-const controlNameOf = (element: SkinElement, controls: Map<string, SkinControl>) => {
-  // "Return to Full Mode" has no id and no type of its own, only its script.
-  const names = [
-    element.id,
-    element.type,
-    element.onClick?.includes('returnToMediaCenter') ? 'returnToMediaCenter' : undefined,
-  ];
-  return names.find((name) => name !== undefined && controls.has(name));
-};
+const controlNameOf = (element: SkinElement, controls: Map<string, SkinControl>) =>
+  [element.id, element.command].find((name) => name !== undefined && controls.has(name));
 
 export function WMPButton({
   element,
@@ -61,6 +59,7 @@ export function WMPButton({
   left,
   top,
   isHidden,
+  stencil,
 }: WMPButtonProps) {
   const { playSound } = useAudioManager();
 
@@ -83,6 +82,8 @@ export function WMPButton({
     height: element.dimensions?.height ?? face?.height ?? 0,
     zIndex: element.position.zIndex,
     visibility: isHidden ? 'hidden' : undefined,
+    maskImage: stencil && `url(${stencil})`,
+    maskRepeat: stencil && 'no-repeat',
   } as CSSProperties;
 
   const name = controlNameOf(element, topLevelControls);

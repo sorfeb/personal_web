@@ -51,6 +51,8 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
   const [isDragging, setIsDragging] = useState(false);
   const [viewport, setViewport] = useState(readViewport);
+  /** The skin on screen. The one that was picked can still be on its way. */
+  const [shownSkin, setShownSkin] = useState(skin);
   /** The drawer the window has moved aside for, on a screen too narrow to show it. */
   const [shownDrawer, setShownDrawer] = useState<DrawerSide | null>(null);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
@@ -106,9 +108,9 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
   // Worked out on every render rather than corrected afterwards, so no resize or
   // saved position can leave the window out of reach.
-  const place = keepReachable(position ?? centreIn(skin, viewport), skin.body, viewport);
+  const place = keepReachable(position ?? centreIn(shownSkin, viewport), shownSkin.body, viewport);
   if (shownDrawer === 'left') place.x = Math.max(place.x, 0);
-  if (shownDrawer === 'right') place.x = Math.min(place.x, viewport.width - skin.width);
+  if (shownDrawer === 'right') place.x = Math.min(place.x, viewport.width - shownSkin.width);
 
   const { moveFocus } = useSpatialNavigation({ containerRef: overlayRef, enabled: isVisible });
 
@@ -139,7 +141,8 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
   const takeFocus = () => {
     if (!isOpen || isPointerFocus()) return;
-    if (overlayRef.current?.contains(document.activeElement)) return;
+    // Nor from the skin gallery, which is beside the overlay.
+    if (portalContainer?.contains(document.activeElement)) return;
     focusPlay(overlayRef.current);
   };
 
@@ -168,7 +171,7 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
     if (grip?.pointerId !== event.pointerId) return;
 
     const target = { x: event.clientX - grip.x, y: event.clientY - grip.y };
-    setPosition(keepReachable(target, skin.body, viewport));
+    setPosition(keepReachable(target, shownSkin.body, viewport));
     // From here on it is where it was put, drawer or not.
     setShownDrawer(null);
   };
@@ -221,7 +224,10 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
               autoPlay={false}
               onClose={hidePlayer}
               onMinimize={minimize}
-              onReady={takeFocus}
+              onReady={(ready) => {
+                setShownSkin(ready);
+                takeFocus();
+              }}
               onDrawerChange={setShownDrawer}
             />
           </div>
@@ -239,7 +245,7 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
                 translate: `${Math.max(place.x, 8)}px ${Math.max(place.y - 36, 8)}px`,
               }}
             >
-              <WMPSkinPicker />
+              <WMPSkinPicker galleryRoot={portalContainer} />
             </div>
           )}
           {isMinimized && (

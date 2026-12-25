@@ -15,7 +15,7 @@
 import type { SkinDefinition, SkinElement, SkinTheme, SkinView } from '@/types/wmp';
 import { ELEMENT_TAGS, specFor, type Coercion } from './attributeSchema';
 import { parseAttributeExpression } from './expression';
-import { fetchSkinText } from './skinSource';
+import { commandFromScript, startsPlayback } from './skinCommands';
 import { parseWmsDocument, findFirst, type WmsNode } from './wmsDocument';
 
 /** Assign into a dotted path, creating intermediate objects as needed. */
@@ -118,6 +118,8 @@ export function parseElement(node: WmsNode): SkinElement | null {
     element.textValue = mapping.implicitBinding;
   }
 
+  element.command = mapping.command ?? commandFromScript(element.onClick);
+
   for (const child of node.children) {
     const parsed = parseElement(child);
     if (parsed) {
@@ -128,18 +130,63 @@ export function parseElement(node: WmsNode): SkinElement | null {
   return element;
 }
 
+/** Drawn behind everything else, negative z-indexes included. */
+const BACKGROUND_LAYER = -10_000;
+
+/** The window's own picture, as an element like any other. */
+function parseViewBackground(node: WmsNode): SkinElement | null {
+  const background = node.attrs.get('backgroundimage');
+  if (!background) return null;
+
+  return {
+    type: 'subview',
+    position: { left: 0, top: 0, zIndex: BACKGROUND_LAYER },
+    images: { background },
+    colors: {
+      backgroundColor: node.attrs.get('backgroundcolor'),
+      transparencyColor: node.attrs.get('transparencycolor'),
+      clippingColor: node.attrs.get('clippingcolor'),
+    },
+  };
+}
+
+/**
+ * Note what stays out of sight. A literal `visible="false"` is a starting value
+ * that the skin's script flips, usually for a panel. One around the Play button
+ * is an entrance animation, and without the script it would never end.
+ *
+ * @returns whether playback can be started from inside `elements`
+ */
+function markHidden(elements: SkinElement[], isTopLevel: boolean): boolean {
+  let canPlay = false;
+  for (const element of elements) {
+    const holdsPlay = markHidden(element.children ?? [], false) || startsPlayback(element.command);
+    // Text inside a panel is a readout waiting for its first value.
+    const isPanel = isTopLevel || element.type !== 'text';
+    element.startsHidden = element.visible === false && isPanel && !holdsPlay;
+    canPlay ||= holdsPlay;
+  }
+  return canPlay;
+}
+
 /** Parse a single `<view>` node. */
 function parseView(node: WmsNode): SkinView {
   const view: SkinView = {
     id: node.attrs.get('id'),
     width: parseInt(node.attrs.get('width') ?? '0', 10) || 0,
     height: parseInt(node.attrs.get('height') ?? '0', 10) || 0,
-    backgroundColor: node.attrs.get('backgroundcolor'),
+    // A clipped window's fill follows its outline, so assetLoader paints it.
+    backgroundColor: node.attrs.has('clippingcolor')
+      ? undefined
+      : node.attrs.get('backgroundcolor'),
     titleBar: node.attrs.get('titlebar') === 'true',
     resizable: node.attrs.get('resizable') === 'true' || node.attrs.get('resizeable') === 'true',
     scriptFile: node.attrs.get('scriptfile'),
     elements: [],
   };
+
+  const background = parseViewBackground(node);
+  if (background) view.elements.push(background);
 
   for (const child of node.children) {
     const parsed = parseElement(child);
@@ -147,6 +194,7 @@ function parseView(node: WmsNode): SkinView {
       view.elements.push(parsed);
     }
   }
+  markHidden(view.elements, true);
 
   return view;
 }
@@ -191,13 +239,15 @@ export function parseSkinManifest(source: string): SkinDefinition {
   }
 
   const views = viewNodes.map(parseView);
+  const canPlay = (view: SkinView) => {
+    let found = false;
+    walkElements(view.elements, (element) => {
+      found ||= startsPlayback(element.command);
+    });
+    return found;
+  };
 
-  return { theme, view: views[0], views };
-}
-
-/** Fetch and parse a skin manifest. */
-export async function loadSkin(manifestUrl: string): Promise<SkinDefinition> {
-  return parseSkinManifest(await fetchSkinText(manifestUrl));
+  return { theme, view: views.find(canPlay) ?? views[0], views };
 }
 
 /** Depth-first search for an element by id. */
@@ -221,5 +271,3 @@ export function walkElements(elements: SkinElement[], visit: (element: SkinEleme
     if (element.children) walkElements(element.children, visit);
   }
 }
-
-/** Re-exported so callers do not need to know about the schema module. */
