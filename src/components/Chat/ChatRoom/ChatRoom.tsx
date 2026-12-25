@@ -1,9 +1,10 @@
 'use client';
 
-import React, { memo, useState, useRef, useCallback } from 'react';
+import React, { memo, useState, useRef, useCallback, useMemo } from 'react';
 import { trpc } from '../../../utils/trpc';
 import { authClient } from '../../../lib/auth-client';
 import { useAutoScroll, useIsIdle } from '@/hooks';
+import { useKeepScrollPosition } from '../../../hooks/useKeepScrollPosition';
 import { useAchievements } from '../../../hooks/useAchievements';
 import {
   CHAT_IDLE_TIMEOUT_MS,
@@ -60,18 +61,28 @@ const ChatRoom = memo<ChatRoomProps>(
     const {
       data,
       isLoading: messagesLoading,
-      error: messagesError,
+      isFetching: messagesFetching,
       refetch: refetchMessages,
-    } = trpc.messages.listByRoom.useQuery(
+      hasNextPage: hasOlder,
+      isFetchingNextPage: loadingOlder,
+      isFetchNextPageError: olderFailed,
+      fetchNextPage: fetchOlder,
+    } = trpc.messages.listByRoom.useInfiniteQuery(
       { roomSlug },
       {
+        getNextPageParam: (page) => page.nextCursor,
         staleTime: 30000, // Consider data fresh for 30 seconds
         gcTime: 300000, // Keep in cache for 5 minutes
         refetchInterval: () => (isIdle() ? false : CHAT_POLL_INTERVAL_MS),
       },
     );
 
-    const messages = data?.messages;
+    // The first page is the newest one, and each page runs oldest to newest.
+    const messages = useMemo(
+      () => data && [...data.pages].reverse().flatMap((page) => page.messages),
+      [data],
+    );
+    const canModerate = data?.pages[0]?.canModerate;
 
     // Create message mutation
     const createMessage = trpc.messages.send.useMutation({
@@ -86,6 +97,19 @@ const ChatRoom = memo<ChatRoomProps>(
     // Auto-scroll when the newest entry changes. Keyed on its id rather than the
     // list, so deleting an older message does not throw the reader to the bottom.
     useAutoScroll(transcriptRef, [messages?.at(-1)?.id]);
+    useKeepScrollPosition(transcriptRef, messages?.[0]?.id);
+
+    const handleShowOlder = async (event: React.MouseEvent<HTMLButtonElement>) => {
+      const button = event.currentTarget;
+      const result = await fetchOlder();
+      // With nothing older left the button goes, and must not take the focus along.
+      const active = document.activeElement;
+      const transcript = transcriptRef.current;
+      if (result.hasNextPage || !transcript || (active !== button && active !== document.body))
+        return;
+      transcript.tabIndex = -1;
+      transcript.focus({ preventScroll: true });
+    };
 
     const handleSubmit = useCallback(
       async (e: React.FormEvent) => {
@@ -117,12 +141,15 @@ const ChatRoom = memo<ChatRoomProps>(
       );
     }
 
-    // Error state
-    if (messagesError) {
+    // Error state. Once there is a transcript, a missed refresh keeps showing it.
+    if (!messages) {
       return (
         <div className={styles.container}>
-          <div className={styles.errorState}>
-            <p>Failed to load messages. Please try again.</p>
+          <div className={styles.errorState} role="alert">
+            <p>The messages could not be loaded.</p>
+            <Button variant="metallic" loading={messagesFetching} onClick={() => refetchMessages()}>
+              Try again
+            </Button>
           </div>
         </div>
       );
@@ -142,16 +169,25 @@ const ChatRoom = memo<ChatRoomProps>(
           aria-label="Messages"
           data-transcript
         >
-          {messages && messages.length > 0 ? (
-            messages.map((msg) => (
+          {hasOlder && (
+            <div className={styles.older}>
+              <Button variant="metallic" size="sm" loading={loadingOlder} onClick={handleShowOlder}>
+                Show older messages
+              </Button>
+              {olderFailed && !loadingOlder && <p role="alert">Those could not be loaded.</p>}
+            </div>
+          )}
+          {messages.length > 0 ? (
+            messages.map((msg, index) => (
               <MessageItem
                 key={msg.id}
+                continued={messages[index - 1]?.author.id === msg.author.id}
                 id={msg.id}
                 roomSlug={roomSlug}
                 canDelete={
                   user && msg.author.id === user.id
                     ? 'own'
-                    : user && data?.canModerate
+                    : user && canModerate
                       ? 'moderate'
                       : undefined
                 }

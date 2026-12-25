@@ -467,7 +467,7 @@
   /* Chat room */
   --chat-transcript-min-height: 12rem;
   --chat-avatar-size: 40px;
-  --chat-input-min-height: 80px;
+  --chat-input-min-height: 3rem;
 }
 
 :root[data-motion='reduced'] {
