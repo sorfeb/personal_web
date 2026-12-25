@@ -30,6 +30,17 @@
   color: var(--color-error);
 }
 
+/* Over the skin that stays until the next one is here. */
+.status {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-sticky);
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
 /*
  * Spotify embed sits inside the headspace skin's visualizer rectangle.
  * Coordinates pulled from headspace.wms: <head> subview at (261, 0) +

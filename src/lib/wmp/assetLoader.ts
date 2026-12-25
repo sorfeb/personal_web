@@ -4,6 +4,7 @@
  */
 
 import type { SkinAssets, SkinDefinition, SkinElement, ImageInfo } from '@/types/wmp';
+import type { SkinFiles } from './skinSource';
 
 /**
  * The colour WMP skins use for "punch this out" when they say nothing else.
@@ -12,8 +13,22 @@ import type { SkinAssets, SkinDefinition, SkinElement, ImageInfo } from '@/types
  */
 const DEFAULT_COLOR_KEY = '#FF00FF';
 
-/** Formats that carry their own alpha, so blanket colour-keying would be wrong. */
-const ALPHA_CAPABLE = /\.(png|gif)$/i;
+/** Drawing one on a canvas keeps only its first frame, and it has transparency of its own. */
+const ANIMATED = /\.gif$/i;
+
+/** The key is whatever colour the top left pixel has. */
+const CORNER_KEY = 'AUTO';
+
+/** The names skins use instead of a hex code. */
+const NAMED_COLORS: Partial<Record<string, string>> = {
+  BLACK: '#000000',
+  BLUE: '#0000FF',
+  FUCHSIA: '#FF00FF',
+  GREEN: '#008000',
+  MAGENTA: '#FF00FF',
+  RED: '#FF0000',
+  WHITE: '#FFFFFF',
+};
 
 /** Paints one colour key instead of leaving it clear. */
 interface Backdrop {
@@ -23,12 +38,12 @@ interface Backdrop {
 
 /**
  * Load all assets for a skin
- * @param skinPath - Base path to the skin folder (e.g., "/assets/skins/headspace")
+ * @param urlOf - Where each file of the skin can be read from
  * @param skinDef - Parsed skin definition
  * @returns Loaded assets with images and mappings
  */
 export async function loadSkinAssets(
-  skinPath: string,
+  urlOf: SkinFiles['urlOf'],
   skinDef: SkinDefinition,
 ): Promise<SkinAssets> {
   const images = new Map<string, ImageInfo>();
@@ -47,8 +62,7 @@ export async function loadSkinAssets(
   const imagePromises = Array.from(imageKeys).map(async ([filename, declared]) => {
     try {
       const imageInfo = await loadImage(
-        skinPath,
-        filename,
+        urlOf(filename),
         colorKeysFor(filename, declared),
         backdrops.get(filename),
       );
@@ -61,7 +75,7 @@ export async function loadSkinAssets(
   // Load all mapping images
   const mappingPromises = Array.from(mappingFiles).map(async (filename) => {
     try {
-      const imageData = await loadMappingImage(skinPath, filename);
+      const imageData = await loadMappingImage(urlOf(filename));
       mappings.set(filename, imageData);
     } catch (error) {
       console.warn(`Failed to load mapping image ${filename}:`, error);
@@ -74,20 +88,15 @@ export async function loadSkinAssets(
 }
 
 /**
- * Decide which colours to punch out of an image.
+ * Decide which colours to punch out of an image: the ones declared for it, and
+ * magenta, which skins of every format leave undeclared.
  *
- * Declared `transparencyColor` / `clippingColor` values win. With none
- * declared, an alpha-capable format is left alone and a BMP falls back to the
- * magenta convention.
- *
- * The previous implementation keyed magenta *and* pure red out of every image
- * unconditionally. That matched headspace, whose `clippingColor="#FF0000"`
- * subview wants exactly that, but it would punch holes in any skin whose art
- * legitimately contains red (Halloween's PNGs, for one).
+ * Pure red is not one of the defaults. headspace declares it as a
+ * `clippingColor`, but other skins have red in their art.
  */
 function colorKeysFor(filename: string, declared: Set<string>): string[] {
-  if (declared.size > 0) return Array.from(declared);
-  return ALPHA_CAPABLE.test(filename) ? [] : [DEFAULT_COLOR_KEY];
+  if (declared.size === 0 && ANIMATED.test(filename)) return [];
+  return [...new Set([...declared, DEFAULT_COLOR_KEY])];
 }
 
 /**
@@ -156,21 +165,16 @@ function collectImageFiles(
 /**
  * Load a single image and return image info with dimensions.
  *
- * @param skinPath - Base path to skin folder
- * @param filename - Image filename
  * @param colorKeys - Hex colours to punch to alpha 0. Empty leaves the image
  *   untouched, which is what alpha-carrying formats want.
  * @param backdrop - A key to paint over rather than punch out
  * @returns Object with URL and dimensions
  */
 export async function loadImage(
-  skinPath: string,
-  filename: string,
+  url: string,
   colorKeys: string[] = [DEFAULT_COLOR_KEY],
   backdrop?: Backdrop,
 ): Promise<{ url: string; width: number; height: number }> {
-  const fullPath = `${skinPath}/${filename}`;
-
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous'; // Enable CORS for canvas processing
@@ -181,7 +185,7 @@ export async function loadImage(
       // Nothing to punch out: hand back the original URL and skip the canvas
       // round-trip entirely, which also keeps the image out of a data: URI.
       if (colorKeys.length === 0) {
-        resolve({ url: fullPath, ...natural });
+        resolve({ url, ...natural });
         return;
       }
 
@@ -192,7 +196,7 @@ export async function loadImage(
 
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve({ url: fullPath, ...natural });
+          resolve({ url, ...natural });
           return;
         }
 
@@ -202,7 +206,7 @@ export async function loadImage(
         const data = imageData.data;
 
         const targets = colorKeys.flatMap((key) => {
-          const rgb = hexToRgb(key);
+          const rgb = key === CORNER_KEY ? { r: data[0], g: data[1], b: data[2] } : hexToRgb(key);
           const fill = backdrop?.key === key ? hexToRgb(backdrop.color) : null;
           return rgb ? [{ ...rgb, fill }] : [];
         });
@@ -233,29 +237,25 @@ export async function loadImage(
 
         resolve({ url: canvas.toDataURL('image/png'), ...natural });
       } catch (error) {
-        console.warn(`Failed to process transparency for ${filename}:`, error);
-        resolve({ url: fullPath, ...natural });
+        console.warn(`Failed to process transparency for ${url}:`, error);
+        resolve({ url, ...natural });
       }
     };
 
     img.onerror = () => {
-      console.warn(`Failed to load image: ${fullPath}`);
-      resolve({ url: fullPath, width: 0, height: 0 });
+      console.warn(`Failed to load image: ${url}`);
+      resolve({ url, width: 0, height: 0 });
     };
 
-    img.src = fullPath;
+    img.src = url;
   });
 }
 
 /**
  * Load a mapping image and extract pixel data for region detection
- * @param skinPath - Base path to skin folder
- * @param filename - Mapping image filename
  * @returns ImageData with pixel information
  */
-export async function loadMappingImage(skinPath: string, filename: string): Promise<ImageData> {
-  const fullPath = `${skinPath}/${filename}`;
-
+export async function loadMappingImage(url: string): Promise<ImageData> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous'; // Enable CORS if needed
@@ -285,28 +285,24 @@ export async function loadMappingImage(skinPath: string, filename: string): Prom
     };
 
     img.onerror = () => {
-      reject(new Error(`Failed to load mapping image: ${fullPath}`));
+      reject(new Error(`Failed to load mapping image: ${url}`));
     };
 
-    img.src = fullPath;
+    img.src = url;
   });
 }
 
 /**
- * Convert hex color to RGB
- * @param hex - Hex color string (e.g., "#FF00FF" or "FF00FF")
+ * Convert a skin's colour to RGB
+ * @param hex - "#FF00FF", "FF00FF" or a name
  * @returns RGB object or null if invalid
  */
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  // Remove # if present
-  const cleanHex = hex.replace(/^#/, '');
+  const cleanHex = (NAMED_COLORS[hex.toUpperCase()] ?? hex).replace(/^#/, '');
 
-  // Parse hex values
+  // `none`, for one. parseInt would read the hex digits a word starts with.
+  if (!/^[0-9a-f]{6}$/i.test(cleanHex)) return null;
   const bigint = parseInt(cleanHex, 16);
-
-  if (isNaN(bigint)) {
-    return null;
-  }
 
   return {
     r: (bigint >> 16) & 255,

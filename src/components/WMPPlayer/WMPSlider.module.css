@@ -23,6 +23,7 @@
   appearance: none;
   opacity: 0;
   cursor: pointer;
+  pointer-events: auto;
 
   /* A finger on it moves the slider and nothing else. */
   touch-action: none;

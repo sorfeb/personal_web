@@ -55,7 +55,13 @@ interface WMPSubviewProps {
   playerModel: Record<string, unknown>;
   onSeek: (time: number) => void;
   onVolumeChange: (volume: number) => void;
+  /** The parent's picture, when this one is to be cut to its outline. */
+  stencil?: string;
 }
+
+/** A JPEG has no clear pixels, so skins lay one over a picture that does. */
+const needsStencil = (child: SkinElement) =>
+  Boolean(child.colors?.clippingColor) && /\.jpe?g$/i.test(child.images?.default ?? '');
 
 export function WMPSubview({
   element,
@@ -66,16 +72,14 @@ export function WMPSubview({
   playerModel,
   onSeek,
   onVolumeChange,
+  stencil,
 }: WMPSubviewProps) {
-  /*
-   * Only live bindings hide an element here. A literal `visible="false"` on a
-   * nested element is a starting value that skin scripts flip (the drawers'
-   * close buttons); we run no scripts, so honouring it would lose them.
-   */
   const isHidden = evaluateModelCondition(element.visible, playerModel) === false;
   const isButton =
     element.type === 'button' || element.type === 'buttongroup' || element.type === 'pausebutton';
   if (isHidden && !isButton) return null;
+  // The drawers' parts start hidden too, but those we do slide out.
+  if (element.startsHidden && !(element.id && element.id in INSIDE_DRAWER)) return null;
 
   /*
    * `resolved` is filled by `resolveLayout` after assets load, and carries
@@ -113,6 +117,7 @@ export function WMPSubview({
         left={left}
         top={top}
         isHidden={isHidden}
+        stencil={stencil}
       />
     );
   }
@@ -184,9 +189,11 @@ export function WMPSubview({
         width: element.dimensions?.width ?? backgroundImageInfo?.width,
         height: element.dimensions?.height ?? backgroundImageInfo?.height,
         zIndex: element.position.zIndex,
+        opacity: element.alphaBlend === undefined ? undefined : element.alphaBlend / 255,
         backgroundImage: backgroundImageInfo ? `url(${backgroundImageInfo.url})` : undefined,
-        backgroundRepeat: 'no-repeat',
-        backgroundSize: 'contain',
+        backgroundRepeat: element.backgroundTiled ? 'repeat' : 'no-repeat',
+        // A window of its own: digits, for one, are a long strip seen through a small one.
+        overflow: element.dimensions?.width && element.dimensions.height ? 'hidden' : undefined,
         // A clipped subview's fill follows its outline, so assetLoader paints it.
         backgroundColor: element.colors?.clippingColor
           ? undefined
@@ -206,6 +213,7 @@ export function WMPSubview({
             playerModel={playerModel}
             onSeek={onSeek}
             onVolumeChange={onVolumeChange}
+            stencil={needsStencil(child) ? backgroundImageInfo?.url : undefined}
           />
         );
 

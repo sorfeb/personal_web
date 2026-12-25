@@ -40,10 +40,16 @@ const REPORTED = {
     'https://avatars.githubusercontent.com',
     'https://img.shields.io',
     'https://leetcard.jacoblin.cool',
+    // Previews in the player's skin gallery.
+    'https://archive.org',
   ],
   'font-src': ["'self'", 'data:'],
   'media-src': ["'self'", 'blob:'],
-  'connect-src': ["'self'"],
+  'connect-src': [
+    "'self'",
+    // The media player's skins.
+    'https://archive.org',
+  ],
   'worker-src': ["'self'", 'blob:'],
   'frame-src': ["'self'", 'https://open.spotify.com', 'https://www.youtube.com'],
 };

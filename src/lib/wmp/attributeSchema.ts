@@ -7,7 +7,7 @@
  * supporting a new attribute is a row rather than a code path.
  */
 
-import type { SkinElementType, SliderRole } from '@/types/wmp';
+import type { SkinCommand, SkinElementType, SliderRole } from '@/types/wmp';
 
 /**
  * WMS tag -> our element type, plus an optional role.
@@ -20,6 +20,8 @@ import type { SkinElementType, SliderRole } from '@/types/wmp';
 export interface ElementTagSpec {
   type: SkinElementType;
   role?: SliderRole;
+  /** What pressing it does, when the tag alone says so. */
+  command?: SkinCommand;
   /**
    * Binding a tag implies by its own name. `<currentPositionText>` displays
    * the playback position without declaring a `value`, so the tag itself is
@@ -41,12 +43,21 @@ export const ELEMENT_TAGS: Record<string, ElementTagSpec> = {
   returnbutton: { type: 'button' },
   shufflebutton: { type: 'button' },
 
-  playelement: { type: 'playelement' },
-  pausebutton: { type: 'pausebutton' },
-  pauseelement: { type: 'pausebutton' },
-  stopelement: { type: 'stopelement' },
-  nextelement: { type: 'nextelement' },
-  prevelement: { type: 'prevelement' },
+  playelement: { type: 'playelement', command: 'playelement' },
+  pausebutton: { type: 'pausebutton', command: 'pausebutton' },
+  pauseelement: { type: 'pausebutton', command: 'pausebutton' },
+  stopelement: { type: 'stopelement', command: 'stopelement' },
+  nextelement: { type: 'nextelement', command: 'nextelement' },
+  prevelement: { type: 'prevelement', command: 'prevelement' },
+
+  // The same controls standing alone rather than as part of a <buttongroup>.
+  playbutton: { type: 'button', command: 'playelement' },
+  stopbutton: { type: 'button', command: 'stopelement' },
+  nextbutton: { type: 'button', command: 'nextelement' },
+  prevbutton: { type: 'button', command: 'prevelement' },
+  mutebutton: { type: 'button', command: 'mute' },
+  minimizebutton: { type: 'button', command: 'minimize' },
+  closebutton: { type: 'button', command: 'close' },
 
   // Scrub transport. Rendered, but inert until scripts run: their behaviour
   // lives in onClick handlers rather than in the tag semantics.
@@ -110,6 +121,8 @@ export const ATTRIBUTE_SCHEMA: Record<string, AttributeSpec | AttributeSpec[]> =
   left: { target: 'position.left', coerce: 'position' },
   top: { target: 'position.top', coerce: 'position' },
   zindex: { target: 'position.zIndex', coerce: 'int' },
+  backgroundtiled: { target: 'backgroundTiled', coerce: 'boolean' },
+  alphablend: { target: 'alphaBlend', coerce: 'int' },
   width: { target: 'dimensions.width', coerce: 'int' },
   height: { target: 'dimensions.height', coerce: 'int' },
 

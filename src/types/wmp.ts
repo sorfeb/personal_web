@@ -5,8 +5,8 @@
 export interface SkinDefinition {
   theme: SkinTheme;
   /**
-   * The view the player renders. Always `views[0]`, kept as its own field
-   * because every consumer wants the main view and nothing else.
+   * The view the player renders: the first that can start playback. Many skins
+   * open a preview or an upgrade notice before the real window.
    */
   view: SkinView;
   /**
@@ -40,6 +40,19 @@ export interface SkinView {
  * from the element's `wmpprop:` binding when it is a plain `<slider>`.
  */
 export type SliderRole = 'seek' | 'volume' | 'balance' | 'eq' | 'unknown';
+
+/** What a skin's button can do here. The transport names are WMS tags. */
+export type SkinCommand =
+  | 'playelement'
+  | 'pausebutton'
+  | 'playpause'
+  | 'stopelement'
+  | 'nextelement'
+  | 'prevelement'
+  | 'mute'
+  | 'minimize'
+  | 'close'
+  | 'returnToMediaCenter';
 
 export type SkinElementType =
   | 'button'
@@ -89,6 +102,13 @@ export interface SkinElement {
     clippingColor?: string;
   };
   onClick?: string; // WMP script expression
+  /** What pressing it does, from its tag or from `onClick`. */
+  command?: SkinCommand;
+  backgroundTiled?: boolean;
+  /** Opacity, 0-255. */
+  alphaBlend?: number;
+  /** Hidden until a script shows it, and we run none. Set by the parser. */
+  startsHidden?: boolean;
   toolTip?: string;
   visible?: boolean | string; // Can be "wmpenabled:..." expression
   enabled?: boolean | string; // Can be "wmpenabled:..." expression

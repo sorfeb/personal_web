@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { ClickableRegion, SkinAssets, SkinDefinition, SkinElement, Track } from '@/types/wmp';
-import { findElementById, loadSkin } from '@/lib/wmp/skinParser';
+import { findElementById, parseSkinManifest } from '@/lib/wmp/skinParser';
 import { loadSkinAssets } from '@/lib/wmp/assetLoader';
 import { resolveLayout } from '@/lib/wmp/layout';
 import {
@@ -15,8 +15,10 @@ import {
   REGION_HANDLER_KEYS,
   type RegionHandlerKey,
 } from '@/lib/wmp/regionMapper';
-import { manifestUrlFor, skinPathFor, type SkinManifest } from '@/lib/wmp/skinRegistry';
+import { DEFAULT_SKIN, type SkinManifest } from '@/lib/wmp/skinRegistry';
+import { openSkin } from '@/lib/wmp/skinSource';
 import { useWMPPlayer } from '@/hooks/useWMPPlayer';
+import { useMountEffect } from '@/hooks';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useAchievements } from '@/hooks/useAchievements';
 import { useNavigationSound } from '@/hooks/useNavigationSound';
@@ -30,6 +32,15 @@ import styles from './WMPPlayer.module.css';
 /** Which way a drawer slides out of the head. */
 export type DrawerSide = 'left' | 'right';
 
+/** A skin ready to be drawn. */
+interface LoadedSkin {
+  skin: SkinManifest;
+  definition: SkinDefinition;
+  assets: SkinAssets;
+  clickRegions: Map<SkinElement, ClickableRegion[]>;
+  close: () => void;
+}
+
 interface WMPPlayerProps {
   /** Which installed skin to render. See `src/lib/wmp/skinRegistry.ts`. */
   skin: SkinManifest;
@@ -38,7 +49,7 @@ interface WMPPlayerProps {
   onClose?: () => void; // Callback when close button is clicked
   onMinimize?: () => void; // Callback when minimize button is clicked
   /** The skin's controls are on screen. */
-  onReady?: () => void;
+  onReady?: (skin: SkinManifest) => void;
   /** A drawer opened on this side, or closed. */
   onDrawerChange?: (side: DrawerSide | null) => void;
 }
@@ -53,73 +64,87 @@ export function WMPPlayer({
   onDrawerChange,
 }: WMPPlayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [skinDef, setSkinDef] = useState<SkinDefinition | null>(null);
-  const [assets, setAssets] = useState<SkinAssets | null>(null);
-  const [clickRegions, setClickRegions] = useState<Map<SkinElement, ClickableRegion[]>>(new Map());
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<LoadedSkin | null>(null);
+  const loadedRef = useRef<LoadedSkin | null>(null);
+  /** What is happening to the skin that was picked, while it is not on screen. */
+  const [note, setNote] = useState<{ text: string; isError: boolean } | null>(null);
+  const skinDef = loaded?.definition ?? null;
 
   const { playSound } = useAudioManager();
   const { unlock } = useAchievements();
   const { navigateWithSound } = useNavigationSound();
   const player = useWMPPlayer();
 
-  // effect:audited — multi-step async skin load (manifest parse + asset preload
-  // + layout resolve + region parse). Converting to useQuery would require
-  // decoupling the click-handler map from the skin-load pipeline; deferred.
+  /*
+   * Regions live for the skin's lifetime, but they are parsed once per skin, so
+   * their handlers read the current handler map through a ref at click time
+   * instead of baking in that render's closures.
+   */
+  const open = async (wanted: SkinManifest): Promise<LoadedSkin> => {
+    const files = await openSkin(wanted);
+    const definition = parseSkinManifest(files.manifest);
+    // Assets first: resolving `jscript:x.width` arithmetic needs the natural
+    // dimensions of the bitmaps those elements draw.
+    const assets = await loadSkinAssets(files.urlOf, definition);
+    resolveLayout(definition, assets);
+    const liveHandlers = new Map<string, () => void>(
+      REGION_HANDLER_KEYS.map((key) => [key, () => clickHandlersRef.current[key]()]),
+    );
+    const clickRegions = parseAllButtonGroups(
+      definition.view.elements,
+      assets.mappings,
+      liveHandlers,
+    );
+    return { skin: wanted, definition, assets, clickRegions, close: files.close };
+  };
+
+  const show = (next: LoadedSkin) => {
+    loadedRef.current?.close();
+    loadedRef.current = next;
+    setLoaded(next);
+  };
+
+  // effect:audited — multi-step async skin load (download + manifest parse +
+  // asset preload + layout resolve + region parse). The skin on screen stays, and
+  // stays usable, until the next one is ready: an archived one can take a while.
   //
   // Depending on the whole `skin` object is safe because the registry hands
-  // back a stable reference per id (see `getSkin`), so this re-runs when the
-  // selected skin actually changes rather than on every render.
+  // back a stable reference per skin, so this re-runs when the selected skin
+  // actually changes rather than on every render.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     let cancelled = false;
 
-    async function loadSkinData() {
+    /** Whether it is on screen now. Another may have been picked on the way. */
+    const load = async (wanted: SkinManifest) => {
+      const next = await open(wanted);
+      if (cancelled) next.close();
+      else show(next);
+    };
+
+    const loadSkinData = async () => {
+      if (loadedRef.current?.skin === skin) return setNote(null);
+      setNote({
+        text: 'item' in skin ? `Getting ${skin.label} from the Internet Archive` : 'Loading skin',
+        isError: false,
+      });
       try {
-        setIsLoading(true);
-        setError(null);
-
-        const skinPath = skinPathFor(skin);
-
-        // Parse the manifest named by the registry. Manifest filenames do not
-        // follow from the folder name: 9SeriesDefault ships Corona.wms.
-        const definition = await loadSkin(manifestUrlFor(skin));
-
-        // Assets first: resolving `jscript:x.width` arithmetic needs the
-        // natural dimensions of the bitmaps those elements draw.
-        const skinAssets = await loadSkinAssets(skinPath, definition);
-        resolveLayout(definition, skinAssets);
-
-        /*
-         * Regions live for the skin's lifetime, but this effect runs once per
-         * skin — so region handlers read the current handler map through a
-         * ref at click time instead of baking in this render's closures.
-         */
-        const liveHandlers = new Map<string, () => void>(
-          REGION_HANDLER_KEYS.map((key) => [key, () => clickHandlersRef.current[key]()]),
-        );
-
-        // Parse buttongroups to create clickable regions
-        const regions = parseAllButtonGroups(
-          definition.view.elements,
-          skinAssets.mappings,
-          liveHandlers,
-        );
-
-        // A skin switch mid-load must not paint the losing skin's tree.
-        if (cancelled) return;
-
-        setSkinDef(definition);
-        setAssets(skinAssets);
-        setClickRegions(regions);
-        setIsLoading(false);
+        await load(skin);
+        if (!cancelled) setNote(null);
       } catch (err) {
+        console.warn(`Failed to load the ${skin.label} skin:`, err);
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : 'Failed to load skin');
-        setIsLoading(false);
+        setNote({
+          text:
+            'item' in skin
+              ? `The Internet Archive did not send ${skin.label}`
+              : 'Failed to load skin',
+          isError: true,
+        });
+        // A remembered skin that is out of reach must not take the player with it.
+        if (!loadedRef.current && skin !== DEFAULT_SKIN) await load(DEFAULT_SKIN).catch(() => {});
       }
-    }
+    };
 
     void loadSkinData();
 
@@ -128,12 +153,14 @@ export function WMPPlayer({
     };
   }, [skin]);
 
+  useMountEffect(() => () => loadedRef.current?.close());
+
   // effect:audited — the skin arrives after the player opens, so no event handler
   // can tell the window that there is a Play button to focus now.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (skinDef) onReady?.();
-  }, [skinDef]);
+    if (loaded) onReady?.(loaded.skin);
+  }, [loaded]);
 
   // effect:audited — headspace draws Pause over Play, so whichever was pressed
   // disappears under the focus. A track that ends does the same with no press.
@@ -177,6 +204,10 @@ export function WMPPlayer({
         if (!player.state.isPlaying) player.play();
       }),
       pausebutton: withClick(player.pause),
+      playpause: withClick(() => {
+        if (player.state.isPlaying) player.pause();
+        else player.play();
+      }),
       stopelement: withClick(() => {
         // Stopping rewinds, and YouTube starts a track that has not played yet
         // when it is told to seek.
@@ -184,8 +215,10 @@ export function WMPPlayer({
       }),
       nextelement: withClick(player.next),
       prevelement: withClick(player.prev),
+      mute: withClick(player.toggleMute),
       minimize: withClick(onMinimize),
       close: withClick(onClose),
+      returnToMediaCenter: () => navigateWithSound('/music', 'navigation'),
     };
   };
 
@@ -223,10 +256,10 @@ export function WMPPlayer({
 
   /*
    * Buttons outside any buttongroup, passed live to WMPCanvas each render.
-   * WMPButton looks them up by element.id, then element.type.
+   * WMPButton looks them up by element.id, then by what the element does.
    */
   const topLevelControls = new Map<string, SkinControl>([
-    ['pausebutton', { onPress: clickHandlers.pausebutton }],
+    ...REGION_HANDLER_KEYS.map((key) => [key, { onPress: clickHandlers[key] }] as const),
     ['bPl', playlistToggle],
     ['bPlHandle', playlistToggle],
     ['bEq', volumeToggle],
@@ -252,7 +285,6 @@ export function WMPPlayer({
         },
       },
     ],
-    ['returnToMediaCenter', { onPress: () => navigateWithSound('/music', 'navigation') }],
   ]);
 
   /*
@@ -265,35 +297,32 @@ export function WMPPlayer({
     [skinDef],
   );
 
-  const shellSize = { width: skin.width, height: skin.height };
+  const status = note && (
+    <div className={note.isError ? styles.error : styles.loading} role="status">
+      {note.text}
+    </div>
+  );
 
-  if (isLoading) {
+  if (!loaded) {
     return (
-      <div className={styles.playerShell} style={shellSize}>
-        <div className={styles.loading}>Loading skin</div>
+      <div className={styles.playerShell} style={{ width: skin.width, height: skin.height }}>
+        {status}
       </div>
     );
   }
-
-  if (error || !skinDef || !assets) {
-    return (
-      <div className={styles.playerShell} style={shellSize}>
-        <div className={styles.error}>{error || 'Failed to load skin'}</div>
-      </div>
-    );
-  }
+  const { definition, assets, clickRegions } = loaded;
 
   return (
     <div
       ref={rootRef}
       className={styles.playerContainer}
       style={{
-        width: skinDef.view.width,
-        height: skinDef.view.height,
+        width: definition.view.width,
+        height: definition.view.height,
       }}
     >
       <WMPCanvas
-        skinDef={skinDef}
+        skinDef={definition}
         assets={assets}
         clickRegions={clickRegions}
         topLevelControls={topLevelControls}
@@ -334,7 +363,7 @@ export function WMPPlayer({
         </div>
       )}
 
-      {/* Hidden audio element managed by useWMPPlayer for `source: 'audio'` tracks. */}
+      {status && <div className={styles.status}>{status}</div>}
     </div>
   );
 }
