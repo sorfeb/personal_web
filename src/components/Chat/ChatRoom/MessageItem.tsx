@@ -11,6 +11,8 @@ import styles from './ChatRoom.module.css';
 interface MessageDisplayProps {
   id: string;
   roomSlug: string;
+  /** Same author as the message above, so the picture and name are not repeated. */
+  continued: boolean;
   /** Why the viewer may delete this message; absent when they may not. */
   canDelete?: 'own' | 'moderate';
   text: string;
@@ -30,21 +32,20 @@ interface MessageDisplayProps {
  *
  * Features:
  * - Author avatar with fallback initials
- * - Formatted timestamp
+ * - Consecutive messages from one author read as one block
+ * - Full date, year included: a quiet room spans years
  * - Responsive layout
  * - Optimized performance
  */
 const MessageItem = memo<MessageDisplayProps>((props) => {
-  const { id, roomSlug, canDelete, text, createdAt, author } = props;
+  const { id, roomSlug, continued, canDelete, text, createdAt, author } = props;
   const textId = useId();
 
   // Memoized formatted time to prevent recalculation
   const formattedTime = useMemo(() => {
     return new Intl.DateTimeFormat('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      day: 'numeric',
-      month: 'short',
+      dateStyle: 'medium',
+      timeStyle: 'short',
     }).format(createdAt);
   }, [createdAt]);
 
@@ -59,40 +60,46 @@ const MessageItem = memo<MessageDisplayProps>((props) => {
       .slice(0, 2);
   }, [author.name]);
 
+  const name = author.name || 'Anonymous';
+
   return (
-    <div className={styles.messageItem} data-message>
-      <div className={styles.messageAvatar}>
-        {author.image ? (
-          <Image
-            src={author.image}
-            alt={author.name || 'User'}
-            className={styles.avatarImage}
-            width={40}
-            height={40}
-            // OAuth avatar hosts are not in `images.remotePatterns`, so the
-            // optimizer would refuse them.
-            unoptimized
-          />
-        ) : (
-          <span>{authorInitials}</span>
-        )}
-      </div>
+    <div className={styles.messageItem} data-message data-continued={continued || undefined}>
+      {!continued && (
+        <div className={styles.messageAvatar}>
+          {author.image ? (
+            <Image
+              src={author.image}
+              alt=""
+              className={styles.avatarImage}
+              width={40}
+              height={40}
+              // OAuth avatar hosts are not in `images.remotePatterns`, so the
+              // optimizer would refuse them.
+              unoptimized
+            />
+          ) : (
+            <span aria-hidden="true">{authorInitials}</span>
+          )}
+        </div>
+      )}
       <div className={styles.messageContent}>
-        <div className={styles.messageAuthor}>{author.name || 'Anonymous'}</div>
+        <div className={continued ? styles.srOnly : styles.messageAuthor}>{name}</div>
         <div id={textId} className={styles.messageText}>
           {text}
         </div>
-        <div className={styles.messageTime}>{formattedTime}</div>
-        {canDelete && (
-          <DeleteMessage
-            id={id}
-            roomSlug={roomSlug}
-            own={canDelete === 'own'}
-            authorName={author.name || 'Anonymous'}
-            describedBy={textId}
-          />
-        )}
       </div>
+      <time className={styles.messageTime} dateTime={createdAt.toISOString()}>
+        {formattedTime}
+      </time>
+      {canDelete && (
+        <DeleteMessage
+          id={id}
+          roomSlug={roomSlug}
+          own={canDelete === 'own'}
+          authorName={name}
+          describedBy={textId}
+        />
+      )}
     </div>
   );
 });

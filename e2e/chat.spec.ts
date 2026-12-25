@@ -10,6 +10,8 @@ import type { Page } from '@playwright/test';
 const PEOPLE = { ada: 'Ada Marsh', bo: 'Bo Tanaka', cy: 'Cy Okafor' };
 type Person = keyof typeof PEOPLE;
 
+const PAGE_SIZE = 50;
+
 const message = (id: string, author: Person, text: string) => ({
   id,
   text,
@@ -40,6 +42,7 @@ const openChat = async (
       message('m3', 'ada', 'Does the DOS page take a controller?'),
     ],
     deletes: [] as string[],
+    down: false,
   };
 
   await page.route('**/api/auth/**', (route) => {
@@ -71,7 +74,14 @@ const openChat = async (
   await page.route('**/api/trpc/**', async (route) => {
     const request = route.request();
     const procedures = new URL(request.url()).pathname.split('/').pop()!.split(',');
-    const inputs = request.method() === 'POST' ? request.postDataJSON() : {};
+    const inputs =
+      request.method() === 'POST'
+        ? request.postDataJSON()
+        : JSON.parse(new URL(request.url()).searchParams.get('input') ?? '{}');
+    if (room.down && procedures.includes('messages.listByRoom')) {
+      await route.fulfill({ status: 500, body: 'down' });
+      return;
+    }
 
     const answers = procedures.map((name, index) => {
       if (name === 'messages.deleteOwn' || name === 'messages.softDelete') {
@@ -90,8 +100,16 @@ const openChat = async (
         return { result: { data: { id, roomId: 'room' } } };
       }
 
+      // The newest page first, as the server does it.
+      const cursor = room.messages.findIndex((m) => m.id === inputs[index]?.cursor);
+      const upTo = room.messages.slice(0, cursor === -1 ? undefined : cursor);
+      const pageMessages = upTo.slice(-PAGE_SIZE);
       const data: Record<string, unknown> = {
-        'messages.listByRoom': { messages: room.messages, canModerate: Boolean(canModerate) },
+        'messages.listByRoom': {
+          messages: pageMessages,
+          canModerate: Boolean(canModerate),
+          nextCursor: upTo.length > PAGE_SIZE ? pageMessages[0].id : undefined,
+        },
         'rooms.list': [],
         'achievements.merge': { unlockedIds: [] },
       };
@@ -274,4 +292,63 @@ test('the heading, the newest message and the sign-in button share the first scr
     page.getByRole('button', { name: 'Sign in with GitHub' }),
   ])
     await expect(part).toBeInViewport({ ratio: 1 });
+});
+
+test('messages in a row share one name, and every date has its year', async ({ page }) => {
+  // Three from Bo on top of the usual Ada, Bo, Ada.
+  await openChat(page, { older: 3 });
+  const rows = page.locator('[data-message]');
+  await expect(rows).toHaveCount(6);
+  await expect(page.locator('[data-message][data-continued]')).toHaveCount(2);
+  await expect(rows.first()).toContainText('Bo Tanaka');
+  await expect(rows.first()).toContainText('Mar 14, 2026');
+  // Still there for a screen reader.
+  await expect(rows.nth(1)).toContainText('Bo Tanaka');
+});
+
+test('older messages arrive above without moving what is being read', async ({ page }) => {
+  const room = await openChat(page, { older: 60 });
+  const transcript = page.getByRole('region', { name: 'Messages' });
+  const showOlder = page.getByRole('button', { name: 'Show older messages' });
+  await expect(page.locator('[data-message]')).toHaveCount(PAGE_SIZE);
+  // Let the opening scroll to the newest message finish.
+  await page.waitForTimeout(1000);
+
+  await showOlder.focus();
+  await transcript.evaluate((element) => element.scrollTo({ top: 0, behavior: 'instant' }));
+  const firstShown = page.getByText('Older 13', { exact: true });
+  const before = (await firstShown.boundingBox())!.y;
+
+  room.down = true;
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Those could not be loaded.')).toBeVisible({ timeout: 20_000 });
+  await expect(firstShown).toBeVisible();
+  room.down = false;
+
+  await showOlder.click();
+  await expect(page.locator('[data-message]')).toHaveCount(63);
+  await expect(page.getByText('Older 0', { exact: true })).toBeAttached();
+  // The button's own row is gone, so allow for its height.
+  expect(Math.abs((await firstShown.boundingBox())!.y - before)).toBeLessThan(80);
+  await expect(showOlder).toHaveCount(0);
+  await expect(transcript).toBeFocused();
+});
+
+test('a failed load can be tried again, and a missed refresh keeps the transcript', async ({
+  page,
+}) => {
+  // React Query retries for several seconds before it gives up.
+  test.slow();
+  const room = await openChat(page);
+  room.down = true;
+  await page.waitForRequest(/messages\.listByRoom/, { timeout: 8000 });
+  await page.waitForTimeout(9000);
+  await expect(page.getByText('That startup sound is perfect.')).toBeVisible();
+
+  await page.reload();
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible({ timeout: 20_000 });
+  room.down = false;
+  await retry.click();
+  await expect(page.getByText('That startup sound is perfect.')).toBeVisible();
 });
