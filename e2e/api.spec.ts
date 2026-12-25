@@ -31,8 +31,8 @@ test('a batch has a size limit', async ({ request }) => {
 });
 
 test('a failure does not tell the visitor its cause', async ({ request }) => {
-  // The suite has no Spotify credentials, so this one always fails.
-  const response = await request.get('/api/trpc/spotify.getPlaylists');
+  // The suite has no database, so this one always fails.
+  const response = await request.get('/api/trpc/rooms.list');
   expect(response.status()).toBe(500);
   expect((await response.json()).error.message).toBe(
     'Something went wrong. Please try again later.',
