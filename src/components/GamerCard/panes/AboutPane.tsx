@@ -2,7 +2,7 @@
 
 import React, { memo } from 'react';
 import Link from 'next/link';
-import { ScrollText, Sparkles } from 'lucide-react';
+import { ScrollText, Sparkles } from '@/prototype-icons';
 import {
   CARD_COLOPHON,
   CARD_GEAR,

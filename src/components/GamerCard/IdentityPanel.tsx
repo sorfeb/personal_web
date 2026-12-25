@@ -2,7 +2,7 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { Contact } from 'lucide-react';
+import { Contact } from '@/prototype-icons';
 import { identity, stats } from '../../data/card';
 import styles from './IdentityPanel.module.css';
 

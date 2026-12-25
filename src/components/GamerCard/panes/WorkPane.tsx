@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo } from 'react';
-import { FolderGit2 } from 'lucide-react';
+import { FolderGit2 } from '@/prototype-icons';
 import { projects } from '../../../data/card';
 import styles from './panes.module.css';
 

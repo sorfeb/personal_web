@@ -2,7 +2,7 @@
 
 import React, { memo, useCallback, useImperativeHandle, forwardRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronUp, ChevronDown } from 'lucide-react';
+import { ChevronUp, ChevronDown } from '@/prototype-icons';
 import { LayerCarousel, CarouselItem, LivePreview } from './components';
 import { useThemePreviewState } from './hooks/useThemePreviewState';
 import { useAudioManager } from '../../../../../hooks/useAudioManager';

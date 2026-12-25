@@ -1,0 +1,68 @@
+/* PROTOTYPE, throwaway. */
+.icon {
+  --pi-hi: #fff;
+  --pi-mid: #d3d8dd;
+  --pi-low: #aeb6be;
+  --pi-end: #d9dee2;
+  --pi-edge: #5f6a74;
+  --pi-ink: #3b464f;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon > * {
+  display: none;
+}
+
+:global(html[data-icons='xbox']) .icon > [data-style='xbox'],
+:global(html[data-icons='wiiu']) .icon > [data-style='wiiu'],
+:global(html[data-icons='xp']) .icon > [data-style='xp'],
+:global(html[data-icons='lucide']) .icon > [data-style='lucide'] {
+  display: flex;
+}
+
+.icon > [data-style='xbox'] {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 50%));
+}
+
+.icon > [data-style='wiiu'] {
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 40%));
+}
+
+.icon > [data-style='xp'] {
+  filter: drop-shadow(1px 1.5px 1px rgb(0 0 0 / 45%));
+}
+
+.bar {
+  position: fixed;
+  z-index: 99999;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  transform: translateX(-50%);
+  background: #ffe600;
+  border-radius: 99px;
+}
+
+.bar button {
+  padding: 8px 14px;
+  font-size: 14px;
+  color: #000;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 99px;
+}
+
+:global(html[data-icons='xbox']) .bar [value='xbox'],
+:global(html[data-icons='wiiu']) .bar [value='wiiu'],
+:global(html[data-icons='xp']) .bar [value='xp'],
+:global(html[data-icons='lucide']) .bar [value='lucide'] {
+  color: #ffe600;
+  background: #000;
+}

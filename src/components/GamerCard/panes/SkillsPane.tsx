@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo } from 'react';
-import { Award, GraduationCap, Wrench } from 'lucide-react';
+import { Award, GraduationCap, Wrench } from '@/prototype-icons';
 import { credentials, education, skillGroups } from '../../../data/card';
 import styles from './panes.module.css';
 

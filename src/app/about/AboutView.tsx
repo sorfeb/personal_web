@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Info, Settings, Flag } from 'lucide-react';
+import { Info, Settings, Flag } from '@/prototype-icons';
 import PageLayout from '@/components/PageLayout/PageLayout';
 import Tabs, { type TabItem, type TabsHandle } from '@/components/ui/Tabs';
 import { PAGE_SCOPE_ID } from '@/constants/pageNavigation';

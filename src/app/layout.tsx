@@ -20,6 +20,8 @@ import WMPPlayerHost from '../components/WMPPlayer/WMPPlayerHost';
 import GamepadDebugOverlay from '../components/GamepadDebugOverlay/GamepadDebugOverlay';
 import { getDefaultBackground } from '../data/backgrounds';
 import { MOTION_SCRIPT } from '../lib/motion';
+import IconSwitcher from '../prototype-icons/Switcher';
+import { ICON_SCRIPT } from '../prototype-icons/script';
 import './globals.css';
 
 const siteUrl = 'https://www.sorosfebria.co';
@@ -71,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ICON_SCRIPT }} />
         {process.env.NODE_ENV === 'development' && (
           <Script
             src="//unpkg.com/react-grab/dist/index.global.js"
@@ -154,6 +157,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </CRTFilterProvider>
         </BackgroundProvider>
+        <IconSwitcher />
       </body>
       <Analytics />
       <SpeedInsights />

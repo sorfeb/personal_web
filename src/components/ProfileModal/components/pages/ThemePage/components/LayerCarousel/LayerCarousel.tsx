@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useRef, useState, useCallback } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@/prototype-icons';
 import { useAudioManager } from '../../../../../../../hooks/useAudioManager';
 import { useMountEffect } from '../../../../../../../hooks';
 import { scrollBehavior } from '@/lib/motion';

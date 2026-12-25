@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, lazy, Suspense } from 'react';
-import { Type, Palette, Bell, SquareStack, HelpCircle } from 'lucide-react';
+import { Type, Palette, Bell, SquareStack, HelpCircle } from '@/prototype-icons';
 import PageLayout from '@/components/PageLayout/PageLayout';
 import Tabs, { type TabItem } from '@/components/ui/Tabs';
 import styles from './DesignSystem.module.css';

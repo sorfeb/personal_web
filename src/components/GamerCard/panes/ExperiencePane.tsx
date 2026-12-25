@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo } from 'react';
-import { Trophy } from 'lucide-react';
+import { Trophy } from '@/prototype-icons';
 import { roles } from '../../../data/card';
 import styles from './panes.module.css';
 

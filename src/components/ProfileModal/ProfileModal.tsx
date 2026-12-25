@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, MotionConfig, useIsPresent } from 'framer-motion';
 import Image from 'next/image';
 import { authClient } from '../../lib/auth-client';
-import { Settings } from 'lucide-react';
+import { Settings } from '@/prototype-icons';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useAchievements } from '../../hooks/useAchievements';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';

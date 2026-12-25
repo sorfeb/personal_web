@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
-import { FolderGit2, Mail, Sparkles, Trophy, User, Wrench } from 'lucide-react';
+import type { LucideIcon } from '@/prototype-icons';
+import { FolderGit2, Mail, Sparkles, Trophy, User, Wrench } from '@/prototype-icons';
 
 export type SectionId = 'profile' | 'experience' | 'work' | 'skills' | 'about' | 'contact';
 

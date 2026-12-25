@@ -2,7 +2,7 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { Lock, Trophy } from 'lucide-react';
+import { Lock, Trophy } from '@/prototype-icons';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import { useAchievements } from '../../../../hooks/useAchievements';
 import { ACHIEVEMENT_LIST, TOTAL_GAMERSCORE } from '../../../../constants/achievements';

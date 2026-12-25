@@ -1,8 +1,8 @@
 'use client';
 
 import React, { memo } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { Clapperboard, Copy, Github, Globe, Linkedin, Mail } from 'lucide-react';
+import type { LucideIcon } from '@/prototype-icons';
+import { Clapperboard, Copy, Github, Globe, Linkedin, Mail } from '@/prototype-icons';
 import { useAudioManager } from '../../../hooks/useAudioManager';
 import { useToast, createSystemToast } from '../../ToastNotification';
 import { contacts, email } from '../../../data/card';
