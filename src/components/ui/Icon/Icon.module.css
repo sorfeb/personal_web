@@ -1,0 +1,23 @@
+.icon {
+  --icon-light: var(--icon-silver-light);
+  --icon-gloss-end: var(--icon-silver-gloss-end);
+  --icon-shade: var(--icon-silver-shade);
+  --icon-bounce: var(--icon-silver-bounce);
+  --icon-edge: var(--icon-silver-edge);
+  --icon-mark: var(--icon-silver-mark);
+
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1px var(--icon-shadow));
+}
+
+.dark {
+  --icon-light: var(--icon-dark-light);
+  --icon-gloss-end: var(--icon-dark-gloss-end);
+  --icon-shade: var(--icon-dark-shade);
+  --icon-bounce: var(--icon-dark-bounce);
+  --icon-edge: var(--icon-dark-edge);
+  --icon-mark: var(--icon-dark-mark);
+
+  filter: none;
+}

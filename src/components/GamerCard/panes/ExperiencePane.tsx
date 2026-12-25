@@ -1,8 +1,8 @@
 'use client';
 
 import React, { memo } from 'react';
-import { Trophy } from 'lucide-react';
 import { roles } from '../../../data/card';
+import Icon from '@/components/ui/Icon';
 import styles from './panes.module.css';
 
 /**
@@ -13,7 +13,7 @@ const ExperiencePane = memo(() => {
   return (
     <div className={styles.pane}>
       <div className={styles.paneHeader}>
-        <Trophy className={styles.paneHeaderIcon} size={20} strokeWidth={1.5} />
+        <Icon name="trophy" size={24} />
         <h2 className={styles.paneTitle}>Experience</h2>
       </div>
 
@@ -21,7 +21,7 @@ const ExperiencePane = memo(() => {
         {roles.map((role) => (
           <li key={role.company} className={styles.achievement}>
             <div className={styles.achievementIcon} aria-hidden="true">
-              <Trophy size={22} strokeWidth={1.5} />
+              <Icon name="trophy" size={26} />
             </div>
             <div className={styles.achievementBody}>
               <h3 className={styles.achievementTitle}>

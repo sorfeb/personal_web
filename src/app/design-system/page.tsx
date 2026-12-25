@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, lazy, Suspense } from 'react';
-import { Type, Palette, Bell, SquareStack, HelpCircle } from 'lucide-react';
+import Icon from '@/components/ui/Icon';
 import PageLayout from '@/components/PageLayout/PageLayout';
 import Tabs, { type TabItem } from '@/components/ui/Tabs';
 import styles from './DesignSystem.module.css';
@@ -15,11 +15,11 @@ const TypographyTab = lazy(() => import('./_components/tabs/TypographyTab'));
 
 // Component navigation options - stable constant
 const COMPONENT_ITEMS: readonly TabItem[] = [
-  { value: 'typography', label: 'Typography', icon: <Type size={18} /> },
-  { value: 'colors', label: 'Colors', icon: <Palette size={18} /> },
-  { value: 'toast', label: 'Toast', icon: <Bell size={18} /> },
-  { value: 'card', label: 'Xbox Card', icon: <SquareStack size={18} /> },
-  { value: 'button', label: 'Help Button', icon: <HelpCircle size={18} /> },
+  { value: 'typography', label: 'Typography', icon: <Icon name="type" /> },
+  { value: 'colors', label: 'Colors', icon: <Icon name="palette" /> },
+  { value: 'toast', label: 'Toast', icon: <Icon name="bell" /> },
+  { value: 'card', label: 'Xbox Card', icon: <Icon name="cards" /> },
+  { value: 'button', label: 'Help Button', icon: <Icon name="help" /> },
 ];
 
 // Loading fallback component

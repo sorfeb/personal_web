@@ -99,16 +99,6 @@
   border-radius: 1px;
 }
 
-.pullTabIcon {
-  color: hsl(0deg 0% 60%);
-  transition: color 0.2s ease;
-  flex-shrink: 0;
-}
-
-.pullTab:hover .pullTabIcon {
-  color: var(--color-brand-primary);
-}
-
 /* Preview section - fills remaining space */
 .previewSection {
   flex: 1;
