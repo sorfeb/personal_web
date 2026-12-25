@@ -43,14 +43,14 @@
     "jquery": "^3.7.1",
     "jquery.ripples": "^0.6.3",
     "js-dos": "8.4.1",
-    "next": "^15.5.7",
+    "next": "^15.5.31",
     "next-cloudinary": "^6.16.0",
     "next-sitemap": "^4.2.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "rss-parser": "^3.13.0",
     "shepherd.js": "^14.4.0",
-    "zod": "^4.0.17"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^4.0.0",
