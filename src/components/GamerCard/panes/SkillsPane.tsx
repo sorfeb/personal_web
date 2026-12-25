@@ -1,15 +1,15 @@
 'use client';
 
 import React, { memo } from 'react';
-import { Award, GraduationCap, Wrench } from 'lucide-react';
 import { credentials, education, skillGroups } from '../../../data/card';
+import Icon from '@/components/ui/Icon';
 import styles from './panes.module.css';
 
 const SkillsPane = memo(() => {
   return (
     <div className={styles.pane}>
       <div className={styles.paneHeader}>
-        <Wrench className={styles.paneHeaderIcon} size={20} strokeWidth={1.5} />
+        <Icon name="wrench" size={24} />
         <h2 className={styles.paneTitle}>Skills &amp; Certs</h2>
       </div>
 
@@ -29,7 +29,7 @@ const SkillsPane = memo(() => {
       </div>
 
       <p className={styles.educationLine}>
-        <GraduationCap size={16} strokeWidth={1.5} aria-hidden="true" />
+        <Icon name="graduation" size={20} />
         {education}
       </p>
 
@@ -37,7 +37,7 @@ const SkillsPane = memo(() => {
         {credentials.map((credential) => (
           <li key={credential.title} className={styles.credTile}>
             <div className={styles.credIcon} aria-hidden="true">
-              <Award size={22} strokeWidth={1.5} />
+              <Icon name="award" size={26} />
             </div>
             <span className={styles.credLabel}>
               {credential.title}

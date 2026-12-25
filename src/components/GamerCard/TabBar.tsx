@@ -3,6 +3,7 @@
 import React, { memo } from 'react';
 import type { SectionId } from './sections';
 import { TAB_ITEMS } from './sections';
+import Icon from '@/components/ui/Icon';
 import styles from './TabBar.module.css';
 
 interface TabBarProps {
@@ -18,7 +19,7 @@ interface TabBarProps {
 const TabBar = memo<TabBarProps>(({ activeId, onSelect }) => {
   return (
     <nav className={styles.tabBar} aria-label="Card sections">
-      {TAB_ITEMS.map(({ id, label, Icon }) => (
+      {TAB_ITEMS.map(({ id, label, icon }) => (
         <button
           key={id}
           type="button"
@@ -26,7 +27,7 @@ const TabBar = memo<TabBarProps>(({ activeId, onSelect }) => {
           aria-current={id === activeId ? 'true' : undefined}
           onClick={() => onSelect(id)}
         >
-          <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+          <Icon name={icon} size={24} />
           <span className={styles.tabLabel}>{label}</span>
         </button>
       ))}

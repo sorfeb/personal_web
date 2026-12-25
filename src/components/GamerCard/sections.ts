@@ -1,5 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
-import { FolderGit2, Mail, Sparkles, Trophy, User, Wrench } from 'lucide-react';
+import type { IconName } from '@/components/ui/Icon';
 
 export type SectionId = 'profile' | 'experience' | 'work' | 'skills' | 'about' | 'contact';
 
@@ -35,15 +34,15 @@ export const MENU_ITEMS: MenuItem[] = [
 export interface TabItem {
   id: SectionId;
   label: string;
-  Icon: LucideIcon;
+  icon: IconName;
 }
 
 /** Mobile bottom tab bar. */
 export const TAB_ITEMS: TabItem[] = [
-  { id: 'profile', label: 'Profile', Icon: User },
-  { id: 'experience', label: 'Experience', Icon: Trophy },
-  { id: 'work', label: 'Work', Icon: FolderGit2 },
-  { id: 'skills', label: 'Skills', Icon: Wrench },
-  { id: 'about', label: 'About', Icon: Sparkles },
-  { id: 'contact', label: 'Contact', Icon: Mail },
+  { id: 'profile', label: 'Profile', icon: 'user' },
+  { id: 'experience', label: 'Experience', icon: 'trophy' },
+  { id: 'work', label: 'Work', icon: 'folder' },
+  { id: 'skills', label: 'Skills', icon: 'wrench' },
+  { id: 'about', label: 'About', icon: 'star' },
+  { id: 'contact', label: 'Contact', icon: 'mail' },
 ];

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { trpc } from '../../../utils/trpc';
 import { useAudioManager } from '../../../hooks/useAudioManager';
 import Button from '../../ui/Button';
+import Icon from '../../ui/Icon';
 import styles from './ChatRoom.module.css';
 
 interface DeleteMessageProps {
@@ -88,9 +89,16 @@ const DeleteMessage = ({ id, roomSlug, own, authorName, describedBy }: DeleteMes
       target?.scrollIntoView({ block: 'nearest' });
     }
 
-    utils.messages.listByRoom.setData(
+    utils.messages.listByRoom.setInfiniteData(
       { roomSlug },
-      (old) => old && { ...old, messages: old.messages.filter((message) => message.id !== id) },
+      (old) =>
+        old && {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            messages: page.messages.filter((message) => message.id !== id),
+          })),
+        },
     );
     refresh();
   };
@@ -100,14 +108,16 @@ const DeleteMessage = ({ id, roomSlug, own, authorName, describedBy }: DeleteMes
     ? ['Deleting...', `Deleting ${whose}`]
     : armed
       ? ['Confirm delete', `Confirm delete ${whose}`]
-      : ['Delete', `Delete ${whose}`];
+      : [null, `Delete ${whose}`];
 
   return (
     <div className={styles.messageActions}>
       <Button
         variant={armed ? 'danger' : 'ghost'}
         size="sm"
-        className={styles.deleteButton}
+        icon={label ? undefined : <Icon name="bin" tone="dark" />}
+        iconOnly={!label}
+        className={`${styles.deleteButton} ${label ? '' : styles.deleteIcon}`}
         aria-label={name}
         aria-describedby={describedBy}
         // Not `disabled`: that would drop focus to <body> mid-request.

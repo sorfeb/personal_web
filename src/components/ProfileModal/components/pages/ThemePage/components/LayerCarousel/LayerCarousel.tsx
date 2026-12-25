@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useRef, useState, useCallback } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Icon from '@/components/ui/Icon';
 import { useAudioManager } from '../../../../../../../hooks/useAudioManager';
 import { useMountEffect } from '../../../../../../../hooks';
 import { scrollBehavior } from '@/lib/motion';
@@ -138,7 +138,7 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
             disabled={!canScrollLeft || disabled}
             aria-label="Scroll left"
           >
-            <ChevronLeft className={styles.arrowIcon} />
+            <Icon name="arrowLeft" size={14} />
           </button>
         )}
         <div className={styles.titleSection}>
@@ -160,7 +160,7 @@ const LayerCarousel: React.FC<LayerCarouselProps> = ({
             disabled={!canScrollRight || disabled}
             aria-label="Scroll right"
           >
-            <ChevronRight className={styles.arrowIcon} />
+            <Icon name="arrowRight" size={14} />
           </button>
         )}
       </div>

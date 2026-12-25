@@ -2,7 +2,6 @@
 
 import React, { memo } from 'react';
 import Link from 'next/link';
-import { ScrollText, Sparkles } from 'lucide-react';
 import {
   CARD_COLOPHON,
   CARD_GEAR,
@@ -13,6 +12,7 @@ import {
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useNavigationSound } from '@/hooks/useNavigationSound';
 import { ChipGroup, Passage } from '../../Concept';
+import Icon from '@/components/ui/Icon';
 import styles from './panes.module.css';
 
 /**
@@ -27,7 +27,7 @@ const AboutPane = memo(() => {
   return (
     <div className={styles.pane}>
       <div className={styles.paneHeader}>
-        <Sparkles className={styles.paneHeaderIcon} size={20} strokeWidth={1.5} />
+        <Icon name="star" size={24} />
         <h2 className={styles.paneTitle}>About Me</h2>
       </div>
 
@@ -61,7 +61,7 @@ const AboutPane = memo(() => {
             onClick={playNavigationSound}
             onMouseEnter={() => playSound('hover')}
           >
-            <ScrollText size={14} strokeWidth={1.5} aria-hidden />
+            <Icon name="document" size={18} />
             <span>System Update — what shipped, and when</span>
           </Link>
         </div>

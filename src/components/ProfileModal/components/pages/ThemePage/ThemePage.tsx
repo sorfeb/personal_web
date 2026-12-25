@@ -2,7 +2,7 @@
 
 import React, { memo, useCallback, useImperativeHandle, forwardRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronUp, ChevronDown } from 'lucide-react';
+import Icon from '@/components/ui/Icon';
 import { LayerCarousel, CarouselItem, LivePreview } from './components';
 import { useThemePreviewState } from './hooks/useThemePreviewState';
 import { useAudioManager } from '../../../../../hooks/useAudioManager';
@@ -172,11 +172,7 @@ const ThemePage = forwardRef<ThemePageRef>((_, ref) => {
           aria-expanded={isControlPanelExpanded}
         >
           <span className={styles.pullTabLine} />
-          {isControlPanelExpanded ? (
-            <ChevronUp className={styles.pullTabIcon} size={16} />
-          ) : (
-            <ChevronDown className={styles.pullTabIcon} size={16} />
-          )}
+          <Icon name={isControlPanelExpanded ? 'arrowUp' : 'arrowDown'} size={14} />
           <span className={styles.pullTabLine} />
         </button>
       </div>
