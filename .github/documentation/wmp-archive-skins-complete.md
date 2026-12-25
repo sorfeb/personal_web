@@ -1,7 +1,19 @@
 # More skins for the media player
 
 The player can wear the classic Windows Media Player skins kept by the Internet Archive, picked from a
-gallery beside it.
+wardrobe beside it.
+
+## The wardrobe
+
+"More skins" takes the player on stage. The layout is the Xbox 360 avatar editor of 2008: whoever is being
+dressed stands on the left, and the clothes hang in a curved three by three grid beside them.
+
+- `standIn` in `windowUtils` puts the player on the floor and shrinks it when the skin is larger than its
+  half. Dragging is off there, and closing puts the window back where it was.
+- The beam of light is on while a skin is on its way from the Archive.
+- LB and RB change category. Off the side of the grid is the next page. A search looks in every category.
+- Skins with a picture come first; the Archive has none for the rest, which show their name.
+- The categories are `SKIN_GROUPS`, given to each skin by hand in `archiveSkins.json`.
 
 ## How it works
 
@@ -20,7 +32,7 @@ gallery beside it.
 - **The skin on screen stays until the next one is ready.** The Archive can be slow or down, so the
   player keeps working meanwhile and says what it is waiting for. A remembered skin that cannot be
   fetched is replaced by Headspace for that visit.
-- **Credit.** The gallery always shows and links the source, each skin's title names its author, and the
+- **Credit.** The wardrobe always shows and links the source, each skin's title names its author, and the
   Archive is on the Assets credits page.
 
 ## How the list was made
@@ -37,7 +49,7 @@ drawn.
   windows.
 - Some skins have no Close or Minimize that works here. Escape, B and the music button close the player.
 - The Archive is slow: a skin took between 3 and 14 seconds to arrive when this was built.
-- The gallery is not on phones, where the skin picker has no room.
+- The wardrobe is not on phones, where the skin picker has no room.
 
 ## Verification
 

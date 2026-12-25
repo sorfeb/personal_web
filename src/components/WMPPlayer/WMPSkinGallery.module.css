@@ -1,124 +1,313 @@
-/* Beside the player rather than over it, so a skin can be seen as it is picked. */
+/* The front of the stage: everything but the player and the light behind it. */
 .gallery {
-  display: flex;
-  flex-direction: column;
+  /* A tile takes a ninth of the space right of the player, or what a short
+     window leaves between the heading and the legend. */
+  --tile: clamp(3.5rem, min(12.5vw, (100dvh - 17rem) / 3), 13rem);
+
   position: absolute;
-  inset: var(--spacing-4) var(--spacing-4) var(--spacing-4) auto;
-  z-index: var(--z-popover);
-  width: min(20rem, 100% - var(--spacing-6));
-  padding: var(--spacing-3);
-  gap: var(--spacing-2);
-  background: var(--color-bg-panel);
-  border: var(--border-width-thin) solid var(--color-border-secondary);
-  border-radius: var(--radius-base);
-  box-shadow: var(--shadow-xl);
+  inset: 0;
   color: var(--color-text-primary);
-  pointer-events: auto;
-  animation: slideIn var(--duration-normal) var(--ease-out);
+  text-shadow: var(--shadow-stage-text);
+  pointer-events: none;
+  animation: fadeIn var(--duration-normal) var(--ease-out);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.gallery :is(button, input, a) {
+  pointer-events: auto;
 }
 
 .title {
+  position: absolute;
+  top: 7%;
+  left: 5%;
   margin: 0;
+  font: var(--typography-h4);
+}
+
+.wardrobe {
+  display: grid;
+  position: absolute;
+  inset: 4rem 5% 5rem auto;
+  align-content: center;
+  justify-items: center;
+  width: calc(var(--tile) * 3.5);
+  gap: var(--spacing-3);
+}
+
+.heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.category {
+  margin: 0;
+  font: var(--typography-h5);
+}
+
+.lit {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow: hidden;
+  font: var(--typography-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heading .bumper {
+  padding: 0 var(--spacing-3);
+  background: var(--color-bg-panel);
+  color: var(--color-text-secondary);
+  font: var(--typography-overline);
+}
+
+/* The rack curves around whoever stands in front of it. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, var(--tile));
+  grid-auto-rows: var(--tile);
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--tile) * 0.08);
+  list-style: none;
+  perspective: calc(var(--tile) * 6);
+}
+
+.slot,
+.blank {
+  --turn: 0deg;
+  --lean: 0deg;
+
+  position: relative;
+  transform: rotateY(var(--turn)) rotateZ(var(--lean));
+  animation: deal var(--duration-normal) var(--ease-out) backwards;
+}
+
+.grid > :nth-child(3n + 1) {
+  --turn: 16deg;
+  --lean: -1.5deg;
+}
+
+.grid > :nth-child(3n) {
+  --turn: -16deg;
+  --lean: 1.5deg;
+
+  animation-delay: 90ms;
+}
+
+.grid > :nth-child(3n + 2) {
+  animation-delay: 45ms;
+}
+
+.blank,
+.slot .tile {
+  background: var(--gradient-stage-tile);
+  border: var(--border-width-thick) solid var(--stage-frame);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-stage-tile);
+}
+
+.blank {
+  opacity: 0.55;
+}
+
+.slot .tile {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: var(--stage-ink);
+  text-shadow: none;
+  transition:
+    transform var(--duration-fast) var(--ease-smooth),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.tile > span {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  overflow: hidden;
+  white-space: normal;
+}
+
+/* Under the picture: what a skin without one shows, and every one until it is here. */
+.name {
+  position: relative;
+  isolation: isolate;
+  padding: var(--spacing-2);
   font: var(--typography-h6);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+/* Pressed into the plastic behind the name. The glyph sits low on its line. */
+.engraved::before {
+  display: grid;
+  position: absolute;
+  inset: 0 0 18%;
+  z-index: -1;
+  place-items: center;
+  color: var(--stage-frame);
+  font-size: calc(var(--tile) * 0.62);
+  line-height: 1;
+  text-shadow: var(--shadow-stage-pressed);
+  content: '♪';
+}
+
+.tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--stage-desktop);
+  object-fit: contain;
+}
+
+/* The one being worn has the tick it had in the avatar editor. */
+.slot .tile[aria-pressed='true']::after {
+  display: grid;
+  position: absolute;
+  right: calc(var(--spacing-1) * -1);
+  bottom: calc(var(--spacing-1) * -1);
+  place-items: center;
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  background: var(--gradient-stage-lit);
+  border: var(--border-width-medium) solid var(--color-white);
+  border-radius: var(--radius-full);
+  color: var(--color-white);
+  font: var(--typography-label);
+  line-height: 1;
+
+  /* With no words of its own: `aria-pressed` already says it. */
+  content: '✓' / '';
+}
+
+.slot:focus-within,
+.slot:hover {
+  z-index: var(--z-dropdown);
+}
+
+.slot .tile:hover,
+.slot .tile:focus-visible,
+:global(html[data-input='gamepad']) .slot .tile:focus {
+  background: var(--gradient-stage-lit);
+  border-color: var(--stage-lit);
+  outline: var(--border-width-thin) solid var(--color-white);
+  outline-offset: 0;
+  box-shadow: var(--shadow-stage-lit);
+  transform: rotateZ(calc(-2deg * var(--motion))) scale(calc(1 + 0.16 * var(--motion)));
+}
+
+/* Lime shows around the picture, as if it stood in front of a lit panel. */
+.slot .tile:hover img,
+.slot .tile:focus-visible img,
+:global(html[data-input='gamepad']) .slot .tile:focus img {
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  font: var(--typography-caption);
+}
+
+.arrowLeft,
+.arrowRight {
+  width: 0.7rem;
+  height: 1.3rem;
+  background: var(--color-white);
+  filter: var(--shadow-drop);
+}
+
+.arrowLeft {
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.arrowRight {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 .search {
-  width: 100%;
-  padding: var(--spacing-2) var(--spacing-3);
-  background: var(--color-bg-subtle);
+  flex-basis: 100%;
+  padding: var(--spacing-1) var(--spacing-3);
+  background: var(--color-bg-overlay);
   border: var(--border-width-thin) solid var(--color-border-secondary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   color: inherit;
   font: var(--typography-caption);
+  text-align: center;
+}
+
+.search::placeholder {
+  color: var(--color-text-tertiary);
 }
 
 .search:focus-visible,
 :global(html[data-input='gamepad']) .search:focus,
 .credit a:focus-visible,
 :global(html[data-input='gamepad']) .credit a:focus {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline: var(--focus-ring-width) solid var(--color-white);
   outline-offset: var(--focus-ring-offset);
 }
 
-.list {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  min-height: 0;
-  margin: 0;
-  padding: var(--spacing-1);
-  gap: var(--spacing-1);
-  list-style: none;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-
-.skin {
-  flex-direction: column;
-  height: 100%;
-  padding: var(--spacing-1);
-}
-
-.skin > span {
-  width: 100%;
-}
-
-.preview {
-  display: grid;
-  position: relative;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: var(--color-bg-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  overflow: hidden;
-}
-
-/* Over the note, which shows until the picture is here. */
-.preview img {
+.legend {
+  display: flex;
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  inset: auto 5% 4%;
+  align-items: center;
+  gap: var(--spacing-3);
 }
 
-.name {
-  width: 100%;
-  overflow: hidden;
+.hint {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
   font: var(--typography-caption);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.empty {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--typography-caption);
+.badge {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  background: var(--color-glyph-a-base);
+  border-radius: var(--radius-full);
+  font: var(--typography-label);
 }
 
 .credit {
-  color: var(--color-text-secondary);
+  max-width: 24rem;
+  margin: 0 0 0 auto;
   font: var(--typography-overline);
+  text-align: right;
 }
 
 .credit a {
-  color: var(--color-text-primary);
+  color: inherit;
 }
 
-@keyframes slideIn {
+@keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateX(calc(var(--spacing-5) * var(--motion)));
+  }
+}
+
+/* `translate`, not `transform`, so it composes with the curve. */
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: calc(var(--tile) * 0.4 * var(--motion)) 0;
   }
 }

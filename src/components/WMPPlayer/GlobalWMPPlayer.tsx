@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useRef, memo } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
+import dynamic from 'next/dynamic';
 import Button from '@/components/ui/Button';
 import { WMPPlayer, type DrawerSide } from './WMPPlayer';
 import { WMPSkinPicker } from './WMPSkinPicker';
+import { WMPSkinStage } from './WMPSkinStage';
 import { adjustSlider } from './WMPSlider';
 import { focusPlay, isPointerFocus } from './playerFocus';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
@@ -12,8 +14,10 @@ import { useAudioManager } from '@/hooks/useAudioManager';
 import { useEventListener, useMountEffect } from '@/hooks';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { useSpatialNavigation, type SpatialDirection } from '@/hooks/useSpatialNavigation';
-import { centreIn, keepReachable, readViewport } from '@/utils/windowUtils';
+import { centreIn, keepReachable, readViewport, standIn } from '@/utils/windowUtils';
 import styles from './GlobalWMPPlayer.module.css';
+
+const WMPSkinGallery = dynamic(() => import('./WMPSkinGallery'), { ssr: false });
 
 /** What a press is for, when it is not for dragging the window. */
 const NOT_A_HANDLE = 'button, input, iframe, [data-no-drag]';
@@ -55,6 +59,9 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   const [shownSkin, setShownSkin] = useState(skin);
   /** The drawer the window has moved aside for, on a screen too narrow to show it. */
   const [shownDrawer, setShownDrawer] = useState<DrawerSide | null>(null);
+  const [isWaiting, setIsWaiting] = useState(false);
+  /** On stage, trying on skins. */
+  const [isDressing, setIsDressing] = useState(false);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
 
   // Spatial-navigation root: spans the window AND the minimized chip, so
@@ -62,6 +69,8 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   const overlayRef = useRef<HTMLDivElement>(null);
   /** The pointer holding the window, and where on the window it took hold. */
   const gripRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  /** Opens the wardrobe, and has the focus again when that closes. */
+  const moreRef = useRef<HTMLButtonElement>(null);
   /** What had focus before the minimised chip. */
   const beforeChipRef = useRef<HTMLElement | null>(null);
   const internalPlayerRef = useRef<{ pause: () => void; play: () => void } | null>(null);
@@ -105,12 +114,18 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
   // The drawers close with the player.
   if (!isVisible && shownDrawer) setShownDrawer(null);
+  // So does the wardrobe, and it has no use for a minimised one.
+  if (isDressing && (!isVisible || isMinimized)) setIsDressing(false);
 
   // Worked out on every render rather than corrected afterwards, so no resize or
   // saved position can leave the window out of reach.
   const place = keepReachable(position ?? centreIn(shownSkin, viewport), shownSkin.body, viewport);
   if (shownDrawer === 'left') place.x = Math.max(place.x, 0);
   if (shownDrawer === 'right') place.x = Math.min(place.x, viewport.width - shownSkin.width);
+
+  // On stage it stands left of the wardrobe, as large as that leaves room for.
+  const stand = isDressing ? standIn(shownSkin.body, viewport) : null;
+  const { x, y } = stand ?? place;
 
   const { moveFocus } = useSpatialNavigation({ containerRef: overlayRef, enabled: isVisible });
 
@@ -153,7 +168,7 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
   React.useEffect(takeFocus, [isOpen]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (gripRef.current || event.button !== 0) return;
+    if (gripRef.current || isDressing || event.button !== 0) return;
     if ((event.target as Element).closest(NOT_A_HANDLE)) return;
 
     // Captured, so the drag goes on when the pointer outruns the window.
@@ -188,6 +203,12 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
     action();
   };
 
+  // Its button is hidden on stage, and cannot be focused before it shows again.
+  const leaveStage = () => {
+    flushSync(() => setIsDressing(false));
+    moreRef.current?.focus({ preventScroll: true });
+  };
+
   // Control handler for empty state
   const handleClose = () => {
     playSound('click');
@@ -201,6 +222,7 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
     <div className={styles.overlay} ref={overlayRef}>
       {currentPlaylist.length > 0 ? (
         <>
+          {stand && <WMPSkinStage spot={stand.spot} floor={stand.floor} isWaiting={isWaiting} />}
           {/*
            * The skin stays mounted while minimized — its audio element and
            * the Spotify embed iframe live inside it, so unmounting would cut
@@ -213,7 +235,11 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
             className={`${styles.playerWindow} ${isDragging ? styles.dragging : ''} ${
               isMinimized ? styles.playerWindowMinimized : ''
             }`}
-            style={{ translate: `${place.x}px ${place.y}px` }}
+            style={{
+              translate: `${x}px ${y}px`,
+              scale: stand?.scale,
+              transformOrigin: stand ? 'top left' : undefined,
+            }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onLostPointerCapture={handlePointerEnd}
@@ -228,6 +254,7 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
                 setShownSkin(ready);
                 takeFocus();
               }}
+              onWaiting={setIsWaiting}
               onDrawerChange={setShownDrawer}
             />
           </div>
@@ -240,12 +267,12 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
            */}
           {!isMinimized && (
             <div
-              className={styles.skinPickerDock}
+              className={`${styles.skinPickerDock} ${isDressing ? styles.offStage : ''}`}
               style={{
                 translate: `${Math.max(place.x, 8)}px ${Math.max(place.y - 36, 8)}px`,
               }}
             >
-              <WMPSkinPicker galleryRoot={portalContainer} />
+              <WMPSkinPicker onMore={() => setIsDressing(true)} moreRef={moreRef} />
             </div>
           )}
           {isMinimized && (
@@ -291,7 +318,14 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
     </div>
   );
 
-  return createPortal(content, portalContainer);
+  // Beside the overlay, not in it: the player's own controls are another scope.
+  return createPortal(
+    <>
+      {content}
+      {isDressing && <WMPSkinGallery onClose={leaveStage} />}
+    </>,
+    portalContainer,
+  );
 });
 
 export default GlobalWMPPlayer;

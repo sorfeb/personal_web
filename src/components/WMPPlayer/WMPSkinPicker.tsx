@@ -1,18 +1,15 @@
 'use client';
 
-import { memo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import dynamic from 'next/dynamic';
+import { memo, type RefObject } from 'react';
 import Button from '@/components/ui/Button';
 import { SKINS } from '@/lib/wmp/skinRegistry';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import styles from './WMPSkinPicker.module.css';
 
-const WMPSkinGallery = dynamic(() => import('./WMPSkinGallery'), { ssr: false });
-
 interface WMPSkinPickerProps {
-  /** Where the gallery goes. The strip itself moves with the window. */
-  galleryRoot: HTMLElement | null;
+  onMore: () => void;
+  /** The button that opens the wardrobe, for closing it to give the focus back to. */
+  moreRef: RefObject<HTMLButtonElement | null>;
 }
 
 /**
@@ -21,11 +18,10 @@ interface WMPSkinPickerProps {
  * Chooses which skin the player renders. Sits above the window rather than
  * inside it, because the skin owns every pixel of its own chrome and has no slot
  * to host a control that outlives it. The strip holds the installed skins; the
- * rest are in the gallery behind the last button.
+ * rest are in the wardrobe behind the last button.
  */
-const WMPSkinPicker = memo(function WMPSkinPicker({ galleryRoot }: WMPSkinPickerProps) {
+const WMPSkinPicker = memo(function WMPSkinPicker({ onMore, moreRef }: WMPSkinPickerProps) {
   const { skin, setSkin } = useWMPPlayerContext();
-  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div className={styles.picker} role="group" aria-label="Player skin">
@@ -43,17 +39,9 @@ const WMPSkinPicker = memo(function WMPSkinPicker({ galleryRoot }: WMPSkinPicker
           {candidate.label}
         </Button>
       ))}
-      <Button
-        variant="metallic"
-        size="sm"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
-      >
+      <Button ref={moreRef} variant="metallic" size="sm" clickSound="unfold" onClick={onMore}>
         More skins
       </Button>
-      {isOpen &&
-        galleryRoot &&
-        createPortal(<WMPSkinGallery onClose={() => setIsOpen(false)} />, galleryRoot)}
     </div>
   );
 });
