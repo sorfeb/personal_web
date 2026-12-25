@@ -2,8 +2,7 @@
  * Enriches a Spotify playlist's tracks with Last.fm metadata (tags + similar
  * tracks + listener counts) and caches the result in the LastfmTrack table.
  *
- * The tRPC `lastfm.*` procedures only read from this cache — never fetch on
- * the request path — so this script is the sole writer.
+ * Nothing on the site reads the table yet, and no request may ever fill it.
  *
  * Usage:
  *   npm run enrich:lastfm -- <spotifyPlaylistId> [--force] [--limit N]
