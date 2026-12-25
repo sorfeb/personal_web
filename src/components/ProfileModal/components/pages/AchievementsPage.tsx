@@ -2,10 +2,10 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { Lock, Trophy } from 'lucide-react';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import { useAchievements } from '../../../../hooks/useAchievements';
 import { ACHIEVEMENT_LIST, TOTAL_GAMERSCORE } from '../../../../constants/achievements';
+import Icon from '@/components/ui/Icon';
 import styles from './AchievementsPage.module.css';
 
 /**
@@ -72,9 +72,9 @@ const AchievementsPage = memo(() => {
                     className={styles.badgeImage}
                   />
                 ) : masked ? (
-                  <Lock size={20} strokeWidth={1.5} />
+                  <Icon name="lock" size={24} />
                 ) : (
-                  <Trophy size={20} strokeWidth={1.5} />
+                  <Icon name="trophy" size={24} />
                 )}
               </span>
 

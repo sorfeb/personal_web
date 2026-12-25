@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Info, Settings, Flag, Palette, Type } from 'lucide-react';
+import Icon from '../Icon';
 import Tabs, { type TabItem } from './Tabs';
 
 const meta: Meta<typeof Tabs> = {
@@ -53,18 +53,18 @@ const Harness = ({
 type Story = StoryObj<typeof Harness>;
 
 const GUIDE_ITEMS: readonly TabItem[] = [
-  { value: 'about', label: 'About', icon: <Info size={18} /> },
+  { value: 'about', label: 'About', icon: <Icon name="info" /> },
   {
     value: 'system',
     label: 'System',
-    icon: <Settings size={18} />,
+    icon: <Icon name="settings" />,
     badge: '1.5.1',
     badgeLabel: 'version 1.5.1',
   },
   {
     value: 'roadmap',
     label: 'Roadmap',
-    icon: <Flag size={18} />,
+    icon: <Icon name="flag" />,
     badge: 6,
     badgeLabel: '6 open items',
   },
@@ -86,9 +86,9 @@ export const Segmented: Story = {
       variant="segmented"
       initial="typography"
       items={[
-        { value: 'typography', label: 'Typography', icon: <Type size={18} /> },
-        { value: 'colors', label: 'Colors', icon: <Palette size={18} /> },
-        { value: 'toast', label: 'Toast', icon: <Info size={18} /> },
+        { value: 'typography', label: 'Typography', icon: <Icon name="type" /> },
+        { value: 'colors', label: 'Colors', icon: <Icon name="palette" /> },
+        { value: 'toast', label: 'Toast', icon: <Icon name="info" /> },
       ]}
     />
   ),
@@ -100,9 +100,9 @@ export const WithDisabledTab: Story = {
     <Harness
       initial="about"
       items={[
-        { value: 'about', label: 'About', icon: <Info size={18} /> },
-        { value: 'system', label: 'System', icon: <Settings size={18} />, badge: '1.5.1' },
-        { value: 'soon', label: 'Not yet', icon: <Flag size={18} />, disabled: true },
+        { value: 'about', label: 'About', icon: <Icon name="info" /> },
+        { value: 'system', label: 'System', icon: <Icon name="settings" />, badge: '1.5.1' },
+        { value: 'soon', label: 'Not yet', icon: <Icon name="flag" />, disabled: true },
       ]}
     />
   ),
@@ -117,12 +117,12 @@ export const LongLabels: Story = {
         {
           value: 'one',
           label: 'A tab label long enough to need truncating',
-          icon: <Info size={18} />,
+          icon: <Icon name="info" />,
         },
         {
           value: 'two',
           label: 'Another fairly long label here',
-          icon: <Settings size={18} />,
+          icon: <Icon name="settings" />,
           badge: 42,
         },
       ]}

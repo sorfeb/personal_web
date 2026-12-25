@@ -1,6 +1,9 @@
+import { emulatorHeaders, securityHeaders } from './security-headers.mjs';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
+  poweredByHeader: false,
   // Linting is oxlint's job (CI + pre-commit); ESLint is not installed.
   eslint: { ignoreDuringBuilds: true },
   /*
@@ -56,6 +59,9 @@ const nextConfig = {
   },
   async headers() {
     return [
+      { source: '/:path*', headers: securityHeaders },
+      // After the general rule: for the same header the last match wins.
+      { source: '/embed/dos.html', headers: emulatorHeaders },
       {
         source: '/assets/:path*',
         headers: [

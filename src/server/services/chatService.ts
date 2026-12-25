@@ -70,10 +70,11 @@ export function sanitizeMessageText(input: string): string {
  *
  * This is derived state — no counter to drift, nothing to provision, and it
  * stays correct across serverless instances because the database is the only
- * thing keeping score.
+ * thing keeping score. Call it through `withAuthorLock`: on its own, messages
+ * sent at the same moment do not see each other.
  */
 export async function assertWithinRateLimit(
-  db: PrismaClient,
+  db: Pick<PrismaClient, 'message'>,
   authorId: string,
   now: Date = new Date(),
 ): Promise<void> {
@@ -113,4 +114,32 @@ export async function assertWithinRateLimit(
       message: 'You have hit the per-minute message limit.',
     });
   }
+}
+
+/**
+ * Runs `send` while no other message of this author is being sent.
+ *
+ * The lock belongs to the transaction, so it works through the Neon pooler and
+ * is released even when `send` throws. A second message is refused rather than
+ * queued: it would arrive inside the minimum interval anyway, and waiting would
+ * hold a database connection.
+ */
+export async function withAuthorLock<T>(
+  db: PrismaClient,
+  authorId: string,
+  send: (tx: Pick<PrismaClient, 'message'>) => Promise<T>,
+): Promise<T> {
+  return db.$transaction(async (tx) => {
+    const [{ locked }] = await tx.$queryRaw<[{ locked: boolean }]>`
+      SELECT pg_try_advisory_xact_lock(hashtextextended(${authorId}, 0)) AS locked`;
+
+    if (!locked) {
+      throw new TRPCError({
+        code: 'TOO_MANY_REQUESTS',
+        message: 'You are sending messages too quickly. Wait a moment.',
+      });
+    }
+
+    return send(tx);
+  });
 }

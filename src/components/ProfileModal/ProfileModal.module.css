@@ -58,32 +58,11 @@
   gap: 12px;
 }
 
-/* Header icon wrapper for Lucide icons */
+/* Icons from ui/Icon */
 .headerIconWrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-/* Gray gradient icon styling matching Xbox 360 aesthetic */
-.headerIcon {
-  color: #a8a8a8;
-  filter: drop-shadow(0 0 1px rgb(255 255 255 / 30%)) drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
-  opacity: 0.85;
-  transition:
-    opacity 0.2s ease,
-    filter 0.2s ease,
-    color 0.2s ease;
-}
-
-.headerIcon svg {
-  display: block;
-}
-
-.headerLeft:hover .headerIcon {
-  color: #d0d0d0;
-  opacity: 1;
-  filter: drop-shadow(0 0 2px rgb(255 255 255 / 40%)) drop-shadow(0 1px 3px rgb(0 0 0 / 60%));
 }
 
 /* Image-based header icon (for static assets like gamer picture) */
