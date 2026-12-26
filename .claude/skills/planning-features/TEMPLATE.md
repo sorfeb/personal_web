@@ -108,7 +108,6 @@ Use this structure for the Linear design document (project `personal_web`):
 - [ ] No console.log statements
 - [ ] Audio integration complete
 - [ ] Responsive design verified
-- [ ] Documentation created
 
 ## Open Questions
 
@@ -119,73 +118,4 @@ Use this structure for the Linear design document (project `personal_web`):
 
 **Approved by**: [User approval note]
 **Implementation started**: [Date]
-```
-
----
-
-## Completion Documentation Template
-
-After implementation, create `.github/documentation/feature-name-complete.md`:
-
-```markdown
-# Feature: [Name] - Completed
-
-**Date**: YYYY-MM-DD
-**Design record**: Linear document · **Issue**: SOR-XXX
-
-## Summary
-
-[Brief description of what was built]
-
-## Files Changed
-
-| File | Action | Description |
-|------|--------|-------------|
-| `src/path/file.tsx` | Created | [What it does] |
-| `src/path/file.ts` | Modified | [What changed] |
-
-## API Endpoints (if applicable)
-
-### `api.feature.getAll`
-- **Type**: Query
-- **Auth**: Public
-- **Returns**: `Feature[]`
-
-### `api.feature.create`
-- **Type**: Mutation
-- **Auth**: Protected
-- **Input**: `{ title: string }`
-- **Returns**: `Feature`
-
-## Usage Examples
-
-```tsx
-// Example component usage
-import FeatureComponent from '@/components/FeatureComponent';
-
-<FeatureComponent title="Example" onClick={handleClick} />
-```
-
-```tsx
-// Example API usage
-const { data } = api.feature.getAll.useQuery();
-```
-
-## Testing Completed
-
-- [x] TypeScript compilation
-- [x] Audio integration verified
-- [x] Responsive design at 768px
-- [x] Error handling tested
-- [x] Manual QA in browser
-
-## Known Limitations
-
-- [Limitation 1]
-- [Edge case not handled]
-
-## Future Enhancements
-
-- [Potential improvement 1]
-- [Feature that could be added]
 ```

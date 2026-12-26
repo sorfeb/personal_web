@@ -3,7 +3,11 @@
  *
  * Every entry is a legally redistributable shareware episode, bundled as a
  * `.jsdos` archive (unmodified original files + the shareware license text +
- * a dosbox config) under `public/assets/games/`. Never add retail data files.
+ * a dosbox config) under `public/assets/games/`.
+ *
+ * Never bundle a retail data file (`DOOM.WAD`, `.WL6`). Both have turned up in
+ * archives that called themselves shareware, so check what is inside first:
+ * `DOOM1.WAD`, `.WL1` and `.CK1` are the shareware ones.
  */
 
 export interface DosGame {
