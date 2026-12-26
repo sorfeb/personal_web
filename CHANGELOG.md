@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.13.0](https://github.com/sorfeb/personal_web/compare/v1.12.0...v1.13.0) (2026-12-26)
+
+
+### Features
+
+* **wmp:** hang the skins in the wardrobe without a box around them ([8edd289](https://github.com/sorfeb/personal_web/commit/8edd2898c367d4ca52c2300c6597f2bac0f3fc4a))
+* **wmp:** try skins on in a wardrobe like the 2008 avatar editor ([5c13e25](https://github.com/sorfeb/personal_web/commit/5c13e25835608cdaac964af69781468dc09bc9c0))
+* **wmp:** try skins on in a wardrobe like the 2008 avatar editor ([b4cc44c](https://github.com/sorfeb/personal_web/commit/b4cc44c537a4133117ab0d3c138158b04d1df41a))
+
 ## [1.12.0](https://github.com/sorfeb/personal_web/compare/v1.11.0...v1.12.0) (2026-12-25)
 
 
