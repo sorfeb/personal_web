@@ -26,6 +26,8 @@ const YOUTUBE = `
       window.__start = () => say(1);
       if (song !== 'slow') setTimeout(window.__start, 50);
     };
+    // The real one replaces the element with a frame, which can take focus.
+    el.replaceWith(Object.assign(document.createElement('iframe'), { id: 'youtube' }));
     const player = {
       getDuration: () => 100, getCurrentTime: () => 1, setVolume() {}, seekTo() {},
       playVideo: start, pauseVideo: () => say(2),
@@ -105,6 +107,16 @@ test('it stops and says so when nothing plays', async ({ page }) => {
   await control(page, 'Play').click();
   await expect(screen(page)).toContainText('YouTube is out of reach');
   await expect(control(page, 'Play')).toBeVisible();
+});
+
+test('the hidden YouTube player is never focused', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'there is no Tab key');
+  await openPlayer(page, [song('First', 'a')]);
+  await expect(page.locator('#youtube')).toBeAttached();
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.id)).not.toBe('youtube');
+  }
 });
 
 test('closing and opening it again keeps the same YouTube player', async ({ page }) => {

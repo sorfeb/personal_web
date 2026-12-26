@@ -133,7 +133,8 @@ function createContainer(): HTMLDivElement {
     opacity: '0',
     pointerEvents: 'none',
   } satisfies Partial<CSSStyleDeclaration>);
-  container.setAttribute('aria-hidden', 'true');
+  // Out of the tab order too: focus would vanish into a player nobody can see.
+  container.inert = true;
   document.body.appendChild(container);
   return container;
 }
