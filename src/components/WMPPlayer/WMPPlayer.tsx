@@ -7,7 +7,8 @@
 
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { ClickableRegion, SkinAssets, SkinDefinition, SkinElement, Track } from '@/types/wmp';
-import { findElementById, parseSkinManifest } from '@/lib/wmp/skinParser';
+import { playbackStatus } from '@/lib/wmp/playerModel';
+import { findElementById, markScreen, parseSkinManifest } from '@/lib/wmp/skinParser';
 import { loadSkinAssets } from '@/lib/wmp/assetLoader';
 import { resolveLayout } from '@/lib/wmp/layout';
 import {
@@ -86,6 +87,7 @@ export function WMPPlayer({
   const open = async (wanted: SkinManifest): Promise<LoadedSkin> => {
     const files = await openSkin(wanted);
     const definition = parseSkinManifest(files.manifest);
+    if (wanted.screen) markScreen(definition, wanted.screen);
     // Assets first: resolving `jscript:x.width` arithmetic needs the natural
     // dimensions of the bitmaps those elements draw.
     const assets = await loadSkinAssets(files.urlOf, definition);
@@ -307,9 +309,14 @@ export function WMPPlayer({
     [skinDef],
   );
 
-  const status = note && (
-    <div className={note.isError ? styles.error : styles.loading} role="status">
-      {note.text}
+  // A skin with a screen says this there.
+  const playback = loaded?.skin.screen ? null : playbackStatus(player.state);
+  const shown =
+    note ?? (playback ? { text: playback, isError: player.state.error !== null } : null);
+
+  const status = shown && (
+    <div className={shown.isError ? styles.error : styles.loading} role="status">
+      {shown.text}
     </div>
   );
 

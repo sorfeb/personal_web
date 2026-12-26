@@ -1,8 +1,16 @@
 .subview {
   position: absolute;
 
+  /* A z-index in a skin counts among the element's siblings only. */
+  isolation: isolate;
+
   /* Decoration often lies over the controls, and was never in their way. */
   pointer-events: none;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
 }
 
 .drawer {

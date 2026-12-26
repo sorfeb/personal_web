@@ -134,7 +134,8 @@ test('the wardrobe is walked with the arrow keys, page after page', async ({ pag
 test('the player keeps working while a skin does not arrive', async ({ page }) => {
   await openPlayer(page, 'down');
   await pick(page, 'Gorillaz');
-  const status = player(page).getByRole('status');
+  // The screen has a status line of its own, for the music.
+  const status = player(page).getByRole('status').filter({ hasText: 'Archive' });
   await expect(status).toHaveText('The Internet Archive did not send Gorillaz');
   await player(page).getByRole('button', { name: 'Play', exact: true }).click();
   await expect(player(page).getByRole('button', { name: 'Pause', exact: true })).toBeVisible();

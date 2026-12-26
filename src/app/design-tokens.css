@@ -119,6 +119,9 @@
   --color-wmp-row-hover: hsl(86deg 93% 42% / 18%);
   --color-wmp-row-active: hsl(86deg 93% 42% / 28%);
 
+  /* What WMP wrote on a skin's screen. Its face, not the site's. */
+  --typography-wmp-caption: var(--font-weight-bold) 10px/1.4 verdana, sans-serif;
+
   /* The focus ring for skin art: a filter, so it follows a button's silhouette and
      not its box. White with a dark edge, because the skins are green and blue and
      the site's green ring would vanish on them. */

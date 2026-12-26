@@ -40,6 +40,8 @@ const REPORTED = {
     'https://avatars.githubusercontent.com',
     'https://img.shields.io',
     'https://leetcard.jacoblin.cool',
+    // Album covers on the player's screen.
+    'https://i.ytimg.com',
     // Previews in the player's skin gallery.
     'https://archive.org',
   ],
