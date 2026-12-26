@@ -99,11 +99,11 @@ export const SKINS: InstalledSkin[] = [
 
 export const DEFAULT_SKIN: SkinManifest = SKINS[0];
 
-/** A screenshot of it, when the Archive has one. */
+/** A screenshot of it, when the Archive has one. The small ones are JPEGs, whose edges are smeared. */
 export const previewUrl = (skin: SkinManifest): string | null => {
   if (!skin.hasPreview) return null;
   const name = 'item' in skin ? (skin.file.split('/').pop() ?? '') : skin.archivedAs;
-  return archiveUrl(PREVIEW_ITEM, name.replace(/\.wmz$/i, '_thumb.jpg'));
+  return archiveUrl(PREVIEW_ITEM, name.replace(/\.wmz$/i, '.png'));
 };
 
 /** Look up a skin by id, falling back to the default for one that is gone. */

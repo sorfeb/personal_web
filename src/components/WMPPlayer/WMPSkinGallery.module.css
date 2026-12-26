@@ -66,17 +66,16 @@
 /* The rack curves around whoever stands in front of it. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, var(--tile));
-  grid-auto-rows: var(--tile);
+  /* All nine places, so that a last page with fewer skins is as tall as the rest. */
+  grid-template: repeat(3, var(--tile)) / repeat(3, var(--tile));
   margin: 0;
   padding: 0;
-  gap: calc(var(--tile) * 0.08);
+  gap: calc(var(--tile) * 0.14);
   list-style: none;
   perspective: calc(var(--tile) * 6);
 }
 
-.slot,
-.blank {
+.slot {
   --turn: 0deg;
   --lean: 0deg;
 
@@ -85,46 +84,33 @@
   animation: deal var(--duration-normal) var(--ease-out) backwards;
 }
 
-.grid > :nth-child(3n + 1) {
+.slot:nth-child(3n + 1) {
   --turn: 16deg;
   --lean: -1.5deg;
 }
 
-.grid > :nth-child(3n) {
+.slot:nth-child(3n) {
   --turn: -16deg;
   --lean: 1.5deg;
 
   animation-delay: 90ms;
 }
 
-.grid > :nth-child(3n + 2) {
+.slot:nth-child(3n + 2) {
   animation-delay: 45ms;
 }
 
-.blank,
-.slot .tile {
-  background: var(--gradient-stage-tile);
-  border: var(--border-width-thick) solid var(--stage-frame);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-stage-tile);
-}
-
-.blank {
-  opacity: 0.55;
-}
-
-.slot .tile {
-  display: grid;
+/* The whole square can be pressed, but only the skin in it is seen. */
+.slot .tile,
+.slot .tile:hover {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   padding: 0;
-  color: var(--stage-ink);
-  text-shadow: none;
-  transition:
-    transform var(--duration-fast) var(--ease-smooth),
-    border-color var(--duration-fast) var(--ease-out);
+  background: none;
+  outline: none;
+  transition: transform var(--duration-fast) var(--ease-smooth);
 }
 
 .tile > span {
@@ -132,49 +118,48 @@
   position: absolute;
   inset: 0;
   place-items: center;
-  overflow: hidden;
-  white-space: normal;
 }
 
-/* Under the picture: what a skin without one shows, and every one until it is here. */
-.name {
-  position: relative;
-  isolation: isolate;
-  padding: var(--spacing-2);
-  font: var(--typography-h6);
-  line-height: var(--line-height-tight);
-  overflow-wrap: anywhere;
+/* Filters read the transparency, so shadow and light follow the skin's outline. */
+.tile .look {
+  filter: var(--filter-stage-look);
+  transition: filter var(--duration-fast) var(--ease-out);
 }
 
-/* Pressed into the plastic behind the name. The glyph sits low on its line. */
-.engraved::before {
-  display: grid;
-  position: absolute;
-  inset: 0 0 18%;
-  z-index: -1;
-  place-items: center;
-  color: var(--stage-frame);
-  font-size: calc(var(--tile) * 0.62);
-  line-height: 1;
-  text-shadow: var(--shadow-stage-pressed);
-  content: '♪';
-}
-
-.tile img {
+img.look {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: var(--stage-desktop);
   object-fit: contain;
+  animation: fadeIn var(--duration-normal) var(--ease-out);
+}
+
+.unseen {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-2);
+}
+
+.unseen .look {
+  width: calc(var(--tile) * 0.5);
+  height: calc(var(--tile) * 0.5);
+}
+
+.name {
+  max-width: var(--tile);
+  font: var(--typography-label);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* The one being worn has the tick it had in the avatar editor. */
 .slot .tile[aria-pressed='true']::after {
   display: grid;
   position: absolute;
-  right: calc(var(--spacing-1) * -1);
-  bottom: calc(var(--spacing-1) * -1);
+  right: 0;
+  bottom: 0;
   place-items: center;
   width: var(--spacing-5);
   height: var(--spacing-5);
@@ -197,21 +182,13 @@
 .slot .tile:hover,
 .slot .tile:focus-visible,
 :global(html[data-input='gamepad']) .slot .tile:focus {
-  background: var(--gradient-stage-lit);
-  border-color: var(--stage-lit);
-  outline: var(--border-width-thin) solid var(--color-white);
-  outline-offset: 0;
-  box-shadow: var(--shadow-stage-lit);
   transform: rotateZ(calc(-2deg * var(--motion))) scale(calc(1 + 0.16 * var(--motion)));
 }
 
-/* Lime shows around the picture, as if it stood in front of a lit panel. */
-.slot .tile:hover img,
-.slot .tile:focus-visible img,
-:global(html[data-input='gamepad']) .slot .tile:focus img {
-  inset: 6%;
-  width: 88%;
-  height: 88%;
+.tile:hover .look,
+.tile:focus-visible .look,
+:global(html[data-input='gamepad']) .tile:focus .look {
+  filter: var(--filter-stage-lit);
 }
 
 .pager {

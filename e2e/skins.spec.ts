@@ -67,7 +67,9 @@ test('a skin from the Archive is drawn, plays and is remembered', async ({ page 
   // The Archive drops a file now and then. Once is not the end of it.
   await page.route('https://archive.org/cors/**/*.wmz', (route) => route.abort(), { times: 1 });
   await pick(page, 'Gorillaz');
-  await expect(gallery(page).getByRole('button', { pressed: true })).toHaveText(/Gorillaz/);
+  await expect(gallery(page).getByRole('button', { pressed: true })).toHaveAccessibleName(
+    'Gorillaz',
+  );
 
   const canvas = page.locator('[class*="WMPCanvas_canvas__"]');
   await expect(canvas).toHaveCSS('width', '240px');

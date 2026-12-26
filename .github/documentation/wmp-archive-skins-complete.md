@@ -12,7 +12,10 @@ dressed stands on the left, and the clothes hang in a curved three by three grid
   half. Dragging is off there, and closing puts the window back where it was.
 - The beam of light is on while a skin is on its way from the Archive.
 - LB and RB change category. Off the side of the grid is the next page. A search looks in every category.
-- Skins with a picture come first; the Archive has none for the rest, which show their name.
+- A skin hangs there without a box around it. The Archive's screenshots were all taken in front of the same
+  blue desktop, so that one colour is made transparent, and the light around the chosen one is a filter
+  that follows its outline. A page of nine is about 800 KB.
+- Skins with a picture come first. The Archive has none for the rest, so those show a silver note.
 - The categories are `SKIN_GROUPS`, given to each skin by hand in `archiveSkins.json`.
 
 ## How it works

@@ -2,13 +2,16 @@
 
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useQuery } from '@tanstack/react-query';
 import Button from '@/components/ui/Button';
+import Icon from '@/components/ui/Icon';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useMountEffect } from '@/hooks';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { useSpatialNavigation, type SpatialDirection } from '@/hooks/useSpatialNavigation';
 import archivedSkins from '@/lib/wmp/archiveSkins.json';
+import { loadImage } from '@/lib/wmp/assetLoader';
 import {
   ARCHIVE_PAGE,
   previewUrl,
@@ -40,6 +43,37 @@ const CATEGORIES: { value: SkinGroup | 'all'; label: string }[] = [
   { value: 'all', label: 'All Skins' },
   ...SKIN_GROUPS,
 ];
+
+/** The Windows desktop, which every screenshot on the Archive was taken in front of. */
+const DESKTOP_COLOR = '#3A6EA5';
+
+/**
+ * A skin as it hangs on the rack: the skin alone, cut out of the desktop behind
+ * it. A silver note stands in until it is here, and for a skin without a picture.
+ */
+const SkinLook = ({ skin }: { skin: SkinManifest }) => {
+  const url = previewUrl(skin);
+  const { data: picture } = useQuery({
+    queryKey: ['skin-look', url],
+    enabled: url !== null,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const image = await loadImage(url ?? '', [DESKTOP_COLOR]);
+      // The Archive drops one now and then. Throwing has it asked for again.
+      if (image.width === 0) throw new Error(`No picture of ${skin.label}`);
+      return image.url;
+    },
+  });
+
+  // eslint-disable-next-line @next/next/no-img-element -- made here, nothing to optimise
+  if (picture) return <img className={styles.look} src={picture} alt={skin.label} />;
+  return (
+    <span className={styles.unseen}>
+      <Icon name="note" className={styles.look} />
+      <span className={styles.name}>{skin.label}</span>
+    </span>
+  );
+};
 
 interface WMPSkinGalleryProps {
   onClose: () => void;
@@ -181,13 +215,9 @@ export default function WMPSkinGallery({ onClose }: WMPSkinGalleryProps) {
 
         {/* A new key deals the tiles in again. */}
         <ul className={styles.grid} key={`${category}-${page}`}>
-          {Array.from({ length: PER_PAGE }, (_, index) => {
-            const candidate = tiles.at(index);
-            if (!candidate) return <li key={index} className={styles.blank} aria-hidden="true" />;
-
-            const preview = previewUrl(candidate);
+          {tiles.map((candidate, index) => {
             return (
-              <li key={index} className={styles.slot}>
+              <li key={candidate.id} className={styles.slot}>
                 <Button
                   variant="ghost"
                   className={styles.tile}
@@ -197,13 +227,7 @@ export default function WMPSkinGallery({ onClose }: WMPSkinGalleryProps) {
                   onPointerEnter={() => setLit(candidate)}
                   onClick={() => setSkin(candidate)}
                 >
-                  <span className={preview ? styles.name : `${styles.name} ${styles.engraved}`}>
-                    {candidate.label}
-                  </span>
-                  {preview && (
-                    // eslint-disable-next-line @next/next/no-img-element -- another site's thumbnail, already small
-                    <img src={preview} alt="" decoding="async" />
-                  )}
+                  <SkinLook skin={candidate} />
                 </Button>
               </li>
             );
