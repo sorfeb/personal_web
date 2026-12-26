@@ -1,7 +1,7 @@
 ---
 name: planning-features
 description: |
-  Plan and document features before implementation using project templates.
+  Plan features before implementation using project templates.
   Use when planning new features, creating architecture docs, or when user mentions
   "plan", "design", "architect", "feature plan", "implementation plan", or "before coding".
 ---
@@ -80,7 +80,4 @@ Always address:
 
 ## After Implementation
 
-Create completion doc at:
-```
-.github/documentation/feature-name-complete.md
-```
+The pull request is the completion record. Do not write a completion document in the repo.

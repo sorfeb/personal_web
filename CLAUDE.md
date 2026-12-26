@@ -223,11 +223,12 @@ skill before writing effects. Escape hatches: `useMountEffect`, a purpose-built 
 | | |
 |---|---|
 | **Linear**, project `personal_web` | **Plans and state.** Issues, status, what's next, what's deferred, and the design record (decisions, rationale, prior art) as Linear **documents** attached to the project. |
-| **`.github/documentation/`** | **Completion record.** What shipped, how it was verified, known limitations. |
+| **The pull request** | **Completion record.** What shipped, how it was verified, known limitations. |
 | **This file** | **Conventions.** Rules that outlive any one feature. |
 
-**There is no `.github/plans/` directory — do not recreate it.** Planning lives in Linear so it
-is visible outside a checkout and does not need a `git pull` to be current. This repo is public, so
+**No prose in the repo: no plans, no completion documents, no component READMEs.** `.github/`
+holds only what GitHub runs. A reason the code needs goes in a comment beside it. Planning lives
+in Linear so it is visible outside a checkout and does not need a `git pull` to be current. This repo is public, so
 keep Linear links and issue numbers out of it. A decision recorded
 in two places will disagree within a week: Linear holds the reasoning, this file holds only the
 conventions distilled from it, and neither restates the other.
@@ -242,11 +243,10 @@ feature-sized — the harness task list is per-session and disappears.
 3. **Implement** — smallest reviewable slice; independently valuable commits over one large branch.
 4. **Verify** — `pnpm typecheck`, `pnpm lint`, `pnpm lint:css`, `pnpm lint:useeffect`,
    `pnpm test:e2e`. Storybook is the interactive harness for single components.
-5. **Document** — on completion, `.github/documentation/<feature>-complete.md`, and close the issue.
-6. **Ship** — open the PR with `/pr` (`.claude/commands/pr.md`). It carries the
+5. **Ship** — open the PR with `/pr` (`.claude/commands/pr.md`). It carries the
    conventions a reviewer needs when the author was an agent: full-scope summary, a Mermaid
    architecture diagram when the change crosses a boundary, and an Evidence section stating
-   what was actually verified rather than what usually passes.
+   what was actually verified rather than what usually passes. Close the issue when it merges.
 
 Decisions settled in design review belong in **this file** (conventions) or in the relevant
 **plan** (project specifics) — not in session memory. If you find yourself re-litigating a
