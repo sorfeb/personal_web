@@ -67,7 +67,9 @@ test('a skin from the Archive is drawn, plays and is remembered', async ({ page 
   // The Archive drops a file now and then. Once is not the end of it.
   await page.route('https://archive.org/cors/**/*.wmz', (route) => route.abort(), { times: 1 });
   await pick(page, 'Gorillaz');
-  await expect(gallery(page).getByRole('button', { pressed: true })).toHaveText(/Gorillaz/);
+  await expect(gallery(page).getByRole('button', { pressed: true })).toHaveAccessibleName(
+    'Gorillaz',
+  );
 
   const canvas = page.locator('[class*="WMPCanvas_canvas__"]');
   await expect(canvas).toHaveCSS('width', '240px');
@@ -96,7 +98,7 @@ test('the gallery credits its source and gives focus back', async ({ page }) => 
   );
 
   await gallery(page).getByRole('searchbox').fill('no such skin');
-  await expect(gallery(page).getByText('No skin has that name.')).toBeVisible();
+  await expect(gallery(page).getByText('No skin has that name')).toBeVisible();
 
   // Escape leaves the field first, then the gallery, and the player stays.
   await page.keyboard.press('Escape');
@@ -104,6 +106,29 @@ test('the gallery credits its source and gives focus back', async ({ page }) => 
   await expect(gallery(page)).toHaveCount(0);
   await expect(more).toBeFocused();
   await expect(player(page)).toBeVisible();
+});
+
+test('the wardrobe is walked with the arrow keys, page after page', async ({ page }) => {
+  await openPlayer(page);
+  await page.getByRole('button', { name: 'More skins' }).click();
+  await gallery(page).getByRole('button', { name: 'Next category' }).click();
+  await expect(gallery(page).getByRole('heading', { name: 'Games' })).toBeVisible();
+  await expect(gallery(page).getByRole('status')).toHaveText(/^Page 1 of /);
+
+  // Off the right edge is the next page, in the same row, and back again.
+  const tile = (index: number) => gallery(page).locator(`[data-tile="${index}"]`);
+  await tile(4).focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(tile(1)).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  await expect(tile(5)).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(gallery(page).getByRole('status')).toHaveText(/^Page 2 of /);
+  await expect(tile(3)).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(gallery(page).getByRole('status')).toHaveText(/^Page 1 of /);
+  await expect(tile(5)).toBeFocused();
 });
 
 test('the player keeps working while a skin does not arrive', async ({ page }) => {

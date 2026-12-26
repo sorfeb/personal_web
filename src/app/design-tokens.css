@@ -265,6 +265,43 @@
   --shelf-plank: hsl(27deg 45% 19%);
   --shelf-front: hsl(25deg 55% 10% / 70%);
 
+  /* Skin wardrobe: the stage of the Xbox 360 avatar editor (2008). A pale horizon
+     between a warm and a cool light, over a steel floor, dark at the edges. The
+     one screen that is not green, as it was there. */
+  --gradient-stage:
+    radial-gradient(75% 85% at 50% 55%, transparent 55%, hsl(212deg 30% 9% / 90%) 100%),
+    radial-gradient(48% 16% at 46% 62%, hsl(0deg 0% 100% / 95%), transparent),
+    radial-gradient(38% 46% at 12% 50%, hsl(14deg 72% 58% / 90%), transparent),
+    radial-gradient(46% 52% at 90% 46%, hsl(232deg 58% 52% / 90%), transparent),
+    linear-gradient(
+      to bottom,
+      hsl(214deg 22% 24%) 0%,
+      hsl(212deg 26% 66%) 61.5%,
+      hsl(207deg 24% 60%) 62.5%,
+      hsl(208deg 28% 28%) 100%
+    );
+  --gradient-stage-beam: linear-gradient(
+    to bottom,
+    hsl(203deg 100% 66% / 70%),
+    hsl(200deg 100% 82% / 40%) 60%,
+    hsl(200deg 100% 94% / 30%)
+  );
+  --mask-stage-beam: linear-gradient(to right, transparent, black 28%, black 72%, transparent);
+  --gradient-stage-shadow: radial-gradient(
+    closest-side,
+    hsl(212deg 45% 12% / 65%),
+    hsl(212deg 45% 12% / 0%)
+  );
+  /* A skin on the rack, and the one that is lit. Filters, so they follow its
+     outline: a white line, because some skins are as lime as the light behind it. */
+  --filter-stage-look: drop-shadow(0 5px 6px hsl(212deg 40% 8% / 50%));
+  --filter-stage-lit: drop-shadow(1.5px 0 0 var(--color-white))
+    drop-shadow(-1.5px 0 0 var(--color-white)) drop-shadow(0 1.5px 0 var(--color-white))
+    drop-shadow(0 -1.5px 0 var(--color-white)) drop-shadow(0 0 2px hsl(83deg 95% 50%))
+    drop-shadow(0 0 5px hsl(83deg 95% 50%)) drop-shadow(0 0 14px hsl(83deg 90% 52% / 80%));
+  --gradient-stage-lit: linear-gradient(160deg, hsl(80deg 82% 58%), hsl(90deg 76% 36%));
+  --shadow-stage-text: 0 1px 3px hsl(212deg 40% 10% / 75%);
+
   /* PageLayout: the slate panel, the dim over the wallpaper behind it, and how
      bright its floor reflection gets. */
   --gradient-window: linear-gradient(135deg, hsl(205deg 20% 17%), hsl(197deg 11% 31%));

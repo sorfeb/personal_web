@@ -1,0 +1,53 @@
+/* Set by the component, from where the player stands. */
+.stage {
+  --spot-x: 0px;
+  --spot-width: 0px;
+  --floor: 0px;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--gradient-stage);
+  pointer-events: auto;
+  animation: lightsUp var(--duration-slow) var(--ease-out);
+}
+
+.beam {
+  position: absolute;
+  top: 0;
+  left: calc(var(--spot-x) - var(--spot-width) / 2);
+  width: var(--spot-width);
+  height: var(--floor);
+  background: var(--gradient-stage-beam);
+  mask-image: var(--mask-stage-beam);
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+/* It breathes while a skin is on its way, and is off otherwise. */
+.stage[data-waiting] .beam {
+  opacity: 1;
+  animation: breathe 1.6s var(--ease-in-out) var(--motion-loop) alternate;
+}
+
+.shadow {
+  position: absolute;
+  top: var(--floor);
+  left: calc(var(--spot-x) - var(--spot-width) * 0.55);
+  width: calc(var(--spot-width) * 1.1);
+  height: 2.25rem;
+  background: var(--gradient-stage-shadow);
+  translate: 0 -50%;
+}
+
+@keyframes lightsUp {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.45;
+  }
+}

@@ -11,6 +11,18 @@
  * `9SeriesDefault.wmz` contains `Corona.wms`.
  */
 
+/** What the wardrobe sorts the skins by, in its order. */
+export const SKIN_GROUPS = [
+  { value: 'games', label: 'Games' },
+  { value: 'screen', label: 'Film & TV' },
+  { value: 'music', label: 'Music' },
+  { value: 'microsoft', label: 'Microsoft' },
+  { value: 'brands', label: 'Brands' },
+  { value: 'originals', label: 'Originals' },
+] as const;
+
+export type SkinGroup = (typeof SKIN_GROUPS)[number]['value'];
+
 interface SkinBase {
   /** Stable id, and the persisted preference. */
   id: string;
@@ -18,6 +30,9 @@ interface SkinBase {
   label: string;
   /** Author credit, shown in the picker so attribution travels with the art. */
   credit: string;
+  group: SkinGroup;
+  /** Whether the Archive has a picture of it. */
+  hasPreview: boolean;
   /**
    * Nominal view size from the manifest, used to centre the window and to size
    * its shell before the skin has finished parsing. The parsed view is authoritative afterwards.
@@ -34,14 +49,14 @@ interface SkinBase {
 export interface InstalledSkin extends SkinBase {
   /** The `.wms` inside `public/assets/skins/<id>/`. Not derivable from `id`. */
   manifest: string;
+  /** Its file on the Archive, where its picture is. */
+  archivedAs: string;
 }
 
 export interface ArchivedSkin extends SkinBase {
   /** The Internet Archive item, and the `.wmz` in it. */
   item: string;
   file: string;
-  /** Whether the Archive has a picture of it. */
-  hasPreview: boolean;
 }
 
 export type SkinManifest = InstalledSkin | ArchivedSkin;
@@ -61,6 +76,9 @@ export const SKINS: InstalledSkin[] = [
     label: 'Headspace',
     manifest: 'headspace.wms',
     credit: 'Microsoft Corporation',
+    group: 'microsoft',
+    hasPreview: true,
+    archivedAs: 'Headspace.wmz',
     width: 760,
     height: 394,
     body: { left: 261, top: 0, width: 234, height: 394 },
@@ -70,6 +88,9 @@ export const SKINS: InstalledSkin[] = [
     label: 'Cerulean',
     manifest: 'cerulean.wms',
     credit: 'Microsoft Corporation',
+    group: 'microsoft',
+    hasPreview: true,
+    archivedAs: 'cerulean.wmz',
     width: 237,
     height: 412,
     body: { left: 0, top: 106, width: 237, height: 306 },
@@ -78,16 +99,12 @@ export const SKINS: InstalledSkin[] = [
 
 export const DEFAULT_SKIN: SkinManifest = SKINS[0];
 
-export const previewUrl = (skin: SkinManifest): string | null =>
-  'item' in skin && skin.hasPreview
-    ? archiveUrl(
-        PREVIEW_ITEM,
-        `${skin.file
-          .split('/')
-          .pop()
-          ?.replace(/\.wmz$/i, '')}_thumb.jpg`,
-      )
-    : null;
+/** A screenshot of it, when the Archive has one. The small ones are JPEGs, whose edges are smeared. */
+export const previewUrl = (skin: SkinManifest): string | null => {
+  if (!skin.hasPreview) return null;
+  const name = 'item' in skin ? (skin.file.split('/').pop() ?? '') : skin.archivedAs;
+  return archiveUrl(PREVIEW_ITEM, name.replace(/\.wmz$/i, '.png'));
+};
 
 /** Look up a skin by id, falling back to the default for one that is gone. */
 export async function findSkin(id: string): Promise<SkinManifest> {

@@ -50,6 +50,8 @@ interface WMPPlayerProps {
   onMinimize?: () => void; // Callback when minimize button is clicked
   /** The skin's controls are on screen. */
   onReady?: (skin: SkinManifest) => void;
+  /** The skin that was picked is on its way, or is here, or is not coming. */
+  onWaiting?: (isWaiting: boolean) => void;
   /** A drawer opened on this side, or closed. */
   onDrawerChange?: (side: DrawerSide | null) => void;
 }
@@ -61,6 +63,7 @@ export function WMPPlayer({
   onClose,
   onMinimize,
   onReady,
+  onWaiting,
   onDrawerChange,
 }: WMPPlayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -123,17 +126,24 @@ export function WMPPlayer({
     };
 
     const loadSkinData = async () => {
-      if (loadedRef.current?.skin === skin) return setNote(null);
+      if (loadedRef.current?.skin === skin) {
+        onWaiting?.(false);
+        return setNote(null);
+      }
+      onWaiting?.(true);
       setNote({
         text: 'item' in skin ? `Getting ${skin.label} from the Internet Archive` : 'Loading skin',
         isError: false,
       });
       try {
         await load(skin);
-        if (!cancelled) setNote(null);
+        if (cancelled) return;
+        onWaiting?.(false);
+        setNote(null);
       } catch (err) {
         console.warn(`Failed to load the ${skin.label} skin:`, err);
         if (cancelled) return;
+        onWaiting?.(false);
         setNote({
           text:
             'item' in skin
