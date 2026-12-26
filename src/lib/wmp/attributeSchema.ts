@@ -72,7 +72,7 @@ export const ELEMENT_TAGS: Record<string, ElementTagSpec> = {
   balanceslider: { type: 'slider', role: 'balance' },
 
   text: { type: 'text' },
-  statustext: { type: 'text' },
+  statustext: { type: 'text', implicitBinding: 'wmpprop:player.status' },
   currentpositiontext: {
     type: 'text',
     implicitBinding: 'wmpprop:player.controls.currentPositionString',
@@ -80,7 +80,9 @@ export const ELEMENT_TAGS: Record<string, ElementTagSpec> = {
 
   subview: { type: 'subview' },
   effects: { type: 'effects' },
+  wmpeffects: { type: 'effects' },
   video: { type: 'video' },
+  wmpvideo: { type: 'video' },
   playlist: { type: 'playlist' },
   itemsplaylist: { type: 'playlist' },
   dropdownplaylist: { type: 'playlist' },

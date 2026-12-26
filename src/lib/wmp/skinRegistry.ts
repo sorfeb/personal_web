@@ -21,6 +21,9 @@ export const SKIN_GROUPS = [
   { value: 'originals', label: 'Originals' },
 ] as const;
 
+/** The two elements WMP drew pictures in: visualizations and video. */
+export type ScreenKind = 'effects' | 'video';
+
 export type SkinGroup = (typeof SKIN_GROUPS)[number]['value'];
 
 interface SkinBase {
@@ -33,6 +36,11 @@ interface SkinBase {
   group: SkinGroup;
   /** Whether the Archive has a picture of it. */
   hasPreview: boolean;
+  /**
+   * Which of its elements shows the album cover. Absent where that looked wrong:
+   * some skins keep the element behind their art, or lay it over the controls.
+   */
+  screen?: ScreenKind;
   /**
    * Nominal view size from the manifest, used to centre the window and to size
    * its shell before the skin has finished parsing. The parsed view is authoritative afterwards.
@@ -79,6 +87,7 @@ export const SKINS: InstalledSkin[] = [
     group: 'microsoft',
     hasPreview: true,
     archivedAs: 'Headspace.wmz',
+    screen: 'effects',
     width: 760,
     height: 394,
     body: { left: 261, top: 0, width: 234, height: 394 },

@@ -29,6 +29,21 @@ export function formatTime(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
+/** What WMP's status line says when there is something other than the song to say. */
+export function playbackStatus(state: WMPPlayerState): string | null {
+  if (state.error) return state.error;
+  if (state.isPlaying && state.isLoading) return 'Buffering';
+  return null;
+}
+
+/** The status line of a skin that has one. */
+function statusText(state: WMPPlayerState): string {
+  const status = playbackStatus(state);
+  if (status) return status;
+  if (state.isPlaying) return `Playing '${state.currentTrack?.name ?? ''}'`;
+  return state.isPaused ? 'Paused' : 'Ready';
+}
+
 /**
  * Build the object graph a skin's bindings read against.
  *
@@ -40,6 +55,7 @@ export function buildPlayerModel(state: WMPPlayerState): Record<string, unknown>
 
   return {
     player: {
+      status: statusText(state),
       openState: hasTrack ? OPEN_STATE_MEDIA_OPEN : OPEN_STATE_UNDEFINED,
       playState: state.isPlaying ? 3 : state.isPaused ? 2 : 1,
       controls: {
@@ -60,9 +76,9 @@ export function buildPlayerModel(state: WMPPlayerState): Record<string, unknown>
         mute: state.muted,
       },
       currentMedia: {
-        name: state.trackName,
-        author: state.artist,
-        artist: state.artist,
+        name: state.currentTrack?.name ?? '',
+        author: state.currentTrack?.artist ?? '',
+        artist: state.currentTrack?.artist ?? '',
         duration: state.duration,
         durationString: formatTime(state.duration),
         // Skins gate video UI on this being > 0. We are audio-only.

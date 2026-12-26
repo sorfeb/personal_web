@@ -16,6 +16,7 @@ import type { SkinDefinition, SkinElement, SkinTheme, SkinView } from '@/types/w
 import { ELEMENT_TAGS, specFor, type Coercion } from './attributeSchema';
 import { parseAttributeExpression } from './expression';
 import { commandFromScript, startsPlayback } from './skinCommands';
+import type { ScreenKind } from './skinRegistry';
 import { parseWmsDocument, findFirst, type WmsNode } from './wmsDocument';
 
 /** Assign into a dotted path, creating intermediate objects as needed. */
@@ -248,6 +249,26 @@ export function parseSkinManifest(source: string): SkinDefinition {
   };
 
   return { theme, view: views.find(canPlay) ?? views[0], views };
+}
+
+/**
+ * Mark where the album cover goes: the skin's first element of that kind. WMP
+ * kept these hidden until something played, so being hidden does not count
+ * against one. Being inside a hidden panel does.
+ */
+export function markScreen({ view }: SkinDefinition, kind: ScreenKind): void {
+  const visit = (elements: SkinElement[], frame?: SkinElement): boolean =>
+    elements.some((element) => {
+      if (element.type !== kind) {
+        return !element.startsHidden && visit(element.children ?? [], element);
+      }
+      // `jscript:frame.width`, which is not worth evaluating: it means "all of it".
+      if (!element.dimensions?.width) element.dimensions = frame?.dimensions;
+      element.isScreen = true;
+      element.startsHidden = false;
+      return true;
+    });
+  visit(view.elements);
 }
 
 /** Depth-first search for an element by id. */

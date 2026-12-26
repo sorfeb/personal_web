@@ -11,6 +11,9 @@ import { useVolume } from '@/context/VolumeContext';
 import { formatTime } from '@/lib/wmp/playerModel';
 import { YouTubeEngine } from '@/lib/wmp/youtubeEngine';
 
+/** Songs in a row that would not play before it stops trying: by then it is not the songs. */
+const MAX_FAILURES = 3;
+
 // Initial state
 const initialState: WMPPlayerState = {
   isPlaying: false,
@@ -21,8 +24,6 @@ const initialState: WMPPlayerState = {
   duration: 0,
   positionString: '0:00',
   durationString: '0:00',
-  trackName: '',
-  artist: '',
   playlist: [],
   playlistIndex: -1,
   volume: 75,
@@ -36,6 +37,7 @@ const initialState: WMPPlayerState = {
   playlistDrawerOpen: false,
   visualizerOpen: false,
   isLoading: false,
+  failures: 0,
   error: null,
 };
 
@@ -50,8 +52,6 @@ function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlaye
         isPaused: false,
         isStopped: false,
         currentTrack: track,
-        trackName: track?.name || '',
-        artist: track?.artist || '',
         error: null,
       };
     }
@@ -87,6 +87,7 @@ function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlaye
         ...state,
         playlistIndex: nextIndex,
         currentTrack: state.playlist[nextIndex] || null,
+        error: null,
         currentTime: 0,
       };
     }
@@ -97,6 +98,7 @@ function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlaye
         ...state,
         playlistIndex: prevIndex,
         currentTrack: state.playlist[prevIndex] || null,
+        error: null,
         currentTime: 0,
       };
     }
@@ -132,6 +134,7 @@ function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlaye
         playlist: action.playlist,
         playlistIndex: action.playlist.length > 0 ? 0 : -1,
         currentTrack: action.playlist[0] || null,
+        error: null,
       };
 
     case 'SET_PLAYLIST_INDEX':
@@ -139,12 +142,14 @@ function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlaye
         ...state,
         playlistIndex: action.index,
         currentTrack: state.playlist[action.index] || null,
+        error: null,
         currentTime: 0,
       };
 
     case 'UPDATE_TIME':
       return {
         ...state,
+        failures: 0,
         currentTime: action.time,
         positionString: formatTime(action.time),
       };
@@ -228,10 +233,40 @@ function playerReducer(state: WMPPlayerState, action: WMPPlayerAction): WMPPlaye
       };
     }
 
+    case 'TRACK_FAILED': {
+      const failures = state.failures + 1;
+      const nextIndex = state.playlistIndex + 1;
+      if (failures < MAX_FAILURES && nextIndex < state.playlist.length) {
+        return {
+          ...state,
+          failures,
+          playlistIndex: nextIndex,
+          currentTrack: state.playlist[nextIndex],
+          currentTime: 0,
+        };
+      }
+      return {
+        ...state,
+        failures: 0,
+        isPlaying: false,
+        isPaused: false,
+        isStopped: true,
+        isLoading: false,
+        currentTime: 0,
+        error: failures > 1 ? 'YouTube is out of reach' : 'This song cannot be played',
+      };
+    }
+
     default:
       return state;
   }
 }
+
+/** Take the file away. An empty `src` would do it too, and be reported as a broken one. */
+const silence = (audio: HTMLAudioElement | null) => {
+  audio?.pause();
+  audio?.removeAttribute('src');
+};
 
 /**
  * Hook for WMP player state and controls
@@ -271,7 +306,7 @@ export function useWMPPlayer() {
     const handleError = () => {
       dispatch({
         type: 'SET_ERROR',
-        error: 'Failed to load audio track',
+        error: 'This song cannot be played',
       });
     };
 
@@ -297,14 +332,13 @@ export function useWMPPlayer() {
       audio.removeEventListener('error', handleError);
       audio.removeEventListener('loadstart', handleLoadStart);
       audio.removeEventListener('canplay', handleCanPlay);
-      audio.pause();
-      audio.src = '';
+      silence(audio);
     };
   }, []);
 
-  // Initialize the YouTube engine. Headless and self-mounting (like the <audio>
-  // element above), it drives `source: 'youtube'` tracks and reports playback
-  // progress/lifecycle back into the reducer.
+  // Initialize the YouTube engine. Headless like the <audio> element above, it
+  // drives `source: 'youtube'` tracks and reports playback progress/lifecycle
+  // back into the reducer.
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -313,15 +347,20 @@ export function useWMPPlayer() {
       onDuration: (duration) => dispatch({ type: 'UPDATE_DURATION', duration }),
       onEnded: () => dispatch({ type: 'TRACK_ENDED' }),
       onLoadingChange: (isLoading) => dispatch({ type: 'SET_LOADING', isLoading }),
-      onError: (error) => dispatch({ type: 'SET_ERROR', error }),
+      onFailed: () => dispatch({ type: 'TRACK_FAILED' }),
     });
     youtubeEngineRef.current = engine;
-    void engine.init();
 
     return () => {
-      engine.destroy();
+      engine.letGo();
       youtubeEngineRef.current = null;
     };
+  }, []);
+
+  const reportFailure = useCallback((error: unknown) => {
+    // Another song came before this one had started.
+    if (error instanceof DOMException && error.name === 'AbortError') return;
+    dispatch({ type: 'SET_ERROR', error: 'This song cannot be played' });
   }, []);
 
   // Sync volume with the global volume context, scaled into each engine's range.
@@ -344,8 +383,7 @@ export function useWMPPlayer() {
     const track = state.currentTrack;
 
     if (!track) {
-      audio?.pause();
-      if (audio) audio.src = '';
+      silence(audio);
       youtube?.stop();
       return;
     }
@@ -355,27 +393,21 @@ export function useWMPPlayer() {
       if (audio) {
         audio.src = track.url;
         if (state.isPlaying) {
-          audio.play().catch(() => dispatch({ type: 'SET_ERROR', error: 'Failed to play audio' }));
+          audio.play().catch(reportFailure);
         }
       }
       return;
     }
 
     if (track.source === 'youtube') {
-      if (audio) {
-        audio.pause();
-        audio.src = '';
-      }
+      silence(audio);
       youtube?.load(track.youtubeVideoId, { autoplay: state.isPlaying });
       return;
     }
 
     // spotify-embed (and any future embed): silence the imperative engines and
     // let the embed component own playback.
-    if (audio) {
-      audio.pause();
-      audio.src = '';
-    }
+    silence(audio);
     youtube?.stop();
   }, [state.currentTrack]);
 
@@ -391,14 +423,14 @@ export function useWMPPlayer() {
     }
 
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || currentTrackRef.current?.source !== 'audio') return;
 
     if (shouldPlay) {
-      audio.play().catch(() => dispatch({ type: 'SET_ERROR', error: 'Failed to play audio' }));
+      audio.play().catch(reportFailure);
     } else {
       audio.pause();
     }
-  }, [state.isPlaying, state.isPaused]);
+  }, [state.isPlaying, state.isPaused, reportFailure]);
 
   // Playback controls
   const play = useCallback(
