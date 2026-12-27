@@ -182,6 +182,7 @@ export function WMPSubview({
 
     return (
       <div
+        data-part="wmp-text"
         className={styles.text}
         style={{
           left,

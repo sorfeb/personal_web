@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { ROUTES } from './routes';
+import { byClass } from './byClass';
 
 const STORAGE_KEY = 'sorosfebria-motion';
 const CHOICES = ['System', 'Full', 'Reduced'] as const;
@@ -67,7 +68,7 @@ const watch = (page: Page) =>
     const last = new Map<Element, { place: string; light: string }>();
     const NOWHERE = new Set(['matrix(1, 0, 0, 1, 0, 0)', '0px', '0px 0px', '1', '0deg']);
     const describe = (el: Element, pseudo = '') =>
-      `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}${pseudo}`;
+      `${el.closest('#wmp-player-portal') ? 'WMP ' : ''}${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}${pseudo}`;
 
     const look = () => {
       const animated = new Set<Element>();
@@ -226,7 +227,7 @@ test.describe('reduced', () => {
 
   test('the credits can be read to the end, and closed there', async ({ page }) => {
     await page.goto('/credits-tech');
-    const lines = page.locator('[class*="_roll__"] > *');
+    const lines = page.locator(`${byClass('roll')} > *`);
     await expect(lines.first()).toBeInViewport();
     await lines.last().scrollIntoViewIfNeeded();
     await expect(lines.last()).toBeInViewport({ ratio: 1 });
@@ -242,7 +243,7 @@ test.describe('reduced', () => {
       }),
     );
     await page.goto('/projects');
-    const badges = page.locator('[class*="_techItem__"]');
+    const badges = page.locator(byClass('techItem'));
     await expect(badges.filter({ visible: true })).toHaveCount(4);
     for (const name of ['Python', 'Java', 'HTML & CSS', 'JavaScript'])
       await expect(page.getByRole('img', { name, exact: true })).toBeInViewport({ ratio: 1 });

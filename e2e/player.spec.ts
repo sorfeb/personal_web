@@ -90,7 +90,7 @@ const prepare = async (page: Page, skin: SkinId, tracks: object[] = AUDIO_TRACKS
 const openPlayer = async (page: Page, skin: SkinId, tracks?: object[]) => {
   await prepare(page, skin, tracks);
   await page.goto('/music');
-  await expect(page.locator('[class*="WMPButton_button__"]').first()).toBeVisible({
+  await expect(page.locator('[data-part="wmp-button"]').first()).toBeVisible({
     timeout: 15_000,
   });
 };
@@ -130,9 +130,9 @@ const press = async (page: Page, skin: SkinId, control: Control) => {
 
       // The group is the button drawn at exactly the bitmap's size, once the
       // window has finished scaling in.
-      const element = [
-        ...document.querySelectorAll<HTMLElement>('[class*="WMPButton_button__"]'),
-      ].find((el) => el.offsetWidth === width && el.offsetHeight === height)!;
+      const element = [...document.querySelectorAll<HTMLElement>('[data-part="wmp-button"]')].find(
+        (el) => el.offsetWidth === width && el.offsetHeight === height,
+      )!;
       const entrance = element.closest('[class*="playerWindow"]')!.getAnimations();
       await Promise.all(entrance.map((animation) => animation.finished));
       const group = element.getBoundingClientRect();
@@ -160,7 +160,7 @@ const expectPlaying = async (page: Page, file: string) => {
 for (const skin of Object.keys(SKINS) as SkinId[]) {
   test(`the ${skin} skin's controls work`, async ({ page }) => {
     await openPlayer(page, skin);
-    const face = page.locator('[class*="WMPCanvas_canvas__"]');
+    const face = page.locator('[data-part="wmp-canvas"]');
 
     await press(page, skin, 'play');
     await expectPlaying(page, FIRST);
@@ -291,14 +291,14 @@ for (const skin of Object.keys(SKINS) as SkinId[]) {
     await openPlayer(page, skin);
     const lit = () =>
       page.evaluate(() =>
-        [...document.querySelectorAll('[class*="WMPButton_region__"] > button')]
+        [...document.querySelectorAll('[data-part="wmp-region"] > button')]
           .filter((el) => getComputedStyle(el).backgroundImage !== 'none')
           .map((el) => el.getAttribute('aria-label')),
       );
     const group = () =>
       page.evaluate(() => {
         const play = document.querySelector('[data-control="playelement"]');
-        return getComputedStyle(play!.closest('[class*="WMPButton_button__"]')!).backgroundImage;
+        return getComputedStyle(play!.closest('[data-part="wmp-button"]')!).backgroundImage;
       });
 
     const resting = await group();
@@ -343,7 +343,7 @@ for (const skin of Object.keys(SKINS) as SkinId[]) {
       expect(time / 49).toBeLessThan(part + 0.1);
     }
     if (skin === 'cerulean') {
-      const readout = page.locator('[class*="WMPSubview_text__"]').filter({ hasText: /^\d:\d\d$/ });
+      const readout = page.locator('[data-part="wmp-text"]').filter({ hasText: /^\d:\d\d$/ });
       await expect(readout).toHaveText(/^0:3\d$/);
     }
   });

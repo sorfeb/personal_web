@@ -71,7 +71,7 @@ test('a skin from the Archive is drawn, plays and is remembered', async ({ page 
     'Gorillaz',
   );
 
-  const canvas = page.locator('[class*="WMPCanvas_canvas__"]');
+  const canvas = page.locator('[data-part="wmp-canvas"]');
   await expect(canvas).toHaveCSS('width', '240px');
   await expect(canvas).toHaveCSS('height', '120px');
   // The panel no script will ever open is not left lying over the player.
@@ -149,5 +149,5 @@ test('the player keeps working while a skin does not arrive', async ({ page }) =
 
   await page.getByRole('group', { name: 'Player skin' }).getByText('Cerulean').click();
   await expect(status).toHaveCount(0);
-  await expect(page.locator('[class*="WMPCanvas_canvas__"]')).toHaveCSS('width', '237px');
+  await expect(page.locator('[data-part="wmp-canvas"]')).toHaveCSS('width', '237px');
 });
