@@ -1,68 +1,209 @@
+/* Depth, as the 2008 dashboard drew it: each blade is a fixed fraction of the one in
+   front, and so is the gap to it. Shrinking the gaps too is what reads as distance;
+   text that only gets smaller reads as a font size. See --depth-ratio. */
+
 .container {
-  perspective: var(--menu-perspective);
+  container-type: inline-size;
 }
 
 .menu {
-  transform-style: preserve-3d;
-  transition: transform var(--duration-normal) var(--ease-in-out);
-  position: relative;
-}
+  /* What the layouts below change: how fast it recedes, and how far apart. */
+  --ratio: var(--depth-ratio);
+  --step: 0.95em;
+  --fade: var(--depth-fade);
 
-.dotIndicator {
-  position: absolute;
-  left: -10px;
-  top: 0;
-  width: var(--menu-dot-size);
-  height: var(--menu-dot-size);
-  background-color: var(--color-white);
-  border-radius: var(--menu-dot-radius);
-  transform-origin: center;
-  transition: transform var(--duration-normal) var(--ease-sharp);
-  pointer-events: none;
-  z-index: var(--z-dropdown);
-  margin-top: calc((var(--menu-item-height) - var(--menu-dot-size)) / 2);
+  position: relative;
+  height: calc(
+    1em + var(--step) * (1 - pow(var(--ratio), var(--menu-count) - 1)) / (1 - var(--ratio))
+  );
+  font-size: var(--menu-front-size);
 }
 
 .menuItem {
+  --depth: var(--passed);
+  --size: pow(var(--ratio), var(--depth));
+  --travel: calc(var(--step) * (1 - var(--size)) / (1 - var(--ratio)));
+  --place: translateY(calc(-1 * var(--travel))) scale(var(--size));
+  --beyond: translateY(calc(0.35em * var(--motion))) scale(calc(1 + 0.3 * var(--motion)));
+
   /* Reset the UA button styling — this is a tab, drawn entirely by the rules below */
   appearance: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0;
   background: none;
   border: 0;
-  width: 100%;
-  text-align: left;
-  height: var(--menu-item-height);
-  display: flex;
-  align-items: center;
-  justify-content: left;
-  font-size: var(--font-size-2xl);
   font-family: var(--font-primary);
-  color: var(--color-text-primary);
-  transform: translateZ(var(--menu-transform-z-default));
-  transition: var(--transition-normal);
-  opacity: 0.6;
+  font-size: inherit;
+  font-weight: var(--font-weight-light);
+  line-height: 1;
+  white-space: nowrap;
+
+  /* Further back is hazier, as well as fainter. */
+  color: color-mix(in srgb, var(--color-white), var(--color-depth-haze) calc(var(--depth) * 20%));
+  text-shadow: var(--shadow-text-dusk);
+  opacity: pow(var(--fade), var(--depth));
   cursor: pointer;
-  position: relative; /* Create positioning context for absolute dot */
-  padding-left: var(--menu-item-padding-left); /* Reserve space for dot: 9px width + 12px gap */
+  transform: var(--place);
+  transform-origin: left bottom;
+
+  /* In the order of the shared reduced-motion rule: opacity comes first. */
+  transition:
+    opacity var(--duration-slow) var(--ease-smooth),
+    transform var(--duration-slow) var(--ease-smooth),
+    color var(--duration-slow) var(--ease-smooth);
+}
+
+.menuItem[aria-selected='true'] {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The square beside the open blade. It hangs outside, so the names line up with the cards. */
+.menuItem::before {
+  content: '';
+  position: absolute;
+  top: 0.44em;
+  right: calc(100% + 0.22em);
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: var(--menu-dot-radius);
+  background: var(--color-white);
+  opacity: 0;
+  transition: opacity var(--duration-normal) var(--ease-out);
+}
+
+.menuItem[aria-selected='true']::before {
+  opacity: 1;
 }
 
 .menuItem:hover,
 .menuItem:focus-visible {
-  opacity: 0.8;
-  transform: translateZ(var(--menu-transform-z-hover)) scale(calc(1 + 0.05 * var(--motion)));
-  text-shadow: var(--shadow-text-strong);
-}
-
-.menuItem:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.menuItem.selected {
-  transform: translateZ(var(--menu-transform-z-selected));
+  color: var(--color-white);
   opacity: 1;
 }
 
-.menuItem.selected:hover,
-.menuItem.selected:focus-visible {
-  transform: translateZ(var(--menu-transform-z-selected)) scale(calc(1 + 0.05 * var(--motion)));
+/* White, not the usual green: the wallpaper is green. */
+.menuItem:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-white);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Round the end of the list: in from in front of the screen, or out past it and then
+   into place at the back. A transition would beat the animation, so it is off. */
+.menuItem[data-stack] {
+  transition: none;
+}
+
+.menuItem[data-stack='arrives'] {
+  animation: arrive var(--duration-slow) var(--ease-smooth);
+}
+
+.menuItem[data-stack='leaves'] {
+  animation: leave var(--duration-slow) var(--ease-smooth);
+}
+
+@keyframes arrive {
+  from {
+    transform: var(--beyond);
+    opacity: 0;
+  }
+}
+
+@keyframes leave {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  45% {
+    transform: var(--beyond);
+    opacity: 0;
+  }
+
+  45.1% {
+    transform: var(--place);
+    opacity: 0;
+  }
+}
+
+/* A short window has a small front, and its far end must still be readable. */
+@media (height <= 680px) {
+  .menu {
+    --ratio: var(--depth-ratio-touch);
+  }
+}
+
+/* Fingers need more room than a cursor, so the far blades recede less. */
+@media (pointer: coarse), (height <= 500px) {
+  .menu {
+    --ratio: var(--depth-ratio-touch);
+    --step: 1.35em;
+    --fade: var(--depth-fade-touch);
+  }
+}
+
+/* Portrait phones: the same depth going right, where the next card would be in the
+   stack. Keep in step with CARD_GRID_QUERY in constants/dashboardNavigation.ts. */
+@media (width <= 768px) and (height > 500px) {
+  .menu {
+    --ratio: var(--depth-ratio-touch);
+
+    /* A little more than the longest name. Every name shrinks at the same rate as
+       its place, so if one fits, they all do. */
+    --step: 3.75em;
+    --fade: var(--depth-fade-touch);
+
+    height: var(--touch-target);
+
+    /* What five places come to, in front sizes. */
+    font-size: min(var(--menu-front-size), 100cqw / 13.7);
+  }
+
+  .menuItem {
+    --depth: var(--ahead);
+    --place: translateX(var(--travel)) scale(var(--size));
+    --beyond: translateX(calc(-0.6em * var(--motion))) scale(calc(1 + 0.2 * var(--motion)));
+
+    bottom: calc((var(--touch-target) - 1em) / 2);
+
+    /* On the baseline, so the names stand on one line. */
+    transform-origin: left 80%;
+  }
+
+  /* The names shrink, the places to tap do not. */
+  .menuItem::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: calc(var(--step) - 0.15em);
+    height: calc(var(--touch-target) / var(--size));
+    transform: translateY(-50%);
+  }
+
+  /* No room beside the first name, and nothing to line it up with. */
+  .menuItem::before {
+    display: none;
+  }
+
+  .menuItem[data-stack] {
+    transition:
+      opacity var(--duration-slow) var(--ease-smooth),
+      transform var(--duration-slow) var(--ease-smooth),
+      color var(--duration-slow) var(--ease-smooth);
+    animation: none;
+  }
+
+  .menuItem[data-row] {
+    transition: none;
+  }
+
+  .menuItem[data-row='arrives'] {
+    animation: arrive var(--duration-slow) var(--ease-smooth);
+  }
+
+  .menuItem[data-row='leaves'] {
+    animation: leave var(--duration-slow) var(--ease-smooth);
+  }
 }

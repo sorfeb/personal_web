@@ -502,15 +502,47 @@
   --card-shadow-gradient-height: 45%;
   --card-shadow-gradient-hover-height: 30%;
 
-  /* ScrollingMenu */
-  --menu-item-height: 40px;
-  --menu-dot-size: 9px;
+  /* Depth: things that recede instead of scrolling away. Each one back is this
+     fraction of the one in front, and so is the gap to it, as measured off the 2008
+     dashboard's menu. The card stack spaces its cards by the same number
+     (constants/cardAnimationConfig.ts). Touch recedes slower, to keep the far ones
+     big enough to hit. --depth-fade is gentler than the console's, so that every
+     name can still be read. */
+  --depth-ratio: 0.76;
+  --depth-ratio-touch: 0.84;
+  --depth-fade: 0.87;
+  --depth-fade-touch: 0.93;
+  --color-depth-haze: hsl(83deg 65% 76%);
+
+  /* Night at the top of the dashboard, for the far end of the menu to recede into.
+     White on the bare wallpaper has a contrast of about 3. */
+  --gradient-dusk:
+    linear-gradient(
+      to bottom,
+      hsl(90deg 100% 5% / 72%),
+      hsl(90deg 100% 5% / 30%) 16%,
+      hsl(90deg 100% 5% / 0%) 34%
+    ),
+    radial-gradient(60% 60% at 0 0, hsl(90deg 100% 5% / 60%), hsl(90deg 100% 5% / 0%));
+  /* The same on a phone, where the menu is a row right across the screen, lower down. */
+  --gradient-dusk-row: linear-gradient(
+    to bottom,
+    hsl(90deg 100% 5% / 74%),
+    hsl(90deg 100% 5% / 64%) 20%,
+    hsl(90deg 100% 5% / 0%) 52%
+  );
+  --shadow-text-dusk: 0 1px 3px hsl(90deg 100% 4% / 45%);
+
+  /* ScrollingMenu. The last four are set per element; these are the resting values. */
+  --menu-front-size: clamp(1.75rem, 5dvh, 3.25rem);
   --menu-dot-radius: 2px;
-  --menu-item-padding-left: 21px;
-  --menu-perspective: 1000px;
-  --menu-transform-z-default: 50px;
-  --menu-transform-z-hover: 75px;
-  --menu-transform-z-selected: 100px;
+  --menu-count: 1;
+  --passed: 0;
+  --ahead: 0;
+  --depth: 0;
+
+  /* The smallest thing a finger can be asked to hit. */
+  --touch-target: 44px;
 
   /* Navigation Card Animation */
   --card-animation-initial-gap: 250px;

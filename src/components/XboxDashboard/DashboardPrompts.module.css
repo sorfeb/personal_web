@@ -1,0 +1,11 @@
+.prompts {
+  display: flex;
+  gap: var(--spacing-1);
+
+  /* The floor behind it is pale, so the words bring their own shade. */
+  text-shadow: var(--shadow-text-dusk);
+}
+
+.prompts button {
+  color: var(--color-white);
+}

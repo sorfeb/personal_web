@@ -73,6 +73,14 @@ navigateWithSound('/path', 'navigation');
 - Prisma 7 talks to Neon Postgres over plain TCP (`@prisma/adapter-pg`), not Neon's WebSocket driver;
   `src/utils/db.ts` says why
 
+### Visual language
+- **The home screen is the 2008 dashboard (NXE).** Blades belong inside the Guide and on `/card`.
+  Other eras and Windows Media Player are props: whole screens or objects, never a style mixed into
+  the dashboard. The mix is deliberate; do not normalise it.
+- **Depth is one rule.** What recedes shrinks by `--depth-ratio`, and so do the gaps. Use it for
+  things you move through (blades, cards), never for lists people read or compare.
+- **A button prompt goes through `pressIntent`**, so it cannot promise what the button does not do.
+
 ### Responsive layout
 
 **One DOM tree per screen; CSS arranges it.** The server cannot know the viewport, so markup chosen
