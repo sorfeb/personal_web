@@ -131,3 +131,10 @@
 .gamerscore img {
   margin: 4px;
 }
+
+/* On a phone the blades sit right below, and there is no height to spare. */
+@media (width <= 768px) and (height > 500px) {
+  .card {
+    padding: var(--spacing-2);
+  }
+}

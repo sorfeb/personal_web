@@ -66,6 +66,11 @@ interface GamepadContextValue {
    * the scope once its last contributor leaves.
    */
   registerScope: (scope: GamepadScopeRegistration) => () => void;
+  /**
+   * Press a controller button from the screen. A button prompt that goes through
+   * here cannot promise something the button does not do.
+   */
+  pressIntent: (intent: GamepadIntent) => boolean;
   /** Raw per-frame state, for the debug overlay. Never routed through state. */
   subscribeToFrames: (listener: (snapshot: GamepadSnapshot) => void) => () => void;
   /** Every dispatched intent, with the scope that received it. Debug only. */
@@ -312,6 +317,7 @@ export const GamepadProvider: React.FC<{ children: React.ReactNode }> = ({ child
         connected,
         inputMode,
         registerScope,
+        pressIntent: dispatchIntent,
         subscribeToFrames,
         subscribeToIntents,
       }}

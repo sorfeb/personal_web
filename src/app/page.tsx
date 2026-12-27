@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import styles from './Home.module.css';
 import dashboardDataList from '../data/cardsList';
 import XboxDashboard from '../components/XboxDashboard/XboxDashboard';
+import DashboardPrompts from '../components/XboxDashboard/DashboardPrompts';
 import ScrollingMenu from '../components/ScrollingMenu/ScrollingMenu';
 import ProfileCard from '../components/ProfileCard/ProfileCard';
 import VolumeControl from '../components/VolumeControl/VolumeControl';
@@ -69,6 +70,10 @@ export default function Home() {
         <main className={styles.stack}>
           <XboxDashboard activeIndex={activeIndex} data={dashboardDataList} />
         </main>
+
+        <div className={styles.prompts}>
+          <DashboardPrompts />
+        </div>
 
         <footer className={styles.volume}>
           <VolumeControl />

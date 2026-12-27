@@ -5,7 +5,7 @@
 
   /* Headroom for hover lift above, and the reflection below. */
   --stack-air: 2.5rem;
-  --card-height: min(100cqh - var(--pager-height) - var(--stack-air), 40vh, var(--card-cap, 25vw));
+  --card-height: min(100cqh - var(--pager-height) - var(--stack-air), 50vh, var(--card-cap, 28vw));
   --card-width: calc(var(--card-height) * 1.25);
 
   display: grid;
@@ -26,6 +26,7 @@
   z-index: var(--stack-order);
   width: var(--card-width);
   height: var(--card-height);
+  opacity: var(--stack-fade);
   transform: translateX(calc(var(--stack-offset) * var(--card-width) / 2)) scale(var(--stack-scale));
 
   /* Depth shrinks a card towards the edge that peeks out from the stack. */

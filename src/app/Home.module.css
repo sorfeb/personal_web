@@ -5,19 +5,29 @@
   grid-template:
     'blades profile' auto
     'stack  stack' minmax(0, 1fr)
-    'volume volume' auto / 1fr auto;
+    'prompts volume' auto / 1fr auto;
   box-sizing: border-box;
   height: 100dvh;
   padding: clamp(1rem, 6.5dvh, 5rem) 9vw clamp(0.75rem, 5dvh, 3.5rem);
   filter: contrast(120%) saturate(110%);
+
+  /* The menu and the cards share this edge. */
+  --edge: 5vw;
+}
+
+/* Behind everything: the filter above makes this a stacking context. */
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gradient-dusk);
+  pointer-events: none;
 }
 
 .blades {
   grid-area: blades;
-
-  /* Snug to the menu: its 3D perspective vanishes at the middle of this box. */
-  width: 11rem;
-  margin-left: 5vw;
+  margin-left: var(--edge);
 }
 
 .profile {
@@ -31,7 +41,15 @@
 .stack {
   grid-area: stack;
   container-type: size;
-  margin-left: 10vw;
+  margin-left: var(--edge);
+}
+
+.prompts {
+  grid-area: prompts;
+  align-self: center;
+
+  /* The first glyph on the edge, not the button around it. */
+  margin-left: calc(var(--edge) - var(--spacing-3));
 }
 
 .volume {
@@ -42,31 +60,38 @@
 
 /* Portrait tablets: tall, so the cards can take more of the width. */
 @media (width > 768px) and (orientation: portrait) {
-  .stack {
-    --card-cap: 28vw;
-
-    margin-left: 3vw;
+  .screen {
+    --edge: 3vw;
   }
 }
 
-/* Portrait phones. */
+/* Portrait phones: the menu is a row, right above the cards it changes. */
 @media (width <= 768px) {
   .screen {
+    --edge: 0;
+
+    grid-template:
+      'profile' auto
+      'blades' auto
+      'stack' minmax(0, 1fr)
+      'volume' auto / minmax(0, 1fr);
     padding: max(1rem, env(safe-area-inset-top)) 1rem max(0.75rem, env(safe-area-inset-bottom));
-    row-gap: var(--spacing-3);
+    row-gap: var(--spacing-1);
   }
 
+  /* On the edge of the cards, which the grid insets for their focus rings. */
   .blades {
-    width: 9rem;
-    margin-left: var(--spacing-3);
+    padding-inline: var(--spacing-2);
   }
 
   .profile {
+    justify-self: end;
     gap: var(--spacing-2);
   }
 
-  .stack {
-    margin-left: 0;
+  /* No controller here: GamepadProvider is off on phones. */
+  .prompts {
+    display: none;
   }
 
   .volume {
@@ -79,8 +104,8 @@
    there is no height to stack them. */
 @media (height <= 500px) {
   .screen {
-    --menu-item-height: clamp(26px, 9dvh, 40px);
-    --font-size-2xl: clamp(1.1rem, 6dvh, 1.75rem);
+    --edge: 0;
+    --menu-front-size: clamp(1.4rem, 7dvh, 2rem);
 
     grid-template:
       'blades profile' auto
@@ -91,21 +116,29 @@
       max(1rem, env(safe-area-inset-left));
   }
 
+  /* Room for the square that hangs beside the open blade. */
   .blades {
-    width: 9rem;
     margin-left: var(--spacing-3);
+    padding-inline: 0;
   }
 
   .profile {
     justify-self: end;
   }
 
-  .stack {
-    margin-left: 0;
+  .prompts {
+    display: none;
   }
 
   .volume {
     place-self: end start;
     padding-right: 0;
+  }
+}
+
+/* Wherever the menu is not in the corner of a large screen. */
+@media (width <= 768px), (height <= 500px) {
+  .screen::before {
+    background: var(--gradient-dusk-row);
   }
 }

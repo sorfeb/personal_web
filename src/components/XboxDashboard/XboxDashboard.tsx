@@ -8,6 +8,7 @@ import { useAudioManager } from '../../hooks/useAudioManager';
 import { useCardNavigation } from '../../hooks/useCardNavigation';
 import { useUnfoldSound } from '../../hooks/useUnfoldSound';
 import { useGamepadScope } from '../../hooks/useGamepadScope';
+import { useSwipe } from '../../hooks/useSwipe';
 import { useMediaQuery } from '../../utils/responsiveUtils';
 import { stackPlacement } from '../../constants/cardAnimationConfig';
 import {
@@ -81,6 +82,12 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
     },
   });
 
+  useSwipe({
+    within: `#${DASHBOARD_PANEL_ID}`,
+    enabled: !isGrid,
+    handlers: { left: navigateRight, right: navigateLeft },
+  });
+
   return (
     <section
       className={styles.dashboard}
@@ -90,7 +97,7 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
     >
       <div className={styles.cards}>
         {cards.map((card, index) => {
-          const { offset, scale } = stackPlacement(index - currentCardIndex);
+          const { offset, scale, fade } = stackPlacement(index - currentCardIndex);
           return (
             <div
               key={`${sectionName}-${index}-${card.title}`}
@@ -102,6 +109,7 @@ const XboxDashboard: React.FC<XboxDashboardProps> = memo(({ activeIndex, data })
                   '--card-index': index,
                   '--stack-offset': offset,
                   '--stack-scale': scale,
+                  '--stack-fade': fade,
                   '--stack-order': cards.length - index,
                 } as React.CSSProperties
               }

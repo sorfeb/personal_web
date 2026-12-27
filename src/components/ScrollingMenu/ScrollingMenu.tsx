@@ -5,8 +5,11 @@ import { flushSync } from 'react-dom';
 import styles from './ScrollingMenu.module.css';
 import { useAudioManager } from '../../hooks/useAudioManager';
 import { useEventListener, useGamepadScope } from '@/hooks';
+import { useSwipe } from '@/hooks/useSwipe';
+import { useMediaQuery } from '@/utils/responsiveUtils';
 import {
   bladeTabId,
+  CARD_GRID_QUERY,
   DASHBOARD_PANEL_ID,
   DASHBOARD_SCOPE_ID,
   getFrontCard,
@@ -19,8 +22,32 @@ interface ScrollingMenuProps {
   disabled?: boolean;
 }
 
+/** One notch of a wheel, however many events a trackpad makes of it. */
+const WHEEL_INTERVAL_MS = 250;
+
+/** Where a finger may start to change blade: the menu itself, or the cards. */
+const SWIPE_AREA = `[data-blade-menu], #${DASHBOARD_PANEL_ID}`;
+
+/** The remainder, never negative: the list has no ends. */
+const wrap = (value: number, count: number) => ((value % count) + count) % count;
+
+/**
+ * Whether a move carried an item round the end of the list. It cannot travel there
+ * through the rows between, so the stylesheet takes it out past the viewer instead.
+ */
+const wentRound = (depth: number, count: number) => {
+  if (depth >= count) return 'arrives';
+  return depth < 0 ? 'leaves' : undefined;
+};
+
 /**
  * Blade menu — the Xbox 360 dashboard's section switcher.
+ *
+ * As in the 2008 dashboard, the list moves and the highlight does not: the open
+ * blade is always in front, next to the cards, and the rest recede behind it. This
+ * component only says how deep each blade sits. The stylesheet makes that a stack
+ * going up, or a row going right on a phone, and those two run opposite ways: the
+ * stack shows what was passed, the row what comes next.
  *
  * Implemented as the WAI-ARIA tabs pattern with a roving tabindex: the whole
  * list is a single tab stop, and arrows move within it. Blanket `tabIndex={0}`
@@ -33,10 +60,15 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
   onItemClick,
   disabled = false,
 }) => {
-  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const count = items.length;
+  /** `step` is how far the last move went, and which way. */
+  const [{ selected, step }, setPosition] = useState({ selected: 0, step: 0 });
   const { playSound } = useAudioManager();
+  // Input only: which way a finger has to go.
+  const isRow = useMediaQuery(CARD_GRID_QUERY);
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lastWheelRef = useRef(0);
 
   /**
    * Roving tabindex: move real focus to the newly selected blade, but only when
@@ -50,29 +82,28 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
     tabRefs.current[index]?.focus({ preventScroll: true });
   }, []);
 
-  const selectIndex = useCallback(
-    (newIndex: number, sound: 'channelUp' | 'channelDown') => {
-      if (newIndex === selectedIndex) return;
-      setSelectedIndex(newIndex);
-      onSelectionChange(newIndex);
-      playSound(sound);
-      focusSelectedTab(newIndex);
-    },
-    [selectedIndex, onSelectionChange, playSound, focusSelectedTab],
-  );
+  const move = (by: number) => {
+    if (by === 0) return;
+    const next = wrap(selected + by, count);
+    setPosition({ selected: next, step: by });
+    onSelectionChange(next);
+    focusSelectedTab(next);
+  };
+
+  const stepBlade = (by: 1 | -1) => {
+    playSound(by > 0 ? 'channelDown' : 'channelUp');
+    move(by);
+  };
 
   /**
    * Keyboard and controller only. The new blade replaces every card, including a
    * focused one, so focus goes to its front card. Inside the list it stays there.
    */
-  const stepBlade = (newIndex: number, sound: 'channelUp' | 'channelDown') => {
-    if (newIndex < 0 || newIndex >= items.length) return;
-    flushSync(() => selectIndex(newIndex, sound));
+  const stepAndFocus = (by: 1 | -1) => {
+    flushSync(() => stepBlade(by));
     if (listRef.current?.contains(document.activeElement)) return;
     getFrontCard()?.focus({ preventScroll: true });
   };
-  const handleNavigateUp = () => stepBlade(selectedIndex - 1, 'channelUp');
-  const handleNavigateDown = () => stepBlade(selectedIndex + 1, 'channelDown');
 
   /**
    * The blade list's half of the dashboard scope — the card stack contributes
@@ -84,8 +115,8 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
     isScreen: true,
     enabled: !disabled,
     handlers: {
-      up: handleNavigateUp,
-      down: handleNavigateDown,
+      up: () => stepAndFocus(-1),
+      down: () => stepAndFocus(1),
     },
   });
 
@@ -94,58 +125,69 @@ const ScrollingMenu: React.FC<ScrollingMenuProps> = ({
     disabled || typeof window === 'undefined' ? null : window,
     'wheel',
     (event: WheelEvent) => {
-      const direction = Math.sign(event.deltaY);
-      const newIndex = Math.min(Math.max(selectedIndex + direction, 0), items.length - 1);
-      selectIndex(newIndex, direction > 0 ? 'channelDown' : 'channelUp');
+      if (event.deltaY === 0) return;
+      if (event.timeStamp - lastWheelRef.current < WHEEL_INTERVAL_MS) return;
+      lastWheelRef.current = event.timeStamp;
+      stepBlade(event.deltaY > 0 ? 1 : -1);
     },
     { passive: true },
   );
+
+  // The menu follows the finger. Beside a card stack, sideways belongs to the cards.
+  useSwipe({
+    within: SWIPE_AREA,
+    enabled: !disabled,
+    handlers: isRow
+      ? { left: () => stepBlade(1), right: () => stepBlade(-1) }
+      : { up: () => stepBlade(1), down: () => stepBlade(-1) },
+  });
 
   const playHoverSound = () => playSound('ting');
 
   const handleItemClick = (index: number) => {
     playSound('navigation');
-    setSelectedIndex(index);
-    onSelectionChange(index);
+    // The short way round.
+    const ahead = wrap(index - selected, count);
+    move(ahead > count / 2 ? ahead - count : ahead);
     onItemClick?.(index);
   };
 
   return (
-    <nav className={styles.container} aria-label="Section navigation menu">
+    <nav className={styles.container} aria-label="Section navigation menu" data-blade-menu>
       <div
         ref={listRef}
         className={styles.menu}
         role="tablist"
         aria-orientation="vertical"
-        style={{ transform: `translateY(-${selectedIndex * 5}px)` }}
+        style={{ '--menu-count': count } as React.CSSProperties}
       >
-        {/* Animated dot indicator */}
-        <div
-          className={styles.dotIndicator}
-          style={{ transform: `translateY(calc(${selectedIndex} * var(--menu-item-height)))` }}
-          aria-hidden="true"
-        />
-
-        {items.map((item, index) => (
-          <button
-            key={item}
-            type="button"
-            ref={(node) => {
-              tabRefs.current[index] = node;
-            }}
-            id={bladeTabId(index)}
-            role="tab"
-            aria-selected={index === selectedIndex}
-            aria-controls={DASHBOARD_PANEL_ID}
-            tabIndex={index === selectedIndex ? 0 : -1}
-            className={`${styles.menuItem} ${index === selectedIndex ? styles.selected : ''}`}
-            onClick={() => handleItemClick(index)}
-            onMouseEnter={playHoverSound}
-            onFocus={playHoverSound}
-          >
-            {item}
-          </button>
-        ))}
+        {items.map((item, index) => {
+          const passed = wrap(selected - index, count);
+          const ahead = wrap(index - selected, count);
+          return (
+            <button
+              key={item}
+              type="button"
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              id={bladeTabId(index)}
+              role="tab"
+              aria-selected={index === selected}
+              aria-controls={DASHBOARD_PANEL_ID}
+              tabIndex={index === selected ? 0 : -1}
+              className={styles.menuItem}
+              style={{ '--passed': passed, '--ahead': ahead } as React.CSSProperties}
+              data-stack={wentRound(wrap(passed - step, count) + step, count)}
+              data-row={wentRound(wrap(ahead + step, count) - step, count)}
+              onClick={() => handleItemClick(index)}
+              onMouseEnter={playHoverSound}
+              onFocus={playHoverSound}
+            >
+              {item}
+            </button>
+          );
+        })}
       </div>
     </nav>
   );
