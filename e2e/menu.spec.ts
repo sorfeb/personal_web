@@ -214,8 +214,8 @@ test.describe('the blade menu on a phone', () => {
       await openHome(page, viewport);
       const dot = await blade(page, 'Home').evaluate((tab) => {
         const { display, right, width } = getComputedStyle(tab, '::before');
-        const left = tab.getBoundingClientRect().left + tab.offsetWidth;
-        return { display, left: left - parseFloat(right) - parseFloat(width) };
+        const edge = tab.getBoundingClientRect().right;
+        return { display, left: edge - parseFloat(right) - parseFloat(width) };
       });
       expect(dot.display).toBe('block');
       expect(dot.left).toBeGreaterThanOrEqual(4);
