@@ -195,6 +195,33 @@ test.describe('the blade menu on a phone', () => {
     await expectOpen(page, 'Home');
   });
 
+  test('swiping past the last blade comes round to the first', async ({ page }) => {
+    await openHome(page, PHONE);
+    for (const name of ['Games', 'Gallery', 'Misc', 'Credits', 'Home']) {
+      await swipe(page, [300, 400], [120, 410]);
+      await expectOpen(page, name);
+    }
+    await swipe(page, [120, 400], [300, 410]);
+    await expectOpen(page, 'Credits');
+
+    // The one that went round is last in the row, not missing from it.
+    const row = await blades(page, 'x');
+    expect(row.map(({ name }) => name)).toEqual(['Credits', 'Home', 'Games', 'Gallery', 'Misc']);
+  });
+
+  for (const viewport of [PHONE, { width: 320, height: 568 }]) {
+    test(`the dot beside the open blade is on screen at ${viewport.width}px`, async ({ page }) => {
+      await openHome(page, viewport);
+      const dot = await blade(page, 'Home').evaluate((tab) => {
+        const { display, right, width } = getComputedStyle(tab, '::before');
+        const left = tab.getBoundingClientRect().left + tab.offsetWidth;
+        return { display, left: left - parseFloat(right) - parseFloat(width) };
+      });
+      expect(dot.display).toBe('block');
+      expect(dot.left).toBeGreaterThanOrEqual(4);
+    });
+  }
+
   test('beside a card stack, sideways moves the cards', async ({ page }) => {
     await openHome(page, { width: 844, height: 390 });
     await swipe(page, [500, 200], [300, 205]);
