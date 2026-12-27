@@ -53,7 +53,7 @@ newer version that has provenance first. An exclusion is a last resort, pinned t
 
 ## Architecture Overview
 
-Personal portfolio styled as an Xbox 360 dashboard replica. Next.js 15, tRPC, Prisma.
+Personal portfolio styled as an Xbox 360 dashboard replica. Next.js 16, tRPC, Prisma.
 
 ### Audio System
 `useAudioManager` implements global audio pooling:
