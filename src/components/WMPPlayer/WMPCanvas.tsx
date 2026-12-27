@@ -45,6 +45,7 @@ export function WMPCanvas({
 
   return (
     <div
+      data-part="wmp-canvas"
       className={styles.canvas}
       style={{
         width: skinDef.view.width,

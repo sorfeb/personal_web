@@ -95,6 +95,7 @@ export function WMPButton({
       // oxlint-disable-next-line personal-web/use-ui-button -- drawn by the skin's bitmaps
       <button
         type="button"
+        data-part="wmp-button"
         className={`${styles.button} ${styles.control}`}
         style={box}
         data-control={name}
@@ -111,7 +112,7 @@ export function WMPButton({
    * its own shape on top; the dead ones stay part of the picture.
    */
   return (
-    <div className={styles.button} style={box}>
+    <div data-part="wmp-button" className={styles.button} style={box}>
       {clickRegions?.map((region) => {
         if (!region.onClick || !region.bounds) return null;
         const { x, y, width, height } = region.bounds;
@@ -130,7 +131,7 @@ export function WMPButton({
         };
 
         return (
-          <div key={region.id} className={styles.region} style={place}>
+          <div key={region.id} data-part="wmp-region" className={styles.region} style={place}>
             {/* oxlint-disable-next-line personal-web/use-ui-button -- a piece of the skin's bitmap */}
             <button
               type="button"

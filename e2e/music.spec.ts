@@ -73,7 +73,7 @@ const openPlayer = async (page: Page, songs: object[]) => {
 const player = (page: Page) => page.locator('[class*="playerWindow"]');
 const control = (page: Page, name: string) =>
   player(page).getByRole('button', { name, exact: true });
-const screen = (page: Page) => player(page).locator('[class*="WMPScreen_screen__"]');
+const screen = (page: Page) => player(page).locator('[data-part="wmp-screen"]');
 
 test("the dashboard's button opens the songs, with the cover on the screen", async ({ page }) => {
   await openPlayer(page, [song('First', 'slow'), song('Second', 'b')]);

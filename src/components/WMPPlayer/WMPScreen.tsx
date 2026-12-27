@@ -23,7 +23,7 @@ export function WMPScreen({ state, style }: WMPScreenProps) {
   const [missing, setMissing] = useState<string | null>(null);
 
   return (
-    <div className={styles.screen} style={style}>
+    <div data-part="wmp-screen" className={styles.screen} style={style}>
       {cover && cover !== missing ? (
         // eslint-disable-next-line @next/next/no-img-element -- YouTube's thumbnail, already the size it is
         <img
