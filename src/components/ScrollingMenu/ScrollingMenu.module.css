@@ -207,3 +207,29 @@
     animation: leave var(--duration-slow) var(--ease-smooth);
   }
 }
+
+/* Browsers from before 2024 have no pow(). Even steps lose the distance, not the menu. */
+@supports not (opacity: pow(1, 1)) {
+  .menu {
+    height: calc(1em + var(--step) * (var(--menu-count) - 1) * 0.9);
+  }
+
+  .menuItem {
+    --size: calc(1 - var(--depth) * 0.14);
+    --travel: calc(var(--step) * var(--depth) * 0.9);
+
+    opacity: calc(1 - var(--depth) * 0.08);
+  }
+}
+
+@supports not (opacity: pow(1, 1)) {
+  @media (width <= 768px) and (height > 500px) {
+    .menu {
+      height: var(--touch-target);
+    }
+
+    .menuItem {
+      --travel: calc(var(--step) * var(--depth) * 0.75);
+    }
+  }
+}
