@@ -9,7 +9,8 @@
     "hasPreview": true,
     "width": 859,
     "height": 468,
-    "body": { "left": 250, "top": 0, "width": 346, "height": 344 }
+    "body": { "left": 250, "top": 0, "width": 346, "height": 344 },
+    "screen": "effects"
   },
   {
     "id": "activate",
@@ -105,7 +106,8 @@
     "hasPreview": true,
     "width": 1005,
     "height": 600,
-    "body": { "left": 169, "top": 0, "width": 619, "height": 367 }
+    "body": { "left": 169, "top": 0, "width": 619, "height": 367 },
+    "screen": "effects"
   },
   {
     "id": "arizona-diamondbacks-xp",
@@ -129,7 +131,8 @@
     "hasPreview": true,
     "width": 689,
     "height": 795,
-    "body": { "left": 3, "top": 0, "width": 686, "height": 540 }
+    "body": { "left": 3, "top": 0, "width": 686, "height": 540 },
+    "screen": "effects"
   },
   {
     "id": "atomic",
@@ -153,7 +156,8 @@
     "hasPreview": false,
     "width": 680,
     "height": 288,
-    "body": { "left": 171, "top": 23, "width": 347, "height": 245 }
+    "body": { "left": 171, "top": 23, "width": 347, "height": 245 },
+    "screen": "effects"
   },
   {
     "id": "back-to-the-future-trilogy",
@@ -177,7 +181,8 @@
     "hasPreview": true,
     "width": 396,
     "height": 304,
-    "body": { "left": 0, "top": 1, "width": 393, "height": 290 }
+    "body": { "left": 0, "top": 1, "width": 393, "height": 290 },
+    "screen": "effects"
   },
   {
     "id": "biomechanical",
@@ -249,7 +254,8 @@
     "hasPreview": false,
     "width": 304,
     "height": 291,
-    "body": { "left": 8, "top": 2, "width": 289, "height": 288 }
+    "body": { "left": 8, "top": 2, "width": 289, "height": 288 },
+    "screen": "effects"
   },
   {
     "id": "bluesky",
@@ -309,7 +315,8 @@
     "hasPreview": true,
     "width": 593,
     "height": 600,
-    "body": { "left": 1, "top": 71, "width": 592, "height": 469 }
+    "body": { "left": 1, "top": 71, "width": 592, "height": 469 },
+    "screen": "effects"
   },
   {
     "id": "canvas",
@@ -321,7 +328,8 @@
     "hasPreview": false,
     "width": 403,
     "height": 377,
-    "body": { "left": 0, "top": 0, "width": 403, "height": 377 }
+    "body": { "left": 0, "top": 0, "width": 403, "height": 377 },
+    "screen": "effects"
   },
   {
     "id": "carbon",
@@ -333,7 +341,8 @@
     "hasPreview": false,
     "width": 152,
     "height": 152,
-    "body": { "left": 0, "top": 0, "width": 151, "height": 151 }
+    "body": { "left": 0, "top": 0, "width": 151, "height": 151 },
+    "screen": "effects"
   },
   {
     "id": "catwoman",
@@ -381,7 +390,8 @@
     "hasPreview": true,
     "width": 289,
     "height": 283,
-    "body": { "left": 0, "top": 0, "width": 289, "height": 283 }
+    "body": { "left": 0, "top": 0, "width": 289, "height": 283 },
+    "screen": "effects"
   },
   {
     "id": "combat-flight-simulator-3",
@@ -453,7 +463,8 @@
     "hasPreview": false,
     "width": 445,
     "height": 295,
-    "body": { "left": 6, "top": 10, "width": 430, "height": 274 }
+    "body": { "left": 6, "top": 10, "width": 430, "height": 274 },
+    "screen": "effects"
   },
   {
     "id": "cubist",
@@ -465,7 +476,8 @@
     "hasPreview": false,
     "width": 508,
     "height": 350,
-    "body": { "left": 162, "top": 0, "width": 346, "height": 220 }
+    "body": { "left": 162, "top": 0, "width": 346, "height": 220 },
+    "screen": "effects"
   },
   {
     "id": "cxt1",
@@ -489,7 +501,8 @@
     "hasPreview": true,
     "width": 524,
     "height": 430,
-    "body": { "left": 1, "top": 1, "width": 521, "height": 427 }
+    "body": { "left": 1, "top": 1, "width": 521, "height": 427 },
+    "screen": "effects"
   },
   {
     "id": "daftplayer",
@@ -585,7 +598,8 @@
     "hasPreview": true,
     "width": 557,
     "height": 411,
-    "body": { "left": 3, "top": 5, "width": 547, "height": 399 }
+    "body": { "left": 3, "top": 5, "width": 547, "height": 399 },
+    "screen": "effects"
   },
   {
     "id": "faith-hill",
@@ -597,7 +611,8 @@
     "hasPreview": false,
     "width": 651,
     "height": 688,
-    "body": { "left": 12, "top": 22, "width": 627, "height": 432 }
+    "body": { "left": 12, "top": 22, "width": 627, "height": 432 },
+    "screen": "effects"
   },
   {
     "id": "figure8",
@@ -621,7 +636,8 @@
     "hasPreview": false,
     "width": 483,
     "height": 321,
-    "body": { "left": 50, "top": 0, "width": 366, "height": 259 }
+    "body": { "left": 50, "top": 0, "width": 366, "height": 259 },
+    "screen": "effects"
   },
   {
     "id": "fransisyoung",
@@ -693,7 +709,8 @@
     "hasPreview": true,
     "width": 245,
     "height": 575,
-    "body": { "left": 6, "top": 84, "width": 216, "height": 486 }
+    "body": { "left": 6, "top": 84, "width": 216, "height": 486 },
+    "screen": "effects"
   },
   {
     "id": "gold",
@@ -717,7 +734,8 @@
     "hasPreview": true,
     "width": 324,
     "height": 253,
-    "body": { "left": 0, "top": 0, "width": 324, "height": 253 }
+    "body": { "left": 0, "top": 0, "width": 324, "height": 253 },
+    "screen": "effects"
   },
   {
     "id": "gorillaz",
@@ -837,7 +855,8 @@
     "hasPreview": true,
     "width": 594,
     "height": 498,
-    "body": { "left": 15, "top": 10, "width": 390, "height": 399 }
+    "body": { "left": 15, "top": 10, "width": 390, "height": 399 },
+    "screen": "effects"
   },
   {
     "id": "ice",
@@ -861,7 +880,8 @@
     "hasPreview": false,
     "width": 288,
     "height": 255,
-    "body": { "left": 0, "top": 0, "width": 288, "height": 254 }
+    "body": { "left": 0, "top": 0, "width": 288, "height": 254 },
+    "screen": "effects"
   },
   {
     "id": "ilo",
@@ -885,7 +905,8 @@
     "hasPreview": true,
     "width": 670,
     "height": 313,
-    "body": { "left": 250, "top": 1, "width": 251, "height": 311 }
+    "body": { "left": 250, "top": 1, "width": 251, "height": 311 },
+    "screen": "effects"
   },
   {
     "id": "israeli",
@@ -921,7 +942,8 @@
     "hasPreview": true,
     "width": 430,
     "height": 565,
-    "body": { "left": 0, "top": 0, "width": 430, "height": 565 }
+    "body": { "left": 0, "top": 0, "width": 430, "height": 565 },
+    "screen": "effects"
   },
   {
     "id": "jewel",
@@ -981,7 +1003,8 @@
     "hasPreview": true,
     "width": 511,
     "height": 453,
-    "body": { "left": 8, "top": 3, "width": 436, "height": 347 }
+    "body": { "left": 8, "top": 3, "width": 436, "height": 347 },
+    "screen": "effects"
   },
   {
     "id": "kungfuchaos",
@@ -1077,7 +1100,8 @@
     "hasPreview": true,
     "width": 516,
     "height": 496,
-    "body": { "left": 0, "top": 0, "width": 336, "height": 405 }
+    "body": { "left": 0, "top": 0, "width": 336, "height": 405 },
+    "screen": "effects"
   },
   {
     "id": "major-league-basebal-xp",
@@ -1149,7 +1173,8 @@
     "hasPreview": true,
     "width": 440,
     "height": 336,
-    "body": { "left": 5, "top": 0, "width": 356, "height": 332 }
+    "body": { "left": 5, "top": 0, "width": 356, "height": 332 },
+    "screen": "effects"
   },
   {
     "id": "metro",
@@ -1173,7 +1198,8 @@
     "hasPreview": true,
     "width": 481,
     "height": 282,
-    "body": { "left": 0, "top": 0, "width": 481, "height": 282 }
+    "body": { "left": 0, "top": 0, "width": 481, "height": 282 },
+    "screen": "video"
   },
   {
     "id": "miniplayer",
@@ -1197,7 +1223,8 @@
     "hasPreview": true,
     "width": 321,
     "height": 268,
-    "body": { "left": 0, "top": 0, "width": 204, "height": 230 }
+    "body": { "left": 0, "top": 0, "width": 204, "height": 230 },
+    "screen": "effects"
   },
   {
     "id": "motherland",
@@ -1221,7 +1248,8 @@
     "hasPreview": true,
     "width": 320,
     "height": 240,
-    "body": { "left": 1, "top": 1, "width": 319, "height": 239 }
+    "body": { "left": 1, "top": 1, "width": 319, "height": 239 },
+    "screen": "effects"
   },
   {
     "id": "my-halloween-wmp",
@@ -1281,7 +1309,8 @@
     "hasPreview": false,
     "width": 844,
     "height": 211,
-    "body": { "left": 0, "top": 0, "width": 844, "height": 211 }
+    "body": { "left": 0, "top": 0, "width": 844, "height": 211 },
+    "screen": "effects"
   },
   {
     "id": "new-super-mario-bros",
@@ -1317,7 +1346,8 @@
     "hasPreview": false,
     "width": 517,
     "height": 396,
-    "body": { "left": 47, "top": 19, "width": 426, "height": 351 }
+    "body": { "left": 47, "top": 19, "width": 426, "height": 351 },
+    "screen": "effects"
   },
   {
     "id": "npr",
@@ -1365,7 +1395,8 @@
     "hasPreview": true,
     "width": 446,
     "height": 286,
-    "body": { "left": 159, "top": 0, "width": 287, "height": 286 }
+    "body": { "left": 159, "top": 0, "width": 287, "height": 286 },
+    "screen": "effects"
   },
   {
     "id": "orion",
@@ -1389,7 +1420,8 @@
     "hasPreview": false,
     "width": 153,
     "height": 200,
-    "body": { "left": 0, "top": 0, "width": 153, "height": 200 }
+    "body": { "left": 0, "top": 0, "width": 153, "height": 200 },
+    "screen": "effects"
   },
   {
     "id": "plus-bionic-dot",
@@ -1473,7 +1505,8 @@
     "hasPreview": true,
     "width": 219,
     "height": 212,
-    "body": { "left": 0, "top": 1, "width": 218, "height": 211 }
+    "body": { "left": 0, "top": 1, "width": 218, "height": 211 },
+    "screen": "effects"
   },
   {
     "id": "pressthegreenbutton",
@@ -1497,7 +1530,8 @@
     "hasPreview": true,
     "width": 680,
     "height": 475,
-    "body": { "left": 207, "top": 3, "width": 260, "height": 468 }
+    "body": { "left": 207, "top": 3, "width": 260, "height": 468 },
+    "screen": "effects"
   },
   {
     "id": "project-gotham-racing-2",
@@ -1581,7 +1615,8 @@
     "hasPreview": true,
     "width": 311,
     "height": 288,
-    "body": { "left": 0, "top": 0, "width": 311, "height": 288 }
+    "body": { "left": 0, "top": 0, "width": 311, "height": 288 },
+    "screen": "effects"
   },
   {
     "id": "radial",
@@ -1593,7 +1628,8 @@
     "hasPreview": false,
     "width": 561,
     "height": 372,
-    "body": { "left": 7, "top": 10, "width": 522, "height": 331 }
+    "body": { "left": 7, "top": 10, "width": 522, "height": 331 },
+    "screen": "effects"
   },
   {
     "id": "raptor",
@@ -1605,7 +1641,8 @@
     "hasPreview": true,
     "width": 550,
     "height": 300,
-    "body": { "left": 30, "top": 30, "width": 516, "height": 256 }
+    "body": { "left": 30, "top": 30, "width": 516, "height": 256 },
+    "screen": "effects"
   },
   {
     "id": "rave-mp",
@@ -1641,7 +1678,8 @@
     "hasPreview": true,
     "width": 256,
     "height": 130,
-    "body": { "left": 0, "top": 0, "width": 256, "height": 130 }
+    "body": { "left": 0, "top": 0, "width": 256, "height": 130 },
+    "screen": "effects"
   },
   {
     "id": "robbie",
@@ -1677,7 +1715,8 @@
     "hasPreview": true,
     "width": 279,
     "height": 277,
-    "body": { "left": 0, "top": 0, "width": 279, "height": 277 }
+    "body": { "left": 0, "top": 0, "width": 279, "height": 277 },
+    "screen": "effects"
   },
   {
     "id": "rusty",
@@ -1689,7 +1728,8 @@
     "hasPreview": true,
     "width": 275,
     "height": 241,
-    "body": { "left": 0, "top": 0, "width": 275, "height": 241 }
+    "body": { "left": 0, "top": 0, "width": 275, "height": 241 },
+    "screen": "effects"
   },
   {
     "id": "stalker",
@@ -1797,7 +1837,8 @@
     "hasPreview": true,
     "width": 524,
     "height": 231,
-    "body": { "left": 2, "top": 0, "width": 522, "height": 231 }
+    "body": { "left": 2, "top": 0, "width": 522, "height": 231 },
+    "screen": "effects"
   },
   {
     "id": "splat",
@@ -1845,7 +1886,8 @@
     "hasPreview": true,
     "width": 296,
     "height": 364,
-    "body": { "left": 6, "top": 29, "width": 277, "height": 333 }
+    "body": { "left": 6, "top": 29, "width": 277, "height": 333 },
+    "screen": "effects"
   },
   {
     "id": "star-wars",
@@ -1929,7 +1971,8 @@
     "hasPreview": true,
     "width": 770,
     "height": 373,
-    "body": { "left": 169, "top": 40, "width": 419, "height": 330 }
+    "body": { "left": 169, "top": 40, "width": 419, "height": 330 },
+    "screen": "effects"
   },
   {
     "id": "t3-skynet-media-player",
@@ -2109,7 +2152,8 @@
     "hasPreview": false,
     "width": 451,
     "height": 447,
-    "body": { "left": 9, "top": 8, "width": 436, "height": 432 }
+    "body": { "left": 9, "top": 8, "width": 436, "height": 432 },
+    "screen": "effects"
   },
   {
     "id": "toshiba-stack",
@@ -2133,7 +2177,8 @@
     "hasPreview": false,
     "width": 600,
     "height": 256,
-    "body": { "left": 121, "top": 1, "width": 293, "height": 254 }
+    "body": { "left": 121, "top": 1, "width": 293, "height": 254 },
+    "screen": "effects"
   },
   {
     "id": "unity",
@@ -2157,7 +2202,8 @@
     "hasPreview": false,
     "width": 830,
     "height": 450,
-    "body": { "left": 200, "top": 11, "width": 401, "height": 428 }
+    "body": { "left": 200, "top": 11, "width": 401, "height": 428 },
+    "screen": "effects"
   },
   {
     "id": "ursula",
@@ -2181,7 +2227,8 @@
     "hasPreview": true,
     "width": 450,
     "height": 350,
-    "body": { "left": 21, "top": 29, "width": 401, "height": 304 }
+    "body": { "left": 21, "top": 29, "width": 401, "height": 304 },
+    "screen": "effects"
   },
   {
     "id": "v2-underworld",
@@ -2229,7 +2276,8 @@
     "hasPreview": false,
     "width": 400,
     "height": 364,
-    "body": { "left": 0, "top": 0, "width": 400, "height": 364 }
+    "body": { "left": 0, "top": 0, "width": 400, "height": 364 },
+    "screen": "effects"
   },
   {
     "id": "winme",
@@ -2241,7 +2289,8 @@
     "hasPreview": false,
     "width": 420,
     "height": 340,
-    "body": { "left": 0, "top": 0, "width": 420, "height": 340 }
+    "body": { "left": 0, "top": 0, "width": 420, "height": 340 },
+    "screen": "effects"
   },
   {
     "id": "windowsmediacenter10",
@@ -2265,7 +2314,8 @@
     "hasPreview": false,
     "width": 410,
     "height": 257,
-    "body": { "left": 3, "top": 1, "width": 401, "height": 187 }
+    "body": { "left": 3, "top": 1, "width": 401, "height": 187 },
+    "screen": "effects"
   },
   {
     "id": "windows-xp-media-center-edition",

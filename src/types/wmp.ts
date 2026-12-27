@@ -107,6 +107,8 @@ export interface SkinElement {
   backgroundTiled?: boolean;
   /** Opacity, 0-255. */
   alphaBlend?: number;
+  /** Where the album cover goes. Set by the parser, on one element at most. */
+  isScreen?: boolean;
   /** Hidden until a script shows it, and we run none. Set by the parser. */
   startsHidden?: boolean;
   toolTip?: string;
@@ -255,8 +257,6 @@ export interface WMPPlayerState {
   duration: number; // in seconds
   positionString: string; // formatted time (e.g., "1:23")
   durationString: string; // formatted duration (e.g., "3:45")
-  trackName: string;
-  artist: string;
 
   // Playlist
   playlist: Track[];
@@ -280,6 +280,8 @@ export interface WMPPlayerState {
 
   // Loading state
   isLoading: boolean;
+  /** Songs in a row that would not play. */
+  failures: number;
   error: string | null;
 }
 
@@ -305,7 +307,9 @@ export type WMPPlayerAction =
   | { type: 'RESET_EQ' }
   | { type: 'SET_LOADING'; isLoading: boolean }
   | { type: 'SET_ERROR'; error: string | null }
-  | { type: 'TRACK_ENDED' };
+  | { type: 'TRACK_ENDED' }
+  /** The song will not play, so the next one gets its turn. */
+  | { type: 'TRACK_FAILED' };
 
 // WMP binding translation
 

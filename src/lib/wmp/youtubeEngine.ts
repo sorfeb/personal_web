@@ -5,9 +5,14 @@
  * volume) plus a set of callbacks, letting `useWMPPlayer` treat YouTube exactly
  * like the `<audio>` element it already manages.
  *
- * The engine owns a hidden container appended to <body>. YouTube refuses to
- * play when the player is `display: none`, so the container is positioned
- * offscreen (present in the DOM, visually gone) rather than hidden outright.
+ * There is one YouTube player for the whole visit. Making it takes seconds and
+ * loading a song into it well under one, so it is made early (`warmYouTube`) and
+ * never thrown away. An engine takes hold of it by loading a song, and from then
+ * on only that engine hears from it or can work it.
+ *
+ * It lives in a hidden container appended to <body>. YouTube refuses to play
+ * when the player is `display: none`, so the container is positioned offscreen
+ * (present in the DOM, visually gone) rather than hidden outright.
  *
  * Only the slice of the IFrame API we use is typed below, which avoids taking
  * on a `@types/youtube` dependency.
@@ -32,14 +37,12 @@ interface YTPlayerEvent {
 interface YTPlayer {
   playVideo(): void;
   pauseVideo(): void;
-  stopVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   setVolume(volume: number): void;
   loadVideoById(videoId: string): void;
   cueVideoById(videoId: string, startSeconds?: number): void;
   getCurrentTime(): number;
   getDuration(): number;
-  destroy(): void;
 }
 
 interface YTNamespace {
@@ -79,6 +82,12 @@ const IFRAME_API_SRC = 'https://www.youtube.com/iframe_api';
 /** Progress poll cadence while playing (ms). Matches WMP's ~1/sec LCD needs. */
 const POLL_INTERVAL_MS = 250;
 
+/**
+ * How long a song may take to start before it counts as dead. Longer than a slow
+ * connection needs, shorter than a listener waits.
+ */
+const START_TIMEOUT_MS = 12_000;
+
 let apiPromise: Promise<YTNamespace> | null = null;
 
 /**
@@ -86,95 +95,58 @@ let apiPromise: Promise<YTNamespace> | null = null;
  * `onYouTubeIframeAPIReady` so we don't clobber another consumer.
  */
 function loadIframeApi(): Promise<YTNamespace> {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new Error('YouTube IFrame API requires a browser'));
-  }
-  if (window.YT?.Player) {
-    return Promise.resolve(window.YT);
-  }
-  if (apiPromise) return apiPromise;
+  if (window.YT?.Player) return Promise.resolve(window.YT);
 
-  apiPromise = new Promise<YTNamespace>((resolve) => {
+  apiPromise ??= new Promise<YTNamespace>((resolve, reject) => {
     const previous = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       previous?.();
       if (window.YT) resolve(window.YT);
     };
 
-    // Reuse an existing tag if the script is already in flight.
-    const existing = document.querySelector(`script[src="${IFRAME_API_SRC}"]`);
-    if (!existing) {
-      const tag = document.createElement('script');
-      tag.src = IFRAME_API_SRC;
-      document.head.appendChild(tag);
-    }
+    const tag = document.createElement('script');
+    tag.src = IFRAME_API_SRC;
+    tag.onerror = () => {
+      // Forgotten, so that the next song asks again.
+      apiPromise = null;
+      tag.remove();
+      reject(new Error('Failed to load the YouTube player'));
+    };
+    document.head.appendChild(tag);
   });
 
   return apiPromise;
 }
 
-export interface YouTubeEngineCallbacks {
-  /** Fired ~4x/sec while playing with the current position in seconds. */
-  onTime?: (seconds: number) => void;
-  /** Fired once per track when the duration becomes known. */
-  onDuration?: (seconds: number) => void;
-  /** Fired when the video reaches its end. */
-  onEnded?: () => void;
-  /** Buffering (true) / ready-to-play (false). */
-  onLoadingChange?: (loading: boolean) => void;
-  /** A playback/network error occurred. */
-  onError?: (message: string) => void;
+let playerPromise: Promise<YTPlayer> | null = null;
+/** Who the player works for. */
+let holder: YouTubeEngine | null = null;
+
+function createContainer(): HTMLDivElement {
+  const container = document.createElement('div');
+  Object.assign(container.style, {
+    position: 'fixed',
+    left: '-10000px',
+    top: '0px',
+    width: '200px',
+    height: '200px',
+    opacity: '0',
+    pointerEvents: 'none',
+  } satisfies Partial<CSSStyleDeclaration>);
+  // Out of the tab order too: focus would vanish into a player nobody can see.
+  container.inert = true;
+  document.body.appendChild(container);
+  return container;
 }
 
-/**
- * Imperative YouTube playback engine. One instance per WMP player; reused
- * across tracks via {@link load}.
- */
-export class YouTubeEngine {
-  private readonly container: HTMLDivElement;
-  private readonly mountEl: HTMLDivElement;
-  private player: YTPlayer | null = null;
-  private ready = false;
-  /** Loaded, never played. */
-  private isCued = false;
-  private destroyed = false;
-  private pollTimer: ReturnType<typeof setInterval> | null = null;
-  private pending: { videoId: string; autoplay: boolean } | null = null;
-  private currentVideoId: string | null = null;
-  private lastDuration = 0;
-  private pendingVolume: number | null = null;
+async function createPlayer(): Promise<YTPlayer> {
+  const YT = await loadIframeApi();
+  // YT replaces the passed element with the iframe, so mount on a child.
+  const mount = document.createElement('div');
+  createContainer().appendChild(mount);
 
-  constructor(private readonly callbacks: YouTubeEngineCallbacks) {
-    this.container = document.createElement('div');
-    Object.assign(this.container.style, {
-      position: 'fixed',
-      left: '-10000px',
-      top: '0px',
-      width: '200px',
-      height: '200px',
-      opacity: '0',
-      pointerEvents: 'none',
-    } satisfies Partial<CSSStyleDeclaration>);
-    this.container.setAttribute('aria-hidden', 'true');
-
-    // YT replaces the passed element with the iframe, so mount on a child.
-    this.mountEl = document.createElement('div');
-    this.container.appendChild(this.mountEl);
-    document.body.appendChild(this.container);
-  }
-
-  /** Load the IFrame API and instantiate the underlying player. */
-  async init(): Promise<void> {
-    let YT: YTNamespace;
-    try {
-      YT = await loadIframeApi();
-    } catch {
-      this.callbacks.onError?.('Failed to load the YouTube player');
-      return;
-    }
-    if (this.destroyed) return;
-
-    this.player = new YT.Player(this.mountEl, {
+  return new Promise((resolve) => {
+    new YT.Player(mount, {
       width: 200,
       height: 200,
       playerVars: {
@@ -188,31 +160,62 @@ export class YouTubeEngine {
         origin: window.location.origin,
       },
       events: {
-        onReady: this.handleReady,
-        onStateChange: this.handleStateChange,
-        onError: this.handleError,
+        onReady: ({ target }) => resolve(target),
+        onStateChange: ({ data }) => holder?.handleStateChange(data),
+        onError: () => holder?.handleError(),
       },
     });
-  }
+  });
+}
 
-  private handleReady = () => {
-    this.ready = true;
-    if (this.pendingVolume !== null) {
-      this.player?.setVolume(this.pendingVolume);
-      this.pendingVolume = null;
-    }
-    if (this.pending) {
-      const { videoId, autoplay } = this.pending;
-      this.pending = null;
-      this.load(videoId, { autoplay });
-    }
-  };
+function getPlayer(): Promise<YTPlayer> {
+  playerPromise ??= createPlayer().catch((error: unknown) => {
+    playerPromise = null;
+    throw error;
+  });
+  return playerPromise;
+}
 
-  private handleStateChange = (event: YTPlayerEvent) => {
-    const state = event.data;
+/** Get the player ready before anyone presses Play. Failing is fine: Play tries again. */
+export const warmYouTube = (): void => {
+  void getPlayer().catch(() => {});
+};
+
+export interface YouTubeEngineCallbacks {
+  /** Fired ~4x/sec while playing with the current position in seconds. */
+  onTime?: (seconds: number) => void;
+  /** Fired once per track when the duration becomes known. */
+  onDuration?: (seconds: number) => void;
+  /** Fired when the video reaches its end. */
+  onEnded?: () => void;
+  /** Waiting for sound (true) / playing or at rest (false). */
+  onLoadingChange?: (loading: boolean) => void;
+  /** The song will not play: gone, blocked by its owner, or out of reach. */
+  onFailed?: () => void;
+}
+
+/** What one media player does with YouTube. */
+export class YouTubeEngine {
+  /** Set while this engine holds the player and that is ready. */
+  private player: YTPlayer | null = null;
+  private videoId: string | null = null;
+  private wantsPlay = false;
+  /** Loaded, never played. */
+  private isCued = false;
+  /** YouTube has already refused this one. */
+  private isRefused = false;
+  private volume = 100;
+  private lastDuration = 0;
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
+  private startTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(private readonly callbacks: YouTubeEngineCallbacks) {}
+
+  handleStateChange(state: number): void {
     switch (state) {
       case 1: // PLAYING
         this.isCued = false;
+        this.stopWaiting();
         this.callbacks.onLoadingChange?.(false);
         this.emitDuration();
         this.startPolling();
@@ -225,25 +228,45 @@ export class YouTubeEngine {
         this.callbacks.onEnded?.();
         break;
       case 3: // BUFFERING
-        this.callbacks.onLoadingChange?.(true);
+        if (this.wantsPlay) this.callbacks.onLoadingChange?.(true);
         break;
       case 5: // CUED
-        this.callbacks.onLoadingChange?.(false);
         this.emitDuration();
         break;
       default:
         break;
     }
-  };
+  }
 
-  private handleError = () => {
+  handleError(): void {
+    // Only cued, it is nobody's concern until someone presses Play.
+    this.isRefused = true;
+    if (this.wantsPlay) this.fail();
+  }
+
+  private fail() {
     this.stopPolling();
-    this.callbacks.onError?.('YouTube could not play this track');
-  };
+    this.stopWaiting();
+    this.wantsPlay = false;
+    // Pressing Play again is a new attempt, with its own time limit.
+    this.isCued = true;
+    this.callbacks.onLoadingChange?.(false);
+    this.callbacks.onFailed?.();
+  }
+
+  private waitForStart() {
+    this.stopWaiting();
+    this.callbacks.onLoadingChange?.(true);
+    this.startTimer = setTimeout(() => this.fail(), START_TIMEOUT_MS);
+  }
+
+  private stopWaiting() {
+    if (this.startTimer !== null) clearTimeout(this.startTimer);
+    this.startTimer = null;
+  }
 
   private emitDuration() {
-    if (!this.player) return;
-    const duration = this.player.getDuration();
+    const duration = this.player?.getDuration();
     if (duration && duration !== this.lastDuration) {
       this.lastDuration = duration;
       this.callbacks.onDuration?.(duration);
@@ -260,86 +283,100 @@ export class YouTubeEngine {
   }
 
   private stopPolling() {
-    if (this.pollTimer !== null) {
-      clearInterval(this.pollTimer);
-      this.pollTimer = null;
-    }
+    if (this.pollTimer !== null) clearInterval(this.pollTimer);
+    this.pollTimer = null;
   }
 
   /** Cue or play a video. Safe to call before the player is ready. */
   load(videoId: string, { autoplay }: { autoplay: boolean }): void {
-    this.currentVideoId = videoId;
+    if (holder !== this) holder?.letGo();
+    // oxlint-disable-next-line typescript/no-this-alias -- there is one player, and this says whose it is
+    holder = this;
+    this.stopPolling();
+    this.videoId = videoId;
+    this.wantsPlay = autoplay;
+    this.isRefused = false;
     this.lastDuration = 0;
-    if (!this.ready || !this.player) {
-      this.pending = { videoId, autoplay };
+
+    if (this.player) {
+      this.start(this.player);
       return;
     }
-    if (autoplay) {
-      this.player.loadVideoById(videoId);
+    if (autoplay) this.callbacks.onLoadingChange?.(true);
+    getPlayer().then(
+      (player) => {
+        // Another song may have been picked meanwhile, or another engine come first.
+        if (holder !== this || this.player) return;
+        this.player = player;
+        this.start(player);
+      },
+      () => {
+        if (holder === this && this.wantsPlay) this.fail();
+      },
+    );
+  }
+
+  private start(player: YTPlayer) {
+    if (!this.videoId) return;
+    player.setVolume(this.volume);
+    this.isCued = !this.wantsPlay;
+    if (this.wantsPlay) {
+      // Counted from here, so that a slow first load of YouTube itself is not held against the song.
+      this.waitForStart();
+      player.loadVideoById(this.videoId);
     } else {
-      this.player.cueVideoById(videoId);
+      this.stopWaiting();
+      this.callbacks.onLoadingChange?.(false);
+      player.cueVideoById(this.videoId);
     }
-    this.isCued = !autoplay;
   }
 
   play(): void {
-    if (!this.ready || !this.player) {
-      if (this.pending) this.pending.autoplay = true;
+    if (holder !== this) return;
+    this.wantsPlay = true;
+    if (!this.player) {
+      this.callbacks.onLoadingChange?.(true);
       return;
     }
+    if (this.isRefused) return this.fail();
+    if (this.isCued) this.waitForStart();
     this.player.playVideo();
   }
 
   pause(): void {
-    if (!this.ready || !this.player) {
-      if (this.pending) this.pending.autoplay = false;
-      return;
-    }
-    this.player.pauseVideo();
+    if (holder !== this) return;
+    this.wantsPlay = false;
+    this.stopWaiting();
+    this.callbacks.onLoadingChange?.(false);
+    this.player?.pauseVideo();
   }
 
   /** Pause and rewind to the start (WMP "stop"). */
   stop(): void {
+    if (holder !== this) return;
+    this.pause();
     this.stopPolling();
-    if (this.ready && this.player) {
-      this.player.pauseVideo();
-      this.player.seekTo(0, true);
-    }
+    this.player?.seekTo(0, true);
   }
 
   seek(seconds: number): void {
-    if (!this.ready || !this.player) return;
+    if (holder !== this || !this.player) return;
     // seekTo() starts a video that has not played yet. Cue it from there instead.
-    if (this.isCued && this.currentVideoId) {
-      this.player.cueVideoById(this.currentVideoId, seconds);
-    } else {
-      this.player.seekTo(seconds, true);
-    }
+    if (this.isCued && this.videoId) this.player.cueVideoById(this.videoId, seconds);
+    else this.player.seekTo(seconds, true);
   }
 
   /** @param volume 0-100 (YouTube's native range). */
   setVolume(volume: number): void {
-    const clamped = Math.max(0, Math.min(100, Math.round(volume)));
-    if (this.ready && this.player) {
-      this.player.setVolume(clamped);
-    } else {
-      this.pendingVolume = clamped;
-    }
+    this.volume = Math.max(0, Math.min(100, Math.round(volume)));
+    if (holder === this) this.player?.setVolume(this.volume);
   }
 
-  getCurrentVideoId(): string | null {
-    return this.currentVideoId;
-  }
-
-  destroy(): void {
-    this.destroyed = true;
+  /** Another engine takes the player, or this one is done with it. */
+  letGo(): void {
+    this.pause();
     this.stopPolling();
-    try {
-      this.player?.destroy();
-    } catch {
-      // Player may already be torn down; ignore.
-    }
     this.player = null;
-    this.container.remove();
+    if (holder === this) holder = null;
   }
 }
