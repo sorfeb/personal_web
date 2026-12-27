@@ -1,0 +1,11 @@
+# Actions only: their pinned commits would otherwise never move. Security updates
+# for npm packages are a repository setting and need no entry here.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

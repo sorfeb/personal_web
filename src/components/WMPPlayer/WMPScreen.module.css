@@ -1,0 +1,41 @@
+.screen {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-black);
+  pointer-events: none;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: appear var(--duration-normal) var(--ease-out);
+}
+
+.blank {
+  opacity: 0.6;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: var(--spacing-4) var(--spacing-2) var(--spacing-1);
+  overflow: hidden;
+  background: var(--gradient-art-scrim);
+  color: var(--color-wmp-accent-text);
+  font: var(--typography-wmp-caption);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -40,13 +40,12 @@ export const createTRPCContext = async (opts: CreateContextOptions) => {
  */
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: undefined,
-  errorFormatter({ shape }) {
-    return {
-      ...shape,
-      data: {
-        ...shape.data,
-      },
-    };
+  errorFormatter({ shape, error }) {
+    // An unplanned failure carries database or upstream text. The route handler
+    // logs it; the visitor only learns that it failed.
+    return error.code === 'INTERNAL_SERVER_ERROR'
+      ? { ...shape, message: 'Something went wrong. Please try again later.' }
+      : shape;
   },
 });
 

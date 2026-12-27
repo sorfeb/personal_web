@@ -61,7 +61,7 @@ const BlogPage = () => {
         <PageLayout.Body>
           <div className={styles.errorContainer}>
             <h2>📚 Oops! Something went wrong</h2>
-            <p>{error.message}</p>
+            <p>The articles could not be loaded.</p>
             <button onClick={() => refetch()} className={styles.retryButton}>
               Try Again
             </button>

@@ -5,7 +5,6 @@ import { userRouter } from './user';
 import { spotifyRouter } from './spotify';
 import { blogRouter } from './blog';
 import { audioRouter } from './audio';
-import { lastfmRouter } from './lastfm';
 import { achievementsRouter } from './achievements';
 
 /**
@@ -20,7 +19,6 @@ export const appRouter = createTRPCRouter({
   spotify: spotifyRouter,
   blog: blogRouter,
   audio: audioRouter,
-  lastfm: lastfmRouter,
   achievements: achievementsRouter,
 });
 

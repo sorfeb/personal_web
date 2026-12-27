@@ -11,6 +11,7 @@ import {
   readModelPath,
 } from '@/lib/wmp/expression';
 import { WMPButton, type SkinControl } from './WMPButton';
+import { WMPScreen } from './WMPScreen';
 import { WMPSlider } from './WMPSlider';
 import styles from './WMPSubview.module.css';
 
@@ -55,7 +56,18 @@ interface WMPSubviewProps {
   playerModel: Record<string, unknown>;
   onSeek: (time: number) => void;
   onVolumeChange: (volume: number) => void;
+  /** The parent's picture, when this one is to be cut to its outline. */
+  stencil?: string;
 }
+
+/**
+ * A JPEG has no clear pixels, so skins lay one over a picture that does. A screen
+ * that fills a clipped frame has the outline of that frame, not its box.
+ */
+const needsStencil = (child: SkinElement, frame: SkinElement) =>
+  child.isScreen
+    ? Boolean(frame.colors?.clippingColor) && child.dimensions?.width === frame.dimensions?.width
+    : Boolean(child.colors?.clippingColor) && /\.jpe?g$/i.test(child.images?.default ?? '');
 
 export function WMPSubview({
   element,
@@ -66,16 +78,27 @@ export function WMPSubview({
   playerModel,
   onSeek,
   onVolumeChange,
+  stencil,
 }: WMPSubviewProps) {
-  /*
-   * Only live bindings hide an element here. A literal `visible="false"` on a
-   * nested element is a starting value that skin scripts flip (the drawers'
-   * close buttons); we run no scripts, so honouring it would lose them.
-   */
+  // Whatever the skin says about showing it: there is always a cover to show.
+  if (element.isScreen) {
+    const { width, height } = element.dimensions ?? {};
+    const place = {
+      ...element.resolved,
+      width,
+      height,
+      zIndex: element.position.zIndex,
+      maskImage: stencil && `url(${stencil})`,
+    };
+    return <WMPScreen state={playerState} style={place} />;
+  }
+
   const isHidden = evaluateModelCondition(element.visible, playerModel) === false;
   const isButton =
     element.type === 'button' || element.type === 'buttongroup' || element.type === 'pausebutton';
   if (isHidden && !isButton) return null;
+  // The drawers' parts start hidden too, but those we do slide out.
+  if (element.startsHidden && !(element.id && element.id in INSIDE_DRAWER)) return null;
 
   /*
    * `resolved` is filled by `resolveLayout` after assets load, and carries
@@ -113,6 +136,7 @@ export function WMPSubview({
         left={left}
         top={top}
         isHidden={isHidden}
+        stencil={stencil}
       />
     );
   }
@@ -158,6 +182,7 @@ export function WMPSubview({
 
     return (
       <div
+        data-part="wmp-text"
         className={styles.text}
         style={{
           left,
@@ -184,15 +209,26 @@ export function WMPSubview({
         width: element.dimensions?.width ?? backgroundImageInfo?.width,
         height: element.dimensions?.height ?? backgroundImageInfo?.height,
         zIndex: element.position.zIndex,
-        backgroundImage: backgroundImageInfo ? `url(${backgroundImageInfo.url})` : undefined,
-        backgroundRepeat: 'no-repeat',
-        backgroundSize: 'contain',
+        opacity: element.alphaBlend === undefined ? undefined : element.alphaBlend / 255,
+        // A window of its own: digits, for one, are a long strip seen through a small one.
+        overflow: element.dimensions?.width && element.dimensions.height ? 'hidden' : undefined,
         // A clipped subview's fill follows its outline, so assetLoader paints it.
         backgroundColor: element.colors?.clippingColor
           ? undefined
           : element.colors?.backgroundColor,
       }}
     >
+      {/* An element of its own, so that what the skin puts at a negative z-index
+          lies behind the picture: a screen, seen through the hole for it. */}
+      {backgroundImageInfo && (
+        <div
+          className={styles.picture}
+          style={{
+            backgroundImage: `url(${backgroundImageInfo.url})`,
+            backgroundRepeat: element.backgroundTiled ? 'repeat' : 'no-repeat',
+          }}
+        />
+      )}
       {inTabOrder(element.children ?? []).map((child, index) => {
         const key = child.id || `child_${index}`;
         const view = (
@@ -206,6 +242,7 @@ export function WMPSubview({
             playerModel={playerModel}
             onSeek={onSeek}
             onVolumeChange={onVolumeChange}
+            stencil={needsStencil(child, element) ? backgroundImageInfo?.url : undefined}
           />
         );
 

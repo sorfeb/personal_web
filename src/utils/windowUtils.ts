@@ -40,3 +40,31 @@ export const keepReachable = (
     y: clamp(position.y, body.top, body.height, viewport.height),
   };
 };
+
+/** The part of the screen the wardrobe leaves to the player. */
+const STAGE = { left: 0.04, right: 0.54, top: 0.14, floor: 0.82 };
+
+/**
+ * Stand a window on the stage floor, shrunk if it has to be.
+ *
+ * @param body - The part of the window that is drawn, relative to it.
+ * @returns where the window goes, and the spot its body stands on
+ */
+export const standIn = (body: Size & { left: number; top: number }, viewport: Size) => {
+  const width = (STAGE.right - STAGE.left) * viewport.width;
+  const floor = STAGE.floor * viewport.height;
+  const scale = Math.min(
+    1,
+    width / body.width,
+    (floor - STAGE.top * viewport.height) / body.height,
+  );
+  const middle = STAGE.left * viewport.width + width / 2;
+
+  return {
+    x: Math.round(middle - (body.left + body.width / 2) * scale),
+    y: Math.round(floor - (body.top + body.height) * scale),
+    scale,
+    floor: Math.round(floor),
+    spot: { x: Math.round(middle), width: Math.round(body.width * scale) },
+  };
+};

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { httpBatchLink } from '@trpc/client';
 import { trpc } from '../../utils/trpc';
+import { MAX_BATCH_SIZE } from '../../constants/trpc';
 
 function getBaseUrl() {
   if (typeof window !== 'undefined') return '';
@@ -18,6 +19,7 @@ export default function TRPCProvider({ children }: { children: React.ReactNode }
       links: [
         httpBatchLink({
           url: `${getBaseUrl()}/api/trpc`,
+          maxItems: MAX_BATCH_SIZE,
         }),
       ],
     }),

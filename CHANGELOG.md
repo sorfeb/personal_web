@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.12.0](https://github.com/sorfeb/personal_web/compare/v1.11.0...v1.12.0) (2026-12-25)
+
+
+### Features
+
+* **chat:** show messages as silver rows and reach older ones ([3f2f674](https://github.com/sorfeb/personal_web/commit/3f2f674236a31730ec16cfc2959d393b8a95f450))
+* **chat:** show messages as silver rows and reach older ones ([a7f6ff9](https://github.com/sorfeb/personal_web/commit/a7f6ff949397ba16af7e7dc13ce3bba4817a9066))
+* **icons:** replace Lucide with a silver set drawn for the site ([f0fb77d](https://github.com/sorfeb/personal_web/commit/f0fb77de7e1a3f324f74ffcfbae190eae1f0a017))
+* **icons:** replace Lucide with a silver set drawn for the site ([590342b](https://github.com/sorfeb/personal_web/commit/590342b68a0e6fb1eb3cacd53f5ba3b77d5f53c7))
+* send security headers ([1f265bd](https://github.com/sorfeb/personal_web/commit/1f265bd911f8f09bb64534d51e50f1ac840ce93e))
+* send security headers ([378b890](https://github.com/sorfeb/personal_web/commit/378b8907033ff762f10ad6db404f08b2608088cc))
+* **wmp:** add 199 classic skins from the Internet Archive ([4124b92](https://github.com/sorfeb/personal_web/commit/4124b92f33c52c753bd120739e05da134214818b))
+* **wmp:** add 199 classic skins from the Internet Archive ([2e73812](https://github.com/sorfeb/personal_web/commit/2e73812681b05c702c4296ff3da8a0dc1ff9380c))
+
+
+### Bug Fixes
+
+* **api:** apply one set of rules to accounts, chat and feeds ([c551922](https://github.com/sorfeb/personal_web/commit/c5519225afeb5fad0e9262fd487248f58554680a))
+* **api:** apply one set of rules to accounts, chat and feeds ([b34c89e](https://github.com/sorfeb/personal_web/commit/b34c89e1c57c74d850310f20f4149d0a4fb4a570))
+* **wmp:** list the Internet Archive in the content policy ([1ce53e1](https://github.com/sorfeb/personal_web/commit/1ce53e1c9d3c2e6b5b701d798fb638f3f9a8c7b3))
+
 ## [1.11.0](https://github.com/sorfeb/personal_web/compare/v1.10.0...v1.11.0) (2026-12-24)
 
 

@@ -45,6 +45,7 @@ export function WMPCanvas({
 
   return (
     <div
+      data-part="wmp-canvas"
       className={styles.canvas}
       style={{
         width: skinDef.view.width,
@@ -53,13 +54,7 @@ export function WMPCanvas({
       }}
     >
       {skinDef.view.elements
-        .filter((element) => {
-          // Skip elements marked as not visible
-          if (element.visible === false || element.visible === 'false') {
-            return false;
-          }
-          return true;
-        })
+        .filter((element) => !element.startsHidden)
         .map((element, index) => (
           <WMPSubview
             key={element.id || `element_${index}`}

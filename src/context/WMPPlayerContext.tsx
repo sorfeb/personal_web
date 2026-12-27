@@ -11,7 +11,7 @@ import React, {
 } from 'react';
 import type { Track } from '@/types/wmp';
 import type { WindowPosition } from '@/utils/windowUtils';
-import { DEFAULT_SKIN_ID, getSkin, type SkinManifest } from '@/lib/wmp/skinRegistry';
+import { DEFAULT_SKIN, findSkin, type SkinManifest } from '@/lib/wmp/skinRegistry';
 import { useMountEffect } from '@/hooks';
 
 /**
@@ -44,8 +44,8 @@ interface WMPPlayerContextValue {
   setCurrentPlaylist: (tracks: Track[]) => void;
   /** Atomic: load a playlist AND show the player in one step. */
   openWithPlaylist: (tracks: Track[]) => void;
-  /** Switch skins by registry id. Unknown ids fall back to the default. */
-  setSkinId: (id: string) => void;
+  /** Switch skins and remember the choice. */
+  setSkin: (skin: SkinManifest) => void;
 
   // Refs for controlling playback
   playerRef: React.RefObject<{ pause: () => void; play: () => void } | null>;
@@ -75,7 +75,7 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
    * Server and first client render must agree, so this starts at the default
    * and the persisted choice is applied on mount alongside the other prefs.
    */
-  const [skinId, setSkinIdState] = useState<string>(DEFAULT_SKIN_ID);
+  const [skin, setSkinState] = useState<SkinManifest>(DEFAULT_SKIN);
 
   // Ref to control player playback from context
   const playerRef = useRef<{ pause: () => void; play: () => void } | null>(null);
@@ -101,9 +101,8 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
 
       const savedSkin = localStorage.getItem(STORAGE_KEYS.SKIN);
       if (savedSkin !== null) {
-        // Normalised through the registry so a skin removed since the
-        // preference was written falls back instead of failing to load.
-        setSkinIdState(getSkin(savedSkin).id);
+        // Looked up, so that a skin removed since falls back instead of failing.
+        void findSkin(savedSkin).then(setSkinState, () => {});
       }
     } catch (error) {
       console.error('Failed to load WMP player preferences:', error);
@@ -184,17 +183,14 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
   /**
    * Switch skins and remember the choice.
    */
-  const setSkinId = useCallback((id: string) => {
-    const resolved = getSkin(id);
-    setSkinIdState(resolved.id);
+  const setSkin = useCallback((chosen: SkinManifest) => {
+    setSkinState(chosen);
     try {
-      localStorage.setItem(STORAGE_KEYS.SKIN, resolved.id);
+      localStorage.setItem(STORAGE_KEYS.SKIN, chosen.id);
     } catch (error) {
       console.error('Failed to save WMP skin preference:', error);
     }
   }, []);
-
-  const skin = useMemo(() => getSkin(skinId), [skinId]);
 
   const value: WMPPlayerContextValue = useMemo(
     () => ({
@@ -212,7 +208,7 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
       setPosition,
       setCurrentPlaylist,
       openWithPlaylist,
-      setSkinId,
+      setSkin,
       playerRef,
     }),
     [
@@ -229,7 +225,7 @@ export const WMPPlayerProvider: React.FC<WMPPlayerProviderProps> = ({ children }
       restore,
       setPosition,
       openWithPlaylist,
-      setSkinId,
+      setSkin,
     ],
   );
 

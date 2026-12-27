@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { ROUTES } from './routes';
+import { byClass } from './byClass';
 
 // Pages wait for images from other people's servers, which would let a slow
 // badge service fail these tests.
@@ -148,22 +149,24 @@ for (const [name, viewport] of Object.entries({
     expect(await findUnreachable(page)).toEqual([]);
 
     // Nothing may be painted over the legend, including its non-interactive half.
-    const covered = await page.evaluate(() => {
-      const legend = document.querySelector('[class*="_legend__"]')!;
+    const covered = await page.evaluate((selector) => {
+      const legend = document.querySelector(selector)!;
       return [...legend.children]
         .filter((item) => {
           const { left, top, width, height } = item.getBoundingClientRect();
           return !legend.contains(document.elementFromPoint(left + width / 2, top + height / 2));
         })
         .map((item) => item.textContent);
-    });
+    }, byClass('legend'));
     expect(covered).toEqual([]);
     // The card must stay inside the window that scrolls it.
-    const [card, panel] = await page.evaluate(() =>
-      ['playerCard', 'window'].map((part) => {
-        const box = document.querySelector(`[class*="_${part}__"]`)!.getBoundingClientRect();
-        return { left: box.left, right: box.right };
-      }),
+    const [card, panel] = await page.evaluate(
+      (selectors) =>
+        selectors.map((selector) => {
+          const box = document.querySelector(selector)!.getBoundingClientRect();
+          return { left: box.left, right: box.right };
+        }),
+      ['playerCard', 'window'].map(byClass),
     );
     expect(card.left).toBeGreaterThanOrEqual(panel.left);
     expect(card.right).toBeLessThanOrEqual(panel.right);

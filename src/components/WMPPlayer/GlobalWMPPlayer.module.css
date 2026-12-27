@@ -29,7 +29,9 @@
   user-select: none;
 
   /* Stepping aside for a drawer. */
-  transition: translate var(--duration-fast) var(--ease-out);
+  transition:
+    translate var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
 }
 
 .playerWindow.dragging {
@@ -48,6 +50,13 @@
   left: 0;
   pointer-events: auto;
   animation: fadeInScale var(--duration-normal) var(--ease-out);
+}
+
+/* Behind the stage, so out of the tab order too. Not `visibility`:
+   buttons fade every property, so for a moment after closing theirs would still
+   be hidden and could not take the focus. */
+.offStage {
+  display: none;
 }
 
 /* Minimized: hide the window but keep it mounted — the audio element and the

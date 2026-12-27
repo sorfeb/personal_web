@@ -31,6 +31,17 @@ import { resolveLayout } from '../src/lib/wmp/layout';
 import { SKINS } from '../src/lib/wmp/skinRegistry';
 import type { SkinAssets, SkinDefinition, SkinElement } from '../src/types/wmp';
 
+/** The rest of `REGION_HANDLER_KEYS` is for skins that have more buttons. */
+const INSTALLED_SKINS_HAVE: RegionHandlerKey[] = [
+  'playelement',
+  'pausebutton',
+  'stopelement',
+  'nextelement',
+  'prevelement',
+  'minimize',
+  'close',
+];
+
 const failures: string[] = [];
 
 function fail(message: string): void {
@@ -176,7 +187,7 @@ function checkRegions(skinId: string, definition: SkinDefinition): void {
     reached.add('pausebutton');
   }
 
-  for (const key of REGION_HANDLER_KEYS) {
+  for (const key of INSTALLED_SKINS_HAVE) {
     if (!reached.has(key)) fail(`[${skinId}] no control reaches "${key}"`);
   }
 }

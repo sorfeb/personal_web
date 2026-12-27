@@ -1,10 +1,13 @@
+import { emulatorHeaders, securityHeaders } from './security-headers.mjs';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
-  // Linting is oxlint's job (CI + pre-commit); ESLint is not installed.
-  eslint: { ignoreDuringBuilds: true },
+  poweredByHeader: false,
+  // CI typechecks in its own step; checking again here only slows the build.
+  typescript: { ignoreBuildErrors: true },
   /*
-   * Keep the database driver out of the webpack bundle.
+   * Keep the database driver out of the server bundle.
    *
    * Bundling a driver breaks the guarded requires they use to probe for optional
    * native accelerators. Webpack resolves a require it cannot find to an empty
@@ -56,6 +59,9 @@ const nextConfig = {
   },
   async headers() {
     return [
+      { source: '/:path*', headers: securityHeaders },
+      // After the general rule: for the same header the last match wins.
+      { source: '/embed/dos.html', headers: emulatorHeaders },
       {
         source: '/assets/:path*',
         headers: [

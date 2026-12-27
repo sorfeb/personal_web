@@ -16,7 +16,7 @@
  * now it is the exception rather than every expression.
  */
 
-import type { SkinAssets, SkinDefinition, SkinElement } from '@/types/wmp';
+import type { SkinAssets, SkinDefinition, SkinElement, SkinView } from '@/types/wmp';
 import { evaluateLayoutExpression, parseAttributeExpression } from './expression';
 import { walkElements } from './skinParser';
 
@@ -60,15 +60,41 @@ function intrinsicSize(
  *
  * Call after assets load: expressions like `balance.left+balance.width+10`
  * need image dimensions, which are only known once the bitmaps are decoded.
+ *
+ * A view may leave its size out, and is then as big as what it draws.
  */
 export function resolveLayout(definition: SkinDefinition, assets: SkinAssets): void {
   for (const view of definition.views) {
-    resolveView(view.elements, assets);
+    const background = view.elements[0] && intrinsicSize(view.elements[0], assets);
+    view.width ||= background?.width ?? 0;
+    view.height ||= background?.height ?? 0;
+    resolveView(view, assets);
+    if (view.width && view.height) continue;
+
+    const extent = drawnExtent(view.elements, assets);
+    view.width ||= extent.width;
+    view.height ||= extent.height;
   }
 }
 
-function resolveView(elements: SkinElement[], assets: SkinAssets): void {
-  const geometry = new Map<string, Geometry>();
+/** How far right and down the top-level pictures reach. */
+function drawnExtent(elements: SkinElement[], assets: SkinAssets) {
+  const shown = elements.filter((element) => !element.startsHidden);
+  const reach = (axis: Axis, side: 'width' | 'height') =>
+    Math.max(
+      0,
+      ...shown.map(
+        (element) => (element.resolved?.[axis] ?? 0) + (intrinsicSize(element, assets)[side] ?? 0),
+      ),
+    );
+  return { width: reach('left', 'width'), height: reach('top', 'height') };
+}
+
+function resolveView({ elements, width, height }: SkinView, assets: SkinAssets): void {
+  // Ids are matched in any case, as scripts were.
+  const geometry = new Map<string, Geometry>([
+    ['view', { left: 0, top: 0, width: width || null, height: height || null }],
+  ]);
   const pending: Array<{ element: SkinElement; axis: Axis; source: string }> = [];
 
   // Seed: literal positions and intrinsic sizes are known immediately.
@@ -94,7 +120,7 @@ function resolveView(elements: SkinElement[], assets: SkinAssets): void {
     }
 
     if (element.id) {
-      geometry.set(element.id, entry);
+      geometry.set(element.id.toLowerCase(), entry);
     }
 
     element.resolved = {
@@ -107,7 +133,7 @@ function resolveView(elements: SkinElement[], assets: SkinAssets): void {
     const dot = path.lastIndexOf('.');
     if (dot === -1) return null;
 
-    const entry = geometry.get(path.slice(0, dot));
+    const entry = geometry.get(path.slice(0, dot).toLowerCase());
     if (!entry) return null;
 
     const property = path.slice(dot + 1).toLowerCase();
@@ -135,7 +161,7 @@ function resolveView(elements: SkinElement[], assets: SkinAssets): void {
       item.element.resolved![item.axis] = value;
 
       if (item.element.id) {
-        const entry = geometry.get(item.element.id);
+        const entry = geometry.get(item.element.id.toLowerCase());
         if (entry) entry[item.axis] = value;
       }
     }

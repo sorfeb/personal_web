@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { ROUTES } from './routes';
+import { byClass } from './byClass';
 
 /**
  * The dashboard, its pages and the way back, without a pointer.
@@ -234,10 +235,10 @@ for (const [name, device] of Object.entries(DEVICES)) {
         await device.send(page, device.down);
         await page.waitForTimeout(300);
         tops.push(
-          await page.evaluate(() => {
-            const area = document.querySelector('[class*="_window__"]')!;
+          await page.evaluate((selector) => {
+            const area = document.querySelector(selector)!;
             return document.activeElement!.getBoundingClientRect().top + area.scrollTop;
-          }),
+          }, byClass('window')),
         );
         seen.push(await focusedText(page));
       }
@@ -274,7 +275,10 @@ for (const [name, device] of Object.entries(DEVICES)) {
 
     test('back closes the picture, then the page', async ({ page }) => {
       await open(page, '/photos');
-      await page.locator('[class*="_grid__"] button').first().focus();
+      await page
+        .locator(`${byClass('grid')} button`)
+        .first()
+        .focus();
       await device.send(page, device.confirm);
       await expect(page.locator('dialog[open]')).toBeVisible();
 

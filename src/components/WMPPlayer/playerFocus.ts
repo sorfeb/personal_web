@@ -14,9 +14,9 @@ export const focusControl = (root: ParentNode | null, ...controls: string[]): bo
   return false;
 };
 
-/** headspace shows either Play or Pause; cerulean always shows both. */
+/** headspace shows either Play or Pause, cerulean always both, others one for both. */
 export const focusPlay = (root: ParentNode | null) =>
-  focusControl(root, 'playelement', 'pausebutton');
+  focusControl(root, 'playelement', 'pausebutton', 'playpause');
 
 /** Whether focus is where a click left it, so that moving it would only be in the way. */
 export const isPointerFocus = () => {

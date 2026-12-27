@@ -79,7 +79,7 @@ Then open [http://localhost:6006](http://localhost:6006) in your browser.
 
 ## Features
 
-### Next.js 15 Powered Engine
+### Next.js 16 Powered Engine
 
 Built on the high-performance Next.js framework with lightning-fast page transitions and server-side rendering capabilities!
 
