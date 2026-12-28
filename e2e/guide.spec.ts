@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { backgrounds } from '../src/data/backgrounds';
+import { connectPad, press } from './pad';
 
 const GUEST = {
   id: null,
@@ -77,6 +78,8 @@ const openGuide = async (page: Page) => {
   await gotoDashboard(page);
   await opener(page).click();
   await expect(guide(page)).toBeVisible({ timeout: 15_000 });
+  // It takes the focus in the same step as it starts to listen.
+  await expect(guide(page).locator(':focus')).toHaveCount(1);
 };
 
 const expectInViewport = async (page: Page, target: Locator) => {
@@ -282,47 +285,6 @@ test('focus moves into the Guide, stays there and comes back', async ({ page }) 
   expect(await onPage()).toBe(true);
 });
 
-/** Standard mapping. */
-const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, RIGHT: 15 } as const;
-
-const connectPad = (page: Page) =>
-  page.addInitScript(() => {
-    const held = new Set<number>();
-    (window as unknown as { __held: Set<number> }).__held = held;
-    navigator.getGamepads = () => [
-      {
-        id: 'Test pad',
-        index: 0,
-        connected: true,
-        mapping: 'standard',
-        timestamp: performance.now(),
-        axes: [0, 0, 0, 0],
-        buttons: Array.from({ length: 17 }, (_, i) => ({
-          pressed: held.has(i),
-          touched: held.has(i),
-          value: held.has(i) ? 1 : 0,
-        })),
-      } as unknown as Gamepad,
-    ];
-    window.addEventListener('load', () => window.dispatchEvent(new Event('gamepadconnected')));
-  });
-
-/**
- * Held for whole frames, because the pad is polled once per frame and a slow
- * machine draws few.
- */
-const press = (page: Page, button: keyof typeof PAD) =>
-  page.evaluate(async (b) => {
-    const held = (window as unknown as { __held: Set<number> }).__held;
-    const frames = async () => {
-      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
-    };
-    held.add(b);
-    await frames();
-    held.delete(b);
-    await frames();
-  }, PAD[button]);
-
 const prompts = (page: Page) => guide(page).getByRole('group', { name: 'Button prompts' });
 
 test('a controller moves around the Guide, picks a blade and backs out', async ({
@@ -351,8 +313,6 @@ test('the shoulder buttons change page, and stop at the last one', async ({ page
   await connectPad(page);
   await mockApi(page);
   await openGuide(page);
-  // By now the Guide is listening.
-  await expect(guide(page).getByRole('button', { name: 'Gamer picture 20001' })).toBeVisible();
 
   const title = (name: string) => guide(page).getByRole('heading', { name, exact: true });
   for (const [button, name] of [
