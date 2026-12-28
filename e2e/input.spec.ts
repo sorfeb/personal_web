@@ -205,7 +205,9 @@ for (const [name, device] of Object.entries(DEVICES)) {
     });
 
     // Doom's keys belong to the emulator; it has its own test below.
-    for (const route of ROUTES.filter((r) => r !== '/' && r !== '/games/doom')) {
+    for (const route of [...ROUTES, '/no-such-page'].filter(
+      (r) => r !== '/' && r !== '/games/doom',
+    )) {
       test(`${route} goes back to the dashboard`, async ({ page }) => {
         await open(page, route);
         await device.send(page, device.back);

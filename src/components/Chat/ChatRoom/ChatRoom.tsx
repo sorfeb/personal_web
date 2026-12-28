@@ -12,6 +12,7 @@ import {
   DEFAULT_ROOM_SLUG,
 } from '../../../constants/chat';
 import Button from '../../ui/Button';
+import Message from '../../ui/Message';
 import MessageItem from './MessageItem';
 import MessageInput from './MessageInput';
 import styles from './ChatRoom.module.css';
@@ -61,7 +62,6 @@ const ChatRoom = memo<ChatRoomProps>(
     const {
       data,
       isLoading: messagesLoading,
-      isFetching: messagesFetching,
       refetch: refetchMessages,
       hasNextPage: hasOlder,
       isFetchingNextPage: loadingOlder,
@@ -145,12 +145,9 @@ const ChatRoom = memo<ChatRoomProps>(
     if (!messages) {
       return (
         <div className={styles.container}>
-          <div className={styles.errorState} role="alert">
-            <p>The messages could not be loaded.</p>
-            <Button variant="metallic" loading={messagesFetching} onClick={() => refetchMessages()}>
-              Try again
-            </Button>
-          </div>
+          <Message title="The messages could not be loaded." onRetry={() => void refetchMessages()}>
+            <p>Check your connection, then try again.</p>
+          </Message>
         </div>
       );
     }

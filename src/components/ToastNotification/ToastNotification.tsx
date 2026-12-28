@@ -18,6 +18,7 @@ const EXIT_ANIMATION_MS = 400;
  * Displays in lower third of screen with immersive entrance/exit sequences
  */
 function ToastNotification({
+  type,
   badge,
   title,
   subtitle,
@@ -46,9 +47,10 @@ function ToastNotification({
    */
   const handleDismiss = () => setIsExiting(true);
 
-  // Play the achievement chime once; the audio pool is external to React.
+  // The chime means an achievement, so nothing else plays it. System messages stay
+  // silent: what caused them has made its own sound.
   useMountEffect(() => {
-    soundPlayer?.('achievement');
+    if (type === 'achievement') soundPlayer?.('achievement');
   });
 
   // Auto-dismiss after `duration`, pause once the exit animation is running.

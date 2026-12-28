@@ -94,11 +94,12 @@ export const useDosBridge = ({
     return () => window.removeEventListener('message', handleMessage);
   }, [enabled]);
 
-  // Uplink: keep emulator volume in step with the site's volume control.
+  // Uplink: keep emulator volume in step with the site's volume control. Sent again
+  // once the emulator runs, because it hears nothing before that.
   useEffect(() => {
     if (!enabled) return;
     post({ type: 'dos:set-volume', volume });
-  }, [volume, enabled, post]);
+  }, [volume, enabled, status, post]);
 
   // Gamepad → DOS keys. Runs per frame but touches React never: previous
   // pressed-states live in a ref and only edges cross the postMessage wire.

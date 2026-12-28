@@ -2,7 +2,7 @@
 // PROFILE MODAL TYPES
 // ============================================
 
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode, Ref, RefObject } from 'react';
 
 // ============================================
 // BLADE NAVIGATION TYPES
@@ -20,21 +20,15 @@ export interface BladeExternalHeader {
   showClock?: boolean;
 }
 
-/** External footer action button configuration */
+/** A button prompt. The controller's button and a click on the prompt do the same. */
 export interface BladeExternalFooterAction {
   /** Unique key for the action */
   key: string;
-  /** Display label */
   label: string;
-  /** Button icon letter (e.g., 'A', 'B', 'X', 'Y') */
-  buttonIcon: string;
-  /** Button color variant */
-  variant?: 'green' | 'red' | 'blue' | 'yellow';
-  /** Click handler */
-  onClick?: () => void;
-  /** Whether button is disabled */
+  /** Never A: it presses whatever has the focus, so it cannot stand for one action. */
+  badge: 'B' | 'X' | 'Y';
+  onPress: () => void;
   disabled?: boolean;
-  /** Tooltip text */
   tooltip?: string;
 }
 
@@ -42,38 +36,6 @@ export interface BladeExternalFooterAction {
 export interface BladeExternalFooter {
   /** Array of action buttons to display */
   actions: BladeExternalFooterAction[];
-}
-
-/** Header configuration for a blade page */
-export interface BladePageHeader {
-  /** Main title displayed in the header */
-  title: string;
-  /** Optional subtitle/description */
-  subtitle?: string;
-  /** Optional icon path */
-  icon?: string;
-}
-
-/** Footer action button configuration */
-export interface BladeFooterAction {
-  /** Button key/id */
-  key: string;
-  /** Display label */
-  label: string;
-  /** Button icon (e.g., 'A', 'B', 'X', 'Y') */
-  buttonIcon: string;
-  /** Click handler */
-  onClick?: () => void;
-  /** Whether button is disabled */
-  disabled?: boolean;
-  /** Tooltip text */
-  tooltip?: string;
-}
-
-/** Footer configuration for a blade page */
-export interface BladePageFooter {
-  /** Array of action buttons to display */
-  actions: BladeFooterAction[];
 }
 
 /** Represents a single page/blade in the navigation */
@@ -86,18 +48,20 @@ export interface BladePage {
   isLabelPersonal?: boolean;
   /** React content to render when this page is active */
   content: ReactNode;
-  /** Optional internal header configuration (inside modal) */
-  header?: BladePageHeader;
-  /** Optional internal footer configuration (inside modal) */
-  footer?: BladePageFooter;
   /** Optional external header configuration (outside modal) */
   externalHeader?: BladeExternalHeader;
   /** Optional external footer configuration (outside modal) */
   externalFooter?: BladeExternalFooter;
 }
 
+export interface BladeNavigationHandle {
+  /** Open the page this many blades to the right, or to the left when negative. */
+  step: (delta: number) => void;
+}
+
 /** Props for the BladeNavigation component */
 export interface BladeNavigationProps {
+  ref?: Ref<BladeNavigationHandle>;
   /** Ordered array of pages - position determines left/right placement */
   pages: BladePage[];
   /** ID of the open page */

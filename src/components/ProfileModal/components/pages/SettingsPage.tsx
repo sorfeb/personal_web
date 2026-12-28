@@ -7,6 +7,7 @@ import { useCRTFilter } from '../../../../context/CRTFilterContext';
 import { chooseMotion, getMotionChoice, type MotionChoice } from '../../../../lib/motion';
 import Button from '../../../ui/Button/Button';
 import Toggle from '../../../ui/Toggle/Toggle';
+import VolumeControl from '../../../VolumeControl/VolumeControl';
 import styles from './pages.module.css';
 
 const MOTION_CHOICES: { value: MotionChoice; label: string }[] = [
@@ -54,6 +55,9 @@ const SettingsPage = memo(() => {
 
   return (
     <ul className={styles.settingList}>
+      <SettingRow title="Volume" description="Menu sounds, music and games.">
+        <VolumeControl inList />
+      </SettingRow>
       <SettingRow title="CRT Filter" description="Scanlines and flicker, like an old television.">
         <Toggle enabled={isEnabled} onChange={handleCRTToggle} ariaLabel="Toggle CRT filter" />
       </SettingRow>
