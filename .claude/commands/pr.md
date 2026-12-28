@@ -37,23 +37,17 @@ running it. That is what the Architecture and Evidence sections are for.
 ```bash
 gh pr create --base main --title "<title>" --body "$(cat <<'EOF'
 ## Summary
-<1-3 bullets covering ALL commits in the PR, not just the last one>
+<One sentence on what changed and why, covering ALL commits. Then the smallest visual that shows it: a `diff` of the tree, the calls or the formula.>
 
 ## Architecture
 <Mermaid diagram, ONLY if the PR qualifies. Omit this heading entirely otherwise.>
 
-## Changes
-<Key files and areas, grouped by concern>
-
 ## Evidence
-<What was verified and how. See the Evidence section for what counts.>
+<Before and after. See the Evidence section for what counts.>
 
-## Verification
-- [ ] `pnpm typecheck`
-- [ ] `pnpm lint`
-- [ ] `pnpm lint:css` (no new warnings)
-- [ ] `pnpm lint:useeffect`
-- [ ] `pnpm test:e2e`
+## Risk and rollback
+**Door:** <two-way or one-way>
+**Blast radius:** <one word, then what could break and for whom>
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 EOF
@@ -164,23 +158,23 @@ and the dashboard stops receiving anything while it is mounted.
 
 ## Evidence
 
-The browser suite in `e2e/` is the only automated test, and it runs without a database or a real
-controller. State what was actually checked:
+Show a before and an after. The reviewer should not have to run anything or take your word for it.
 
-- **Always**: the four verification commands, with their real result. If `lint:css` warnings
-  changed, give the before and after counts for the files you touched.
-- **Tests**: how many passed, which ones are new, and where the suite ran.
-- **Visual changes**: name the page and the viewport that show it. If the change is geometric, give the numbers that make it checkable: sizes,
-  ratios, breakpoints where the behavior differs.
-- **Behavioral changes**: the reproduction. What to click, which viewport, which input mode,
-  and what should happen.
-- **Anything unverified**: say so plainly, in its own line. A PR that admits the visual check
-  is outstanding is worth more than one that implies a check nobody ran. This matters most
-  when the author is an agent that cannot open a browser.
+- **Visual changes**: screenshots of `main` and of the branch, at 375px and 1280px, shown inline.
+  Load the `pr-qa-evidence` skill; it says how to take them and where they are hosted.
+- **Fixes**: the test that failed on `main` and passes now, with the measured value where there is one.
+- **Everything else**: the exact command and its output, trimmed to the lines that prove the point.
+- **Gates**: the four verification commands and the browser suite, with their real result and the pass
+  count from CI. If the `lint:css` count changed, give both numbers. Name flaky tests.
+- **Anything unverified**: say so plainly, in its own line.
 - **Never** claim a check you did not run, and never soften a failure into a warning.
 
-Evidence goes in the body as text. GitHub does not host images pasted through the API, so do
-not link local screenshot paths, they render as broken images for everyone but you.
+## Risk and rollback
+
+- **Door**: two-way when a revert restores the old state with nothing lost; one-way when it changes
+  or drops data, or a URL that is already indexed. A PR with a migration says so here.
+- **Blast radius**: one word (isolated, feature, app-wide, production data), then what could break and
+  for whom.
 
 ## Title Convention
 
