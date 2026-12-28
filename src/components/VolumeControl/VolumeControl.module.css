@@ -132,3 +132,18 @@
   box-shadow: 0 3px 6px var(--color-bg-overlay);
   transform: translate(-55%, -50%);
 }
+
+/* The full row where there is no room beside its name. Easier to drag, and it lies
+   above whatever the next row has, so the down key does not skip that row. */
+@media (width <= 768px) {
+  .inList {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .inList .controls,
+  .inList .slider {
+    flex: 1;
+    min-width: 0;
+  }
+}

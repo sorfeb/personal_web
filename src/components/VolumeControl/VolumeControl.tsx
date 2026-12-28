@@ -49,7 +49,11 @@ const VolumeControl: React.FC<VolumeControlProps> = ({
   };
 
   return (
-    <div className={icon ? `${styles.container} ${styles.withBadge}` : styles.container}>
+    <div
+      className={[styles.container, icon && styles.withBadge, inList && styles.inList]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {icon && <Image src={icon} alt="" className={styles.badge} width={28} height={28} />}
       <div className={styles.controls}>
         <Image
