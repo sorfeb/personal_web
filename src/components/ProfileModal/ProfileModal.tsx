@@ -233,17 +233,17 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
             badge: 'Y',
             tooltip: 'Apply theme changes',
             onPress: () => {
-              if (themePageRef.current) {
-                const wasDirty = themePageRef.current.isDirty;
-                themePageRef.current.apply();
-                playSound('navigation');
+              // Missing while the page slides in, when nothing can have changed yet.
+              const page = themePageRef.current;
+              const wasDirty = page?.isDirty ?? false;
+              page?.apply();
+              playSound('navigation');
 
-                if (wasDirty) {
-                  unlock('fresh-coat');
-                  showToast(createSystemToast('Theme settings applied', 'success'));
-                } else {
-                  showToast(createSystemToast('No changes to apply', 'info'));
-                }
+              if (wasDirty) {
+                unlock('fresh-coat');
+                showToast(createSystemToast('Theme settings applied', 'success'));
+              } else {
+                showToast(createSystemToast('No changes to apply', 'info'));
               }
             },
           },
