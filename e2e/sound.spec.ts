@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { connectPad, press } from './pad';
+
 /** How loud things are, and which of them make a sound. */
 
 const STORAGE_KEY = 'sorosfebria-volume';
@@ -30,7 +32,6 @@ const ANSWERS: Record<string, unknown> = {
 type SoundWindow = Window & {
   __played: { file: string; volume: number }[];
   __loudness: number[];
-  __held: Set<number>;
 };
 
 /** Nothing from other people's servers, and every sound the page starts written down. */
@@ -135,56 +136,22 @@ test('the Guide has a volume row, and the arrow keys do not get stuck on it', as
 test('a controller can change the volume in the Guide', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Controllers work in the desktop layout only');
   await prepare(page);
-  await page.addInitScript(() => {
-    const held = new Set<number>();
-    Object.assign(window, { __held: held });
-    navigator.getGamepads = () => [
-      {
-        id: 'Test pad',
-        index: 0,
-        connected: true,
-        mapping: 'standard',
-        timestamp: performance.now(),
-        axes: [0, 0, 0, 0],
-        buttons: Array.from({ length: 17 }, (_, i) => ({
-          pressed: held.has(i),
-          touched: held.has(i),
-          value: held.has(i) ? 1 : 0,
-        })),
-      } as unknown as Gamepad,
-    ];
-    window.addEventListener('load', () => window.dispatchEvent(new Event('gamepadconnected')));
-  });
-  /** Held for whole frames, because the pad is polled once per frame. */
-  const press = (button: 'up' | 'down' | 'left' | 'right') =>
-    page.evaluate(async (b) => {
-      const held = (window as unknown as SoundWindow).__held;
-      const frames = async () => {
-        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
-      };
-      held.add(b);
-      await frames();
-      held.delete(b);
-      await frames();
-    }, { up: 12, down: 13, left: 14, right: 15 }[button]);
+  await connectPad(page);
 
   await openSettings(page);
   const volume = guide(page).getByRole('slider', { name: 'Volume' });
   const crt = guide(page).getByRole('switch', { name: 'Toggle CRT filter' });
   await crt.focus();
-  await press('up');
+  await press(page, 'UP');
   await expect(volume).toBeFocused();
-  // How far depends on the machine: a slow one holds the button long enough to repeat.
-  const level = async () => Number(await volume.inputValue());
-  await press('right');
-  await expect.poll(level).toBeGreaterThan(0.2);
-  const raised = await level();
-  await press('left');
-  await expect.poll(level).toBeLessThan(raised);
-  const lowered = await level();
-  await press('down');
+  await press(page, 'RIGHT');
+  await expect(volume).toHaveAttribute('aria-valuetext', '25%');
+  await press(page, 'LEFT');
+  await press(page, 'LEFT');
+  await expect(volume).toHaveAttribute('aria-valuetext', '15%');
+  await press(page, 'DOWN');
   await expect(crt).toBeFocused();
-  expect(await level()).toBe(lowered);
+  await expect(volume).toHaveAttribute('aria-valuetext', '15%');
 });
 
 test('music follows the site volume', async ({ page }) => {
