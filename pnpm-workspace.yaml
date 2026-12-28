@@ -5,15 +5,8 @@ allowBuilds:
   lefthook: true
   prisma: true
   sharp: true
-  unrs-resolver: true
   # Postinstall only validates peer versions; `prisma generate` runs in `build`.
   '@prisma/client': false
-  # Postinstall only prints a funding banner.
-  core-js: false
-  core-js-pure: false
-  msw: false
-  # Install telemetry.
-  '@scarf/scarf': false
   # Postinstall only prints a framework notice.
   '@vercel/speed-insights': false
 

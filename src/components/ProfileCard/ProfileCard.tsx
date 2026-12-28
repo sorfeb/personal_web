@@ -27,7 +27,7 @@ interface ProfileCardProps {
  * - Shows welcome toast once per browser session (persisted via sessionStorage)
  *
  */
-export const ProfileCard: React.FC<ProfileCardProps> = ({
+const ProfileCard: React.FC<ProfileCardProps> = ({
   name: overrideName,
   gamerscore: overrideGamerscore,
   avatar: overrideAvatar,

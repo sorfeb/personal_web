@@ -9,7 +9,6 @@ import styles from './DesignSystem.module.css';
 // Lazy load tab components for code splitting
 const ToastTab = lazy(() => import('./_components/tabs/ToastTab'));
 const CardTab = lazy(() => import('./_components/tabs/CardTab'));
-const ButtonTab = lazy(() => import('./_components/tabs/ButtonTab'));
 const ColorsTab = lazy(() => import('./_components/tabs/ColorsTab'));
 const TypographyTab = lazy(() => import('./_components/tabs/TypographyTab'));
 
@@ -19,7 +18,6 @@ const COMPONENT_ITEMS: readonly TabItem[] = [
   { value: 'colors', label: 'Colors', icon: <Icon name="palette" /> },
   { value: 'toast', label: 'Toast', icon: <Icon name="bell" /> },
   { value: 'card', label: 'Xbox Card', icon: <Icon name="cards" /> },
-  { value: 'button', label: 'Help Button', icon: <Icon name="help" /> },
 ];
 
 // Loading fallback component
@@ -38,8 +36,8 @@ function TabLoadingFallback() {
  * page that documents the conventions also follows them.
  *
  * Each panel mounts only while it is active, which is what the lazy() imports
- * were always for: the chunk loads on first visit to that tab instead of all
- * five loading up front. `isActive` stays on the tab components because they
+ * were always for: the chunk loads on first visit to that tab instead of all of them
+ * loading up front. `isActive` stays on the tab components because they
  * each still use it to gate their own content.
  */
 export default function DesignSystemPage() {
@@ -71,9 +69,6 @@ export default function DesignSystemPage() {
                 </Tabs.Panel>
                 <Tabs.Panel value="card">
                   <CardTab isActive />
-                </Tabs.Panel>
-                <Tabs.Panel value="button">
-                  <ButtonTab isActive />
                 </Tabs.Panel>
               </Suspense>
             </div>

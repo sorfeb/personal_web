@@ -53,6 +53,7 @@ gh pr create --base main --title "<title>" --body "$(cat <<'EOF'
 - [ ] `pnpm lint`
 - [ ] `pnpm lint:css` (no new warnings)
 - [ ] `pnpm lint:useeffect`
+- [ ] `pnpm test:e2e`
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 EOF
@@ -163,13 +164,13 @@ and the dashboard stops receiving anything while it is mounted.
 
 ## Evidence
 
-This repo has no test runner. Storybook is the only interactive harness. So "tested" cannot
-mean a green suite, and a reviewer cannot assume one. State what was actually checked:
+The browser suite in `e2e/` is the only automated test, and it runs without a database or a real
+controller. State what was actually checked:
 
 - **Always**: the four verification commands, with their real result. If `lint:css` warnings
   changed, give the before and after counts for the files you touched.
-- **Visual changes**: name the Storybook story that shows it, so the reviewer can open exactly
-  the right one. If the change is geometric, give the numbers that make it checkable: sizes,
+- **Tests**: how many passed, which ones are new, and where the suite ran.
+- **Visual changes**: name the page and the viewport that show it. If the change is geometric, give the numbers that make it checkable: sizes,
   ratios, breakpoints where the behavior differs.
 - **Behavioral changes**: the reproduction. What to click, which viewport, which input mode,
   and what should happen.

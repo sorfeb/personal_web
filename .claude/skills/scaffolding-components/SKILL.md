@@ -1,7 +1,7 @@
 ---
 name: scaffolding-components
 description: |
-  Scaffold new React components with proper file structure, CSS modules, audio integration, and Storybook stories.
+  Scaffold new React components with proper file structure, CSS modules and audio integration.
   Use when creating new components, scaffolding UI, or when user says "create component", "new component",
   "scaffold", "generate component", or "add component".
 ---
@@ -28,9 +28,8 @@ For styling the component once it exists, load the `styling-ui` skill.
 - [ ] Step 3: Create main component file (.tsx)
 - [ ] Step 4: Create CSS module (.module.css)
 - [ ] Step 5: Create barrel export (index.ts)
-- [ ] Step 6: Create Storybook story (.stories.tsx) - if user-facing
-- [ ] Step 7: Verify audio feedback and focus styling
-- [ ] Step 8: Add responsive + reduced-motion blocks
+- [ ] Step 6: Verify audio feedback and focus styling
+- [ ] Step 7: Add responsive + reduced-motion blocks
 ```
 
 ## Directory Structure
@@ -39,11 +38,10 @@ For styling the component once it exists, load the `styling-ui` skill.
 src/components/ComponentName/
 ├── ComponentName.tsx          # Main component
 ├── ComponentName.module.css   # Scoped styles
-├── ComponentName.stories.tsx  # Storybook (optional)
 └── index.ts                   # Barrel export
 ```
 
-Naming: `PascalCase.tsx`, `PascalCase.module.css`, `PascalCase.stories.tsx`, lowercase `index.ts`.
+Naming: `PascalCase.tsx`, `PascalCase.module.css`, lowercase `index.ts`.
 
 ## Templates
 
