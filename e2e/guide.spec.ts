@@ -209,7 +209,9 @@ test('every settings row changes something', async ({ page }) => {
   const rows = guide(page).getByRole('listitem');
   await expect(rows.first()).toBeVisible();
   for (const row of await rows.all())
-    await expect(row.getByRole('switch').or(row.getByRole('group'))).toHaveCount(1);
+    await expect(
+      row.getByRole('switch').or(row.getByRole('group')).or(row.getByRole('slider')),
+    ).toHaveCount(1);
   for (const dead of ['Audio', 'Controls', 'Privacy', 'About', 'Select'])
     await expect(guide(page).getByText(dead, { exact: true })).toHaveCount(0);
 

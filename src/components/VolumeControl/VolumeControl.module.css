@@ -57,11 +57,18 @@
     /* Middle section */ rgb(50 50 50 / 80%) 95% /* Dark bottom edge */
   );
   border-radius: 6px;
-  outline: none;
   transition: background 0.3s ease;
   box-shadow:
     inset 2px 2px 4px rgb(255 255 255 / 20%),
     /* Embossed light */ inset -2px -2px 4px rgb(0 0 0 / 40%); /* Beveled dark */
+}
+
+.slider:focus-visible,
+:global(html[data-input='gamepad']) .slider:focus {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+
+  /* Clear of the thumb, which is taller than the track. */
+  outline-offset: calc(3 * var(--focus-ring-offset));
 }
 
 /* (Webkit - Chrome, Safari, Edge) */
@@ -124,4 +131,19 @@
   border-radius: var(--radius-md);
   box-shadow: 0 3px 6px var(--color-bg-overlay);
   transform: translate(-55%, -50%);
+}
+
+/* The full row where there is no room beside its name. Easier to drag, and it lies
+   above whatever the next row has, so the down key does not skip that row. */
+@media (width <= 768px) {
+  .inList {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .inList .controls,
+  .inList .slider {
+    flex: 1;
+    min-width: 0;
+  }
 }

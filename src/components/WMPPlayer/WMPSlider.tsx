@@ -7,6 +7,7 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import type { SkinElement, SkinAssets, WMPPlayerState } from '@/types/wmp';
 import { formatTime } from '@/lib/wmp/playerModel';
+import { adjustSlider } from '@/utils/slider';
 import styles from './WMPSlider.module.css';
 
 interface WMPSliderProps {
@@ -19,24 +20,11 @@ interface WMPSliderProps {
   onVolumeChange: (volume: number) => void;
 }
 
-/** One press of an arrow, in seconds or percent. The slider's own step is 1. */
-const ARROW_STEP = 5;
-
 const ARROW_SIGNS: Partial<Record<string, 1 | -1>> = {
   ArrowRight: 1,
   ArrowUp: 1,
   ArrowLeft: -1,
   ArrowDown: -1,
-};
-
-/** Move a slider one arrow press. @returns whether `element` was a slider at all. */
-export const adjustSlider = (element: Element | null, sign: 1 | -1): boolean => {
-  if (!(element instanceof HTMLInputElement) || element.type !== 'range') return false;
-  if (sign === 1) element.stepUp(ARROW_STEP);
-  else element.stepDown(ARROW_STEP);
-  // Changing a value from script is silent, and React listens for this event.
-  element.dispatchEvent(new Event('input', { bubbles: true }));
-  return true;
 };
 
 const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
