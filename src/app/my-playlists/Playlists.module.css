@@ -205,6 +205,9 @@
 /* ── Right: track / playlist list ──────────────────────────────────── */
 
 .trackPanel {
+  /* Brand green disappears on silver. */
+  --focus-ring-color: var(--color-text-inverse);
+
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -237,6 +240,7 @@
   scrollbar-color: var(--np-row) transparent;
 }
 
+/* Silver with dark text, as in the chat room: white is too faint on it. */
 .row {
   display: flex;
   align-items: center;
@@ -245,7 +249,7 @@
   padding: var(--spacing-2) var(--spacing-3);
   font-size: 0.9rem;
   text-align: left;
-  color: var(--color-white);
+  color: var(--color-text-inverse);
   background: var(--gradient-np-row);
   border: none;
   cursor: pointer;
@@ -268,7 +272,6 @@
 
 .rowActive {
   background: var(--gradient-np-row-active);
-  color: var(--color-text-inverse);
 }
 
 .rowLoading {
@@ -286,7 +289,6 @@
 .rowMeta {
   flex-shrink: 0;
   font-size: 0.75rem;
-  opacity: 0.8;
 }
 
 .eqIcon {
@@ -340,7 +342,7 @@
   margin-top: 2px;
   padding: var(--spacing-1) var(--spacing-3);
   font-size: 0.8rem;
-  color: var(--color-white);
+  color: var(--color-text-inverse);
   background: var(--np-row);
 }
 
@@ -355,7 +357,7 @@
   width: 22px;
   height: 22px;
   padding: 0;
-  color: var(--color-white);
+  color: var(--color-text-inverse);
   background: var(--np-row);
   border: none;
   border-radius: var(--radius-sm);
@@ -389,18 +391,6 @@
   gap: var(--spacing-1);
   font-size: 0.85rem;
   color: var(--color-text-secondary);
-}
-
-.legendBadgeA {
-  display: inline-grid;
-  place-items: center;
-  width: var(--spacing-5);
-  height: var(--spacing-5);
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--color-white);
-  background: var(--color-brand-primary);
-  border-radius: var(--radius-full);
 }
 
 /* ── Loading state (initial playlist fetch) ────────────────────────── */

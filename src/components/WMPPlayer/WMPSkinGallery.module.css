@@ -254,16 +254,6 @@ img.look {
   font: var(--typography-caption);
 }
 
-.badge {
-  display: grid;
-  place-items: center;
-  width: var(--spacing-5);
-  height: var(--spacing-5);
-  background: var(--color-glyph-a-base);
-  border-radius: var(--radius-full);
-  font: var(--typography-label);
-}
-
 .credit {
   max-width: 24rem;
   margin: 0 0 0 auto;

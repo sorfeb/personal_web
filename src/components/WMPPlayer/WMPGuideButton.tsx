@@ -7,6 +7,7 @@ import { useAudioManager } from '@/hooks/useAudioManager';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { DASHBOARD_SCOPE_ID } from '@/constants/dashboardNavigation';
 import { isWorthWarming, warmPlayer, whenIdle } from './warmPlayer';
+import { ButtonBadge } from '@/components/ui/Button';
 import { trpc } from '@/utils/trpc';
 import styles from './WMPGuideButton.module.css';
 
@@ -87,8 +88,8 @@ export const WMPGuideButton = memo(function WMPGuideButton() {
           </svg>
         )}
       </div>
-      <span className={styles.hint} aria-hidden="true">
-        X
+      <span className={styles.hint}>
+        <ButtonBadge button="X" size="sm" />
       </span>
     </button>
   );
