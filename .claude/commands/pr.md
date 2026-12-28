@@ -34,29 +34,15 @@ running it. That is what the Architecture and Evidence sections are for.
 
 ## PR Creation
 
+Fill in `.github/pull_request_template.md` and drop its comments. Then:
+
+- Follow the Summary sentence, which covers ALL commits, with the smallest visual that shows the
+  change: a `diff` of the tree, the calls or the formula.
+- Put `## Architecture` after the Summary, ONLY if the PR qualifies. Omit the heading otherwise.
+- End with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+
 ```bash
-gh pr create --base main --title "<title>" --body "$(cat <<'EOF'
-## Summary
-<1-3 bullets covering ALL commits in the PR, not just the last one>
-
-## Architecture
-<Mermaid diagram, ONLY if the PR qualifies. Omit this heading entirely otherwise.>
-
-## Changes
-<Key files and areas, grouped by concern>
-
-## Evidence
-<What was verified and how. See the Evidence section for what counts.>
-
-## Verification
-- [ ] `pnpm typecheck`
-- [ ] `pnpm lint`
-- [ ] `pnpm lint:css` (no new warnings)
-- [ ] `pnpm lint:useeffect`
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-EOF
-)"
+gh pr create --base main --title "<title>" --body-file <file>
 ```
 
 ## Architecture Diagram
@@ -163,23 +149,23 @@ and the dashboard stops receiving anything while it is mounted.
 
 ## Evidence
 
-This repo has no test runner. Storybook is the only interactive harness. So "tested" cannot
-mean a green suite, and a reviewer cannot assume one. State what was actually checked:
+Show a before and an after. The reviewer should not have to run anything or take your word for it.
 
-- **Always**: the four verification commands, with their real result. If `lint:css` warnings
-  changed, give the before and after counts for the files you touched.
-- **Visual changes**: name the Storybook story that shows it, so the reviewer can open exactly
-  the right one. If the change is geometric, give the numbers that make it checkable: sizes,
-  ratios, breakpoints where the behavior differs.
-- **Behavioral changes**: the reproduction. What to click, which viewport, which input mode,
-  and what should happen.
-- **Anything unverified**: say so plainly, in its own line. A PR that admits the visual check
-  is outstanding is worth more than one that implies a check nobody ran. This matters most
-  when the author is an agent that cannot open a browser.
+- **Visual changes**: screenshots of `main` and of the branch, at 375px and 1280px, shown inline.
+  Load the `pr-qa-evidence` skill; it says how to take them and where they are hosted.
+- **Fixes**: the test that failed on `main` and passes now, with the measured value where there is one.
+- **Everything else**: the exact command and its output, trimmed to the lines that prove the point.
+- **Gates**: the four verification commands and the browser suite, with their real result and the pass
+  count from CI. If the `lint:css` count changed, give both numbers. Name flaky tests.
+- **Anything unverified**: say so plainly, in its own line.
 - **Never** claim a check you did not run, and never soften a failure into a warning.
 
-Evidence goes in the body as text. GitHub does not host images pasted through the API, so do
-not link local screenshot paths, they render as broken images for everyone but you.
+## Risk and rollback
+
+- **Door**: two-way when a revert restores the old state with nothing lost; one-way when it changes
+  or drops data, or a URL that is already indexed. A PR with a migration says so here.
+- **Blast radius**: one word (isolated, feature, app-wide, production data), then what could break and
+  for whom.
 
 ## Title Convention
 

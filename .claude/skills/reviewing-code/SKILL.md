@@ -22,11 +22,11 @@ pnpm lint:css
 pnpm lint:useeffect
 ```
 
-**`lint:css` reports warnings, not errors, so it exits 0 even when it finds hundreds.** Compare
-the warning count against the pre-change count. A review that says "lint passes" because the exit
-code was 0 has checked nothing.
+**`lint:css` fails only above the limit in its `package.json` script.** A pass can still hide a new
+warning when others went away, so compare the count with the one before the change.
 
-There is no test runner. Storybook is the only interactive harness.
+Behaviour is tested with Playwright in `e2e/`, against the last `pnpm build`. A change to what a
+visitor can do needs a test there.
 
 ## Blockers
 

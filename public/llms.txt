@@ -10,21 +10,18 @@ This is a personal portfolio website built with Next.js 14, featuring an Xbox 36
 - **Animations**: Framer Motion
 - **State Management**: React Context
 - **Image Handling**: Cloudinary via next-cloudinary
-- **Documentation**: Storybook
-- **Testing**: Jest (planned)
+- **Testing**: Playwright
 - **Deployment**: Vercel
 
 ## Key Dependencies
 - react, react-dom, next
 - framer-motion (animations)
 - next-cloudinary (image optimization)
-- shepherd.js (user tours)
-- @storybook/nextjs (component documentation)
 - typescript, @types packages
 
 ## Architecture Patterns
 - **Composition over Inheritance**: Components use composition patterns
-- **Context Pattern**: VolumeContext, ShepherdTourContext for global state
+- **Context Pattern**: VolumeContext for global state
 - **Strategy Pattern**: Different rendering strategies in PageLayout
 - **Module Pattern**: CSS Modules for scoped styling
 - **Custom Hook Pattern**: useVolume for audio management
@@ -36,7 +33,6 @@ src/
 ├── components/          # Reusable React components
 ├── context/            # React Context providers
 ├── data/               # Static JSON data files
-├── stories/            # Storybook stories
 └── types/              # TypeScript type definitions
 
 public/
@@ -57,7 +53,6 @@ public/
 - Include comprehensive JSDoc comments
 - Implement audio feedback via useVolume hook
 - Use CSS Modules for styling with BEM-like naming
-- Include Storybook stories for complex components
 - Follow accessibility best practices
 
 ## Audio System
@@ -95,7 +90,6 @@ public/
 ## Development Workflow
 - TypeScript strict mode enabled
 - ESLint and Prettier for code quality
-- Storybook for component development
 - Git hooks for pre-commit validation
 - Vercel for continuous deployment
 
@@ -128,8 +122,7 @@ public/
 - Immutable state updates
 
 ## Testing Strategy
-- Component testing with Jest/React Testing Library
-- Storybook for visual regression testing
+- Browser tests with Playwright (`e2e/`)
 - Manual testing across devices
 - Performance monitoring with Lighthouse
 - Accessibility testing with axe-core
@@ -137,7 +130,6 @@ public/
 ## Documentation Standards
 - JSDoc comments for all public APIs
 - README files for complex components
-- Storybook stories with examples
 - Type definitions with descriptions
 - Inline comments for complex logic
 

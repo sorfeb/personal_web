@@ -250,7 +250,7 @@ feature-sized — the harness task list is per-session and disappears.
 2. **Load skills** — match the task to `.claude/skills/`; prefer the most specific one.
 3. **Implement** — smallest reviewable slice; independently valuable commits over one large branch.
 4. **Verify** — `pnpm typecheck`, `pnpm lint`, `pnpm lint:css`, `pnpm lint:useeffect`,
-   `pnpm test:e2e`. Storybook is the interactive harness for single components.
+   `pnpm test:e2e`.
 5. **Ship** — open the PR with `/pr` (`.claude/commands/pr.md`). It carries the
    conventions a reviewer needs when the author was an agent: full-scope summary, a Mermaid
    architecture diagram when the change crosses a boundary, and an Evidence section stating
