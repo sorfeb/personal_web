@@ -235,15 +235,6 @@
   color: var(--color-text-tertiary);
 }
 
-.errorState {
-  text-align: center;
-  padding: var(--spacing-6);
-  border-radius: var(--radius-base);
-  background: var(--color-error-bg);
-  color: var(--color-error);
-  margin: var(--spacing-4) 0;
-}
-
 .emptyState {
   text-align: center;
   padding: var(--spacing-8);

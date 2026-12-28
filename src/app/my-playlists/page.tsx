@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import PageLayout, { usePageLayout } from '@/components/PageLayout';
 import Button from '@/components/ui/Button';
+import Message from '@/components/ui/Message';
 import { SpotifyEmbed } from '@/components/WMPPlayer/engines/SpotifyEmbed';
 import { useWMPPlayer } from '@/hooks/useWMPPlayer';
 import { useAudioManager } from '@/hooks/useAudioManager';
@@ -166,7 +167,7 @@ const PlaylistsPage = () => {
   const bodyRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const { data, isLoading } = trpc.spotify.getPlaylists.useQuery();
+  const { data, isLoading, isError, refetch } = trpc.spotify.getPlaylists.useQuery();
   const playlists = data?.items ?? [];
 
   const { state } = player;
@@ -292,6 +293,10 @@ const PlaylistsPage = () => {
               <span className={styles.dot}></span>
             </div>
           </div>
+        ) : isError && !data ? (
+          <Message title="The playlists could not be loaded." onRetry={() => void refetch()}>
+            <p>Check your connection, then try again.</p>
+          </Message>
         ) : (
           <div className={styles.nowPlaying} ref={bodyRef}>
             <section className={styles.playerCard} aria-label="Player">

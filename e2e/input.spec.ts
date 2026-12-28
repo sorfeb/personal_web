@@ -205,7 +205,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
     });
 
     // Doom's keys belong to the emulator; it has its own test below.
-    for (const route of [...ROUTES, '/toast-demo'].filter(
+    for (const route of [...ROUTES, '/toast-demo', '/no-such-page'].filter(
       (r) => r !== '/' && r !== '/games/doom',
     )) {
       test(`${route} goes back to the dashboard`, async ({ page }) => {

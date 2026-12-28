@@ -92,7 +92,7 @@ const mockApi = (page: Page, answers: Record<string, unknown>, { slow }: { slow?
   });
 
 test.describe('nothing is cut off', () => {
-  for (const route of ROUTES) {
+  for (const route of [...ROUTES, '/no-such-page']) {
     if (MOVING.has(route)) continue;
     test(route, async ({ page }) => {
       await page.goto(route);
