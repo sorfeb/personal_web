@@ -2,9 +2,9 @@
 
 import React from 'react';
 import PageLayout from '../../components/PageLayout/PageLayout';
+import Message from '../../components/ui/Message';
 import { BookRack } from '../../components/Books/BookRack/BookRack';
 import { trpc } from '../../utils/trpc';
-import styles from './Blog.module.css';
 
 /**
  * Article data structure for Medium blog posts
@@ -59,13 +59,9 @@ const BlogPage = () => {
       <PageLayout title="Blog" size="wide" variant="windowed">
         <PageLayout.Header />
         <PageLayout.Body>
-          <div className={styles.errorContainer}>
-            <h2>📚 Oops! Something went wrong</h2>
-            <p>The articles could not be loaded.</p>
-            <button onClick={() => refetch()} className={styles.retryButton}>
-              Try Again
-            </button>
-          </div>
+          <Message title="The articles could not be loaded." onRetry={() => void refetch()}>
+            <p>Check your connection, then try again.</p>
+          </Message>
         </PageLayout.Body>
       </PageLayout>
     );
