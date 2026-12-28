@@ -11,11 +11,10 @@ import { useAchievements } from '../../hooks/useAchievements';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useMotionReduced } from '../../hooks/useMotionReduced';
 import { useIsMounted } from '@/hooks';
-import { useGamepadScope } from '../../hooks/useGamepadScope';
-import { useSpatialNavigation } from '../../hooks/useSpatialNavigation';
-import { useIsMobile } from '../../utils/responsiveUtils';
+import { useSpatialScope } from '../../hooks/useSpatialScope';
+import { useGamepadContext } from '../../context/GamepadContext';
 import { trpc } from '../../utils/trpc';
-import MotionProvider from '../Providers/MotionProvider';
+import Button from '../ui/Button/Button';
 import Tooltip from '../ui/Tooltip/Tooltip';
 import { Clock } from '../ui/Clock/Clock';
 import { useToast, createSystemToast } from '../ToastNotification';
@@ -28,26 +27,14 @@ import {
   ThemePage,
 } from './components';
 import type { ThemePageRef } from './components/pages';
-import type { BladePage, BladeExternalFooterAction } from './types';
+import type { BladeNavigationHandle, BladePage, BladeExternalFooterAction } from './types';
 import styles from './ProfileModal.module.css';
 
 interface GuideProps {
   onClose: () => void;
 }
 
-// Helper to get button variant class
-const getButtonVariantClass = (variant?: 'green' | 'red' | 'blue' | 'yellow') => {
-  switch (variant) {
-    case 'red':
-      return styles.buttonIconRed;
-    case 'blue':
-      return styles.buttonIconBlue;
-    case 'yellow':
-      return styles.buttonIconYellow;
-    default:
-      return styles.buttonIconGreen;
-  }
-};
+const PROMPT_INTENTS = { B: 'back', X: 'action', Y: 'alt' } as const;
 
 const INNER_KEYS = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End']);
 
@@ -66,7 +53,8 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const themePageRef = useRef<ThemePageRef>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
-  const isMobile = useIsMobile();
+  const bladesRef = useRef<BladeNavigationHandle>(null);
+  const { pressIntent } = useGamepadContext();
 
   const reduceMotion = useMotionReduced();
   const fadeFrom = (offset: { x?: number; y?: number; scale?: number }) =>
@@ -80,31 +68,6 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   }, [playSound, onClose]);
 
   useBodyScrollLock(isOpen, handleClose);
-
-  /**
-   * Controller scope. Pushed above the dashboard's, which is what silences the
-   * blades and card stack behind it — Phase 2 achieved that by threading a
-   * `disabled` prop down from the page, and this replaces it.
-   *
-   * Focus is handed back by `ModalFocus`, which also covers phones, where this
-   * scope is off.
-   */
-  const { moveFocus } = useSpatialNavigation({
-    containerRef: backdropRef,
-    enabled: isOpen && !isMobile,
-  });
-
-  useGamepadScope({
-    id: 'profile-modal',
-    enabled: isOpen && !isMobile,
-    handlers: {
-      up: () => moveFocus('up'),
-      down: () => moveFocus('down'),
-      left: () => moveFocus('left'),
-      right: () => moveFocus('right'),
-      back: handleClose,
-    },
-  });
 
   const profileQuery = trpc.user.getProfile.useQuery();
   const avatarsQuery = trpc.user.getAvailableAvatars.useQuery(undefined, { staleTime: Infinity });
@@ -156,9 +119,9 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const saveAction: BladeExternalFooterAction = {
     key: 'save',
     label: 'Save',
-    buttonIcon: 'A',
-    variant: 'green',
-    onClick: handleSave,
+    badge: 'Y',
+    onPress: handleSave,
+    disabled: !selectedAvatar,
     tooltip: 'Save changes',
   };
 
@@ -166,9 +129,8 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const signInAction: BladeExternalFooterAction = {
     key: 'signIn',
     label: 'Sign in',
-    buttonIcon: 'A',
-    variant: 'green',
-    onClick: handleSignIn,
+    badge: 'Y',
+    onPress: () => void handleSignIn(),
     tooltip: 'Sign in with GitHub',
   };
 
@@ -176,9 +138,8 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const logoutAction: BladeExternalFooterAction = {
     key: 'logout',
     label: 'Log out',
-    buttonIcon: 'X',
-    variant: 'blue',
-    onClick: handleLogout,
+    badge: 'X',
+    onPress: () => void handleLogout(),
     tooltip: 'Log out of your account',
   };
 
@@ -186,9 +147,8 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const backAction: BladeExternalFooterAction = {
     key: 'back',
     label: 'Back',
-    buttonIcon: 'B',
-    variant: 'red',
-    onClick: handleClose,
+    badge: 'B',
+    onPress: handleClose,
     tooltip: 'Close menu',
   };
 
@@ -196,9 +156,8 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const retryAction: BladeExternalFooterAction = {
     key: 'retry',
     label: 'Try again',
-    buttonIcon: 'A',
-    variant: 'green',
-    onClick: retryProfile,
+    badge: 'Y',
+    onPress: retryProfile,
     disabled: isLoadingProfile,
   };
 
@@ -271,10 +230,9 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
           {
             key: 'apply',
             label: 'Apply',
-            buttonIcon: 'A',
-            variant: 'green',
+            badge: 'Y',
             tooltip: 'Apply theme changes',
-            onClick: () => {
+            onPress: () => {
               if (themePageRef.current) {
                 const wasDirty = themePageRef.current.isDirty;
                 themePageRef.current.apply();
@@ -298,7 +256,30 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   // Derive active page's external header/footer from current state
   const activePage = bladePages.find((p) => p.id === activePageId);
   const activeExternalHeader = activePage?.externalHeader || null;
-  const activeExternalFooter = activePage?.externalFooter || null;
+  const prompts = activePage?.externalFooter?.actions ?? [];
+
+  const pressPrompt = (badge: BladeExternalFooterAction['badge']) => () => {
+    const prompt = prompts.find((action) => action.badge === badge);
+    if (!prompt || prompt.disabled) return false;
+    prompt.onPress();
+  };
+
+  /**
+   * Pushed above the dashboard's, which silences the blades and cards behind the
+   * Guide. `ModalFocus` hands the focus back, so this scope does not.
+   */
+  useSpatialScope({
+    id: 'profile-modal',
+    containerRef: backdropRef,
+    enabled: isOpen,
+    handlers: {
+      back: handleClose,
+      action: pressPrompt('X'),
+      alt: pressPrompt('Y'),
+      pageLeft: () => bladesRef.current?.step(-1),
+      pageRight: () => bladesRef.current?.step(1),
+    },
+  });
 
   return (
     // Clicking outside is a pointer shortcut; Back and Escape do the same job.
@@ -364,6 +345,7 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
         transition={{ duration: 0.4, ease: 'easeOut' }}
       >
         <BladeNavigation
+          ref={bladesRef}
           pages={bladePages}
           activePageId={activePageId}
           onPageChange={setActivePageId}
@@ -374,35 +356,28 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
       {/* Keyed per action, not per page: Back stays the same element when the page
           or its data changes, so it keeps the focus. */}
       <div className={styles.externalFooter}>
-        <div className={styles.footerActions}>
-          {activeExternalFooter?.actions.map((action) => (
+        <div role="group" aria-label="Button prompts" className={styles.footerActions}>
+          {prompts.map(({ key, label, badge, disabled, tooltip }) => (
             <motion.div
-              key={action.key}
+              key={key}
               initial={fadeFrom({ y: 10 })}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
             >
-              <MotionProvider>
-                <Tooltip
-                  content={action.tooltip || action.label}
-                  position="top"
-                  disabled={!action.tooltip}
+              <Tooltip content={tooltip}>
+                <Button
+                  variant="chrome"
+                  size="sm"
+                  badge={badge}
+                  className={styles.prompt}
+                  disabled={disabled}
+                  // Each action brings its own sound.
+                  clickSound={null}
+                  onClick={() => pressIntent(PROMPT_INTENTS[badge])}
                 >
-                  <button
-                    className={styles.controlButton}
-                    onClick={action.onClick}
-                    disabled={action.disabled}
-                    onMouseEnter={() => playSound('owawa')}
-                  >
-                    <span
-                      className={`${styles.buttonIcon} ${getButtonVariantClass(action.variant)}`}
-                    >
-                      {action.buttonIcon}
-                    </span>
-                    <span className={styles.buttonText}>{action.label}</span>
-                  </button>
-                </Tooltip>
-              </MotionProvider>
+                  {label}
+                </Button>
+              </Tooltip>
             </motion.div>
           ))}
         </div>

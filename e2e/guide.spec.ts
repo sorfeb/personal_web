@@ -280,12 +280,11 @@ test('focus moves into the Guide, stays there and comes back', async ({ page }) 
   expect(await onPage()).toBe(true);
 });
 
-test('a controller moves around the Guide, picks a blade and backs out', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'Controllers work in the desktop layout only');
-  await page.addInitScript(() => {
+/** Standard mapping. */
+const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, RIGHT: 15 } as const;
+
+const connectPad = (page: Page) =>
+  page.addInitScript(() => {
     const held = new Set<number>();
     (window as unknown as { __held: Set<number> }).__held = held;
     navigator.getGamepads = () => [
@@ -303,37 +302,156 @@ test('a controller moves around the Guide, picks a blade and backs out', async (
         })),
       } as unknown as Gamepad,
     ];
+    window.addEventListener('load', () => window.dispatchEvent(new Event('gamepadconnected')));
   });
-  /**
-   * Standard mapping: A is 0, B is 1, the d-pad is 12 to 15. Held for whole
-   * frames, because the pad is polled once per frame and a slow machine draws few.
-   */
-  const press = (button: number) =>
-    page.evaluate(async (b) => {
-      const held = (window as unknown as { __held: Set<number> }).__held;
-      const frames = async () => {
-        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
-      };
-      held.add(b);
-      await frames();
-      held.delete(b);
-      await frames();
-    }, button);
 
+/**
+ * Held for whole frames, because the pad is polled once per frame and a slow
+ * machine draws few.
+ */
+const press = (page: Page, button: keyof typeof PAD) =>
+  page.evaluate(async (b) => {
+    const held = (window as unknown as { __held: Set<number> }).__held;
+    const frames = async () => {
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    };
+    held.add(b);
+    await frames();
+    held.delete(b);
+    await frames();
+  }, PAD[button]);
+
+const prompts = (page: Page) => guide(page).getByRole('group', { name: 'Button prompts' });
+
+test('a controller moves around the Guide, picks a blade and backs out', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Controllers work in the desktop layout only');
+  await connectPad(page);
   await mockApi(page);
   await openGuide(page);
   await expect(guide(page).getByRole('button', { name: 'Gamer picture 20001' })).toBeVisible();
-  await page.evaluate(() => window.dispatchEvent(new Event('gamepadconnected')));
 
   const theme = blade(page, 'Theme');
-  for (let i = 0; i < 6; i++) await press(15);
+  for (let i = 0; i < 6; i++) await press(page, 'RIGHT');
   await expect(theme).toBeFocused();
-  await press(0);
+  await press(page, 'A');
   await expect(guide(page).getByRole('switch', { name: 'Toggle Water Ripples' })).toBeVisible();
 
-  await press(1);
+  await press(page, 'B');
   await expect(guide(page)).toBeHidden();
   await expect(opener(page)).toBeFocused();
+});
+
+test('the shoulder buttons change page, and stop at the last one', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Controllers work in the desktop layout only');
+  await connectPad(page);
+  await mockApi(page);
+  await openGuide(page);
+
+  const title = (name: string) => guide(page).getByRole('heading', { name, exact: true });
+  for (const [button, name] of [
+    ['RB', 'Customize Theme'],
+    ['RB', 'Customize Theme'],
+    ['LB', 'Change Gamer Picture'],
+    ['LB', 'Achievements'],
+    ['LB', 'System Settings'],
+    ['LB', 'System Settings'],
+  ] as const) {
+    await press(page, button);
+    await expect(title(name)).toBeVisible();
+  }
+});
+
+test.describe('a button prompt does what it says', () => {
+  /** Signed in, with the two requests the prompts make recorded. */
+  const openAccount = async (page: Page) => {
+    await connectPad(page);
+    await mockApi(page, ACCOUNT);
+    const sent: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() === 'POST') sent.push(new URL(request.url()).pathname);
+    });
+    await page.route('**/api/auth/**', (route) => {
+      if (route.request().url().includes('sign-out'))
+        return route.fulfill({ json: { success: true } });
+      return route.fulfill({
+        json: {
+          user: { id: 'u1', name: 'Player One', email: 'p@example.com' },
+          session: { id: 's1', userId: 'u1', expiresAt: '2999-01-01T00:00:00.000Z' },
+        },
+      });
+    });
+    await openGuide(page);
+    await expect(prompts(page).getByRole('button', { name: 'Log out' })).toBeVisible();
+    return sent;
+  };
+
+  /** The prompt with that letter on it, by hand or from the controller. */
+  const use = async (page: Page, by: string, letter: 'X' | 'Y') => {
+    if (by === 'controller') return press(page, letter);
+    return prompts(page).getByRole('button').filter({ hasText: letter }).click();
+  };
+
+  for (const by of ['controller', 'pointer']) {
+    test(`with a ${by}`, async ({ page, isMobile }) => {
+      test.skip(isMobile && by === 'controller', 'Controllers work in the desktop layout only');
+
+      const sent = await openAccount(page);
+      const save = prompts(page).getByRole('button', { name: 'Save' });
+      await expect(save).toBeDisabled();
+      await guide(page).getByRole('button', { name: 'Gamer picture 20002' }).click();
+      await expect(save).toBeEnabled();
+      await use(page, by, 'Y');
+      await expect.poll(() => sent.join()).toContain('user.updateProfile');
+      await expect(guide(page)).toBeHidden();
+
+      await opener(page).click();
+      await blade(page, 'Theme').click();
+      await guide(page).getByRole('switch', { name: 'Toggle Circle Ripples' }).click();
+      await expect(prompts(page).getByRole('button', { name: 'Apply' })).toBeVisible();
+      await use(page, by, 'Y');
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Theme settings applied' }),
+      ).toBeVisible();
+
+      await blade(page, 'Player One').click();
+      await expect(prompts(page).getByRole('button', { name: 'Log out' })).toBeVisible();
+      await use(page, by, 'X');
+      await expect.poll(() => sent.join()).toContain('sign-out');
+      await expect(guide(page)).toBeHidden();
+    });
+  }
+
+  test('and A, which presses what has the focus, is never one of them', async ({ page }) => {
+    await openAccount(page);
+    for (const name of ['Settings', 'Achievements', 'Theme', 'Player One']) {
+      await blade(page, name).click();
+      await expect(prompts(page).getByRole('button', { name: 'Back' })).toBeVisible();
+      const letters = await prompts(page).locator('[aria-hidden]').allInnerTexts();
+      expect(letters).not.toContain('A');
+      expect(letters).toContain('B');
+    }
+  });
+});
+
+test('a tooltip sits over its button and describes it', async ({ page }) => {
+  await mockApi(page);
+  await openGuide(page);
+  const back = prompts(page).getByRole('button', { name: 'Back' });
+  await expect(back).toHaveAccessibleDescription('Close menu');
+
+  const tooltip = guide(page).getByRole('tooltip', { name: 'Close menu' });
+  await expect(tooltip).toHaveCount(0);
+  await back.focus();
+  await expect(tooltip).toBeVisible();
+  await tooltip.evaluate((el) => Promise.all(el.getAnimations().map(({ finished }) => finished)));
+
+  const [over, under] = [(await tooltip.boundingBox())!, (await back.boundingBox())!];
+  expect(over.x + over.width / 2).toBeCloseTo(under.x + under.width / 2, 0);
+  expect(over.y + over.height).toBeLessThanOrEqual(under.y);
+  await expectInViewport(page, tooltip);
 });
 
 /** Opens the Guide, changes page and closes it, watching every frame. */
