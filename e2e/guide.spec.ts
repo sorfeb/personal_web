@@ -351,6 +351,8 @@ test('the shoulder buttons change page, and stop at the last one', async ({ page
   await connectPad(page);
   await mockApi(page);
   await openGuide(page);
+  // By now the Guide is listening.
+  await expect(guide(page).getByRole('button', { name: 'Gamer picture 20001' })).toBeVisible();
 
   const title = (name: string) => guide(page).getByRole('heading', { name, exact: true });
   for (const [button, name] of [
