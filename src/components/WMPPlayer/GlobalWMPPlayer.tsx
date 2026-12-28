@@ -7,7 +7,6 @@ import Button from '@/components/ui/Button';
 import { WMPPlayer, type DrawerSide } from './WMPPlayer';
 import { WMPSkinPicker } from './WMPSkinPicker';
 import { WMPSkinStage } from './WMPSkinStage';
-import { adjustSlider } from './WMPSlider';
 import { focusPlay, isPointerFocus } from './playerFocus';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useAudioManager } from '@/hooks/useAudioManager';
@@ -129,12 +128,9 @@ const GlobalWMPPlayer = memo(function GlobalWMPPlayer() {
 
   const { moveFocus } = useSpatialNavigation({ containerRef: overlayRef, enabled: isVisible });
 
-  // Left and right move a slider; up and down leave it.
   const move = (direction: SpatialDirection) => {
     const active = document.activeElement;
     if (!overlayRef.current?.contains(active) && focusPlay(overlayRef.current)) return true;
-    if (direction === 'left' && adjustSlider(active, -1)) return true;
-    if (direction === 'right' && adjustSlider(active, 1)) return true;
     return moveFocus(direction);
   };
 

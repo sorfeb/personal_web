@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import styles from './VolumeControl.module.css';
 import { useVolume } from '../../context/VolumeContext';
+import { useGamepadContext } from '../../context/GamepadContext';
 
 interface VolumeControlProps {
   /**
@@ -18,6 +19,11 @@ interface VolumeControlProps {
   icon?: string;
   /** Accessible name for the slider. */
   label?: string;
+  /**
+   * One of several controls in a list: the up and down keys go to its neighbours,
+   * as they do on a controller, where they would otherwise change the volume too.
+   */
+  inList?: boolean;
 }
 
 const VolumeControl: React.FC<VolumeControlProps> = ({
@@ -25,7 +31,9 @@ const VolumeControl: React.FC<VolumeControlProps> = ({
   onChange,
   icon,
   label = 'Volume',
+  inList = false,
 }) => {
+  const { pressIntent } = useGamepadContext();
   const { volume: siteVolume, setVolume: setSiteVolume } = useVolume();
   const volume = value ?? siteVolume;
   const setVolume = onChange ?? setSiteVolume;
@@ -34,13 +42,19 @@ const VolumeControl: React.FC<VolumeControlProps> = ({
     setVolume(parseFloat(event.target.value));
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    pressIntent(event.key === 'ArrowUp' ? 'up' : 'down');
+  };
+
   return (
     <div className={icon ? `${styles.container} ${styles.withBadge}` : styles.container}>
       {icon && <Image src={icon} alt="" className={styles.badge} width={28} height={28} />}
       <div className={styles.controls}>
         <Image
           src="/assets/icons/volume.svg"
-          alt="speaker_icon"
+          alt=""
           className={styles.icon}
           width={24}
           height={24}
@@ -52,6 +66,8 @@ const VolumeControl: React.FC<VolumeControlProps> = ({
           step="0.01"
           value={volume}
           onChange={handleVolumeChange}
+          onKeyDown={inList ? handleKeyDown : undefined}
+          aria-valuetext={`${Math.round(volume * 100)}%`}
           className={styles.slider}
           aria-label={label}
           suppressHydrationWarning={true}

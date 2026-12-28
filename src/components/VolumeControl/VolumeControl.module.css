@@ -57,11 +57,18 @@
     /* Middle section */ rgb(50 50 50 / 80%) 95% /* Dark bottom edge */
   );
   border-radius: 6px;
-  outline: none;
   transition: background 0.3s ease;
   box-shadow:
     inset 2px 2px 4px rgb(255 255 255 / 20%),
     /* Embossed light */ inset -2px -2px 4px rgb(0 0 0 / 40%); /* Beveled dark */
+}
+
+.slider:focus-visible,
+:global(html[data-input='gamepad']) .slider:focus {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+
+  /* Clear of the thumb, which is taller than the track. */
+  outline-offset: calc(3 * var(--focus-ring-offset));
 }
 
 /* (Webkit - Chrome, Safari, Edge) */
