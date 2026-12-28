@@ -424,6 +424,22 @@ test.describe('a button prompt does what it says', () => {
     });
   }
 
+  test('also while its page is still sliding in', async ({ page }) => {
+    await openAccount(page);
+    // Inside the page: a round trip could take longer than the slide.
+    await page.evaluate(async () => {
+      const press = (name: string) =>
+        [...document.querySelectorAll<HTMLElement>('[role="dialog"] button')]
+          .find((button) => button.textContent!.endsWith(name))!
+          .click();
+      press('Theme');
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      press('Apply');
+    });
+    await expect(page.getByRole('status').filter({ hasText: 'No changes to apply' })).toBeVisible();
+  });
+
   test('and A, which presses what has the focus, is never one of them', async ({ page }) => {
     await openAccount(page);
     for (const name of ['Settings', 'Achievements', 'Theme', 'Player One']) {
