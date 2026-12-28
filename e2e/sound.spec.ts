@@ -246,8 +246,7 @@ test('only an achievement plays the chime', async ({ page }) => {
   await openHome(page);
   const chimes = async () =>
     (await played(page)).filter((file) => file.startsWith('achievement')).length;
-  // The first visit earns one.
-  await expect(page.getByRole('status').filter({ hasText: 'Achievement unlocked' })).toBeVisible();
+  // The first visit earns one. Not checked by its toast, which may be gone by now.
   await expect.poll(chimes).toBe(1);
 
   await page.getByRole('button', { name: 'Open profile for Guest' }).click();
