@@ -4,7 +4,8 @@
 #   neon.sh <any neon command>                  passed through unchanged
 # NEON_API_KEY and NEON_PROJECT_ID come from the environment, or else from the `kp` vault.
 set -euo pipefail
-export NO_COLOR=1
+# MSYS_NO_PATHCONV: Git Bash would turn `api /projects` into a Windows path.
+export NO_COLOR=1 MSYS_NO_PATHCONV=1
 
 native() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 
