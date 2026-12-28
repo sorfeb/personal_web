@@ -9,7 +9,9 @@ import { useAchievements } from '../../hooks/useAchievements';
 import { useSpatialScope } from '../../hooks/useSpatialScope';
 import { useIsMobile } from '../../utils/responsiveUtils';
 import { useToast, createSystemToast } from '../ToastNotification';
+import Button from '../ui/Button';
 import { Clock } from '../ui/Clock/Clock';
+import { useGamepadContext } from '../../context/GamepadContext';
 import { scrollBehavior } from '../../lib/motion';
 import { downloadVCard } from '../../utils/vcard';
 import { identity } from '../../data/card';
@@ -39,6 +41,7 @@ const GamerCard: React.FC = () => {
   const { playSound } = useAudioManager();
   const { navigateWithSound } = useNavigationSound();
   const { showToast } = useToast();
+  const { pressIntent } = useGamepadContext();
   const { unlock, recordProgress } = useAchievements();
 
   const pageRef = useRef<HTMLDivElement>(null);
@@ -192,24 +195,25 @@ const GamerCard: React.FC = () => {
         </div>
 
         <footer className={styles.chromeFooter}>
-          <button
-            type="button"
-            className={styles.controlButton}
+          {/* Not `confirm`, which presses whatever has focus: here, this button. */}
+          <Button
+            variant="chrome"
+            size="sm"
+            badge="A"
+            clickSound={null}
             onClick={() => activateItem(MENU_ITEMS[cursorIndex])}
-            onMouseEnter={() => playSound('owawa')}
           >
-            <span className={`${styles.buttonIcon} ${styles.buttonIconGreen}`}>A</span>
-            <span className={styles.buttonText}>Select</span>
-          </button>
-          <button
-            type="button"
-            className={styles.controlButton}
-            onClick={handleBack}
-            onMouseEnter={() => playSound('owawa')}
+            Select
+          </Button>
+          <Button
+            variant="chrome"
+            size="sm"
+            badge="B"
+            clickSound={null}
+            onClick={() => pressIntent('back')}
           >
-            <span className={`${styles.buttonIcon} ${styles.buttonIconRed}`}>B</span>
-            <span className={styles.buttonText}>Back</span>
-          </button>
+            Back
+          </Button>
         </footer>
 
         <TabBar activeId={spySection} onSelect={handleTabSelect} />

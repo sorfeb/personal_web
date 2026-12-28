@@ -167,11 +167,14 @@
    .badge* rule supplies only the four color stops; the shading recipe lives here
    so all four chips are lit from the same direction. */
 .badge {
+  --badge-size: var(--spacing-5);
+
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--spacing-5);
-  height: var(--spacing-5);
+  width: var(--badge-size);
+  height: var(--badge-size);
   border-radius: var(--radius-full);
   background:
     /* Specular cap. It ends on a hard stop rather than fading out, so the eye
@@ -196,7 +199,7 @@
   /* Tied to the chip's diameter rather than the type scale: the letter has to
      fill the sphere the way the console draws it, and it must follow if the
      chip is ever resized. */
-  font-size: calc(var(--spacing-5) * 0.75);
+  font-size: calc(var(--badge-size) * 0.75);
   font-weight: var(--font-weight-bold);
   text-shadow: 0 1px 0 var(--color-glyph-emboss);
 
@@ -209,6 +212,10 @@
   transition:
     var(--transition-transform),
     box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.badgeSmall {
+  --badge-size: var(--spacing-4);
 }
 
 /* Centering the text box would leave the cap sitting low, because the box still

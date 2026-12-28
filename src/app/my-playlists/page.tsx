@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import PageLayout, { usePageLayout } from '@/components/PageLayout';
-import Button from '@/components/ui/Button';
+import PageLayout from '@/components/PageLayout';
+import Button, { ButtonBadge } from '@/components/ui/Button';
 import Message from '@/components/ui/Message';
 import { SpotifyEmbed } from '@/components/WMPPlayer/engines/SpotifyEmbed';
 import { useWMPPlayer } from '@/hooks/useWMPPlayer';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
+import { useGamepadContext } from '@/context/GamepadContext';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { useSpatialNavigation } from '@/hooks/useSpatialNavigation';
 import { trpc } from '@/utils/trpc';
@@ -123,38 +124,10 @@ const TransportButton = ({
   );
 };
 
-interface LegendBarProps {
-  inTracks: boolean;
-  spotifyUrl?: string;
-  onBackToList: () => void;
-  onOpenSpotify: () => void;
-}
-
-/** Bottom glyph legend. Separate component so it can reach PageLayout's close. */
-const LegendBar = ({ inTracks, spotifyUrl, onBackToList, onOpenSpotify }: LegendBarProps) => {
-  const { handleClose } = usePageLayout();
-
-  return (
-    <div className={styles.legend}>
-      <span className={styles.legendHint} aria-hidden="true">
-        <span className={styles.legendBadgeA}>A</span>
-        Select
-      </span>
-      <Button variant="ghost" size="sm" badge="B" onClick={inTracks ? onBackToList : handleClose}>
-        Back
-      </Button>
-      {spotifyUrl && (
-        <Button variant="ghost" size="sm" badge="Y" onClick={onOpenSpotify}>
-          Open in Spotify
-        </Button>
-      )}
-    </div>
-  );
-};
-
 const PlaylistsPage = () => {
   const { playSound } = useAudioManager();
   const { hidePlayer } = useWMPPlayerContext();
+  const { pressIntent } = useGamepadContext();
   const player = useWMPPlayer();
   const utils = trpc.useUtils();
 
@@ -536,12 +509,32 @@ const PlaylistsPage = () => {
             margin-top auto is written for. As a Body sibling it pins itself to
             the viewport bottom and shoves the window under the page title. */}
         <PageLayout.Footer>
-          <LegendBar
-            inTracks={inTracks}
-            spotifyUrl={spotifyUrl}
-            onBackToList={handleBackToPlaylists}
-            onOpenSpotify={handleOpenSpotify}
-          />
+          <div className={styles.legend}>
+            <span className={styles.legendHint} aria-hidden="true">
+              <ButtonBadge button="A" />
+              Select
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              badge="B"
+              clickSound={null}
+              onClick={() => pressIntent('back')}
+            >
+              Back
+            </Button>
+            {spotifyUrl && (
+              <Button
+                variant="ghost"
+                size="sm"
+                badge="Y"
+                clickSound={null}
+                onClick={() => pressIntent('alt')}
+              >
+                Open in Spotify
+              </Button>
+            )}
+          </div>
         </PageLayout.Footer>
       </PageLayout.Body>
     </PageLayout>

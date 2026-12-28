@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import Button from '@/components/ui/Button';
+import Button, { ButtonBadge } from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useMountEffect } from '@/hooks';
@@ -276,7 +276,7 @@ export default function WMPSkinGallery({ onClose }: WMPSkinGalleryProps) {
 
       <footer className={styles.legend}>
         <span className={styles.hint} aria-hidden="true">
-          <span className={styles.badge}>A</span>
+          <ButtonBadge button="A" />
           Wear
         </span>
         <Button variant="ghost" size="sm" badge="B" onClick={onClose}>

@@ -2,11 +2,8 @@
 
 import React, { forwardRef, memo } from 'react';
 import { useAudioManager, type SoundType } from '../../../hooks/useAudioManager';
+import ButtonBadge, { type BadgeLabel } from './ButtonBadge';
 import styles from './Button.module.css';
-
-/** Xbox controller face-button badge colors */
-const BADGE_LABELS = ['A', 'B', 'X', 'Y'] as const;
-type BadgeLabel = (typeof BADGE_LABELS)[number];
 
 export interface ButtonProps extends React.ComponentPropsWithoutRef<'button'> {
   /**
@@ -116,11 +113,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
       {...rest}
     >
       {loading && <span className={styles.spinner} aria-hidden />}
-      {badge && (
-        <span className={`${styles.badge} ${styles[`badge${badge}`]}`} aria-hidden>
-          <span className={styles.badgeLetter}>{badge}</span>
-        </span>
-      )}
+      {badge && <ButtonBadge button={badge} />}
       {icon && iconPosition === 'start' && (
         <span className={styles.icon} aria-hidden>
           {icon}
