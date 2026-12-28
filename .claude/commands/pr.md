@@ -34,24 +34,15 @@ running it. That is what the Architecture and Evidence sections are for.
 
 ## PR Creation
 
+Fill in `.github/pull_request_template.md` and drop its comments. Then:
+
+- Follow the Summary sentence, which covers ALL commits, with the smallest visual that shows the
+  change: a `diff` of the tree, the calls or the formula.
+- Put `## Architecture` after the Summary, ONLY if the PR qualifies. Omit the heading otherwise.
+- End with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+
 ```bash
-gh pr create --base main --title "<title>" --body "$(cat <<'EOF'
-## Summary
-<One sentence on what changed and why, covering ALL commits. Then the smallest visual that shows it: a `diff` of the tree, the calls or the formula.>
-
-## Architecture
-<Mermaid diagram, ONLY if the PR qualifies. Omit this heading entirely otherwise.>
-
-## Evidence
-<Before and after. See the Evidence section for what counts.>
-
-## Risk and rollback
-**Door:** <two-way or one-way>
-**Blast radius:** <one word, then what could break and for whom>
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-EOF
-)"
+gh pr create --base main --title "<title>" --body-file <file>
 ```
 
 ## Architecture Diagram
