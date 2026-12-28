@@ -1,6 +1,6 @@
 // One config for CI (`pnpm lint`, type-aware), the lefthook pre-commit hook and
-// the Claude PostToolUse hook. Replaces .eslintrc.json (next/core-web-vitals +
-// storybook); the toolchain matches tailorcv and sticker-printer.
+// the Claude PostToolUse hook. The toolchain matches tailorcv and
+// sticker-printer.
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "import", "jsx-a11y"],
@@ -25,7 +25,6 @@
     ".agents/**",
     ".claude/**",
     ".next/**",
-    "storybook-static/**",
     "next-env.d.ts"
   ],
   "rules": {
@@ -79,19 +78,18 @@
   },
   "overrides": [
     {
-      "files": ["src/components/ui/**", "**/*.stories.tsx"],
+      "files": ["src/components/ui/**"],
       "rules": { "personal-web/use-ui-button": "off" }
     },
     {
       "files": ["src/hooks/**", "src/context/**"],
       "rules": { "personal-web/no-keydown-listener": "off" }
     },
-    { "files": ["scripts/**", "**/*.stories.tsx"], "rules": { "no-console": "off" } },
+    { "files": ["scripts/**"], "rules": { "no-console": "off" } },
     {
       "files": [
         "src/components/ProfileModal/**",
         "src/components/WMPPlayer/**",
-        "src/components/ui/Tooltip/**",
         "src/components/Providers/MotionProvider.tsx"
       ],
       "rules": {

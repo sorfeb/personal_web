@@ -33,6 +33,52 @@
     "claude-blog@agricidaniel-blog": true
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/pr-command.mjs"
+            ],
+            "if": "Bash(*gh pr *)",
+            "timeout": 15,
+            "statusMessage": "Checking the PR guide is loaded"
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/pr-command.mjs"
+            ],
+            "if": "PowerShell(*gh pr *)",
+            "timeout": 15,
+            "statusMessage": "Checking the PR guide is loaded"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__t3-code__pull_request_(create|update)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/pr-command.mjs"
+            ],
+            "timeout": 15,
+            "statusMessage": "Checking the PR guide is loaded"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",

@@ -1,5 +1,6 @@
 import { useCallback, type RefObject } from 'react';
 import { scrollBehavior } from '@/lib/motion';
+import { adjustSlider } from '@/utils/slider';
 import { canScroll, closestScroller, mainScroller, stepScroll } from '@/utils/scrollArea';
 import { useAudioManager } from './useAudioManager';
 
@@ -247,6 +248,13 @@ export const useSpatialNavigation = ({
       const container = containerRef.current;
       if (!enabled || !container) return false;
 
+      // Left and right move a slider; up and down leave it.
+      const active = document.activeElement;
+      if (container.contains(active)) {
+        if (direction === 'left' && adjustSlider(active, -1)) return true;
+        if (direction === 'right' && adjustSlider(active, 1)) return true;
+      }
+
       const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
         .filter(isReachable)
         .map((element) => {
@@ -258,7 +266,7 @@ export const useSpatialNavigation = ({
 
       // Undefined when nothing here holds focus, or it was scrolled out of view.
       // The press is then an entry, not a move.
-      const origin = candidates.find(({ element }) => element === document.activeElement);
+      const origin = candidates.find(({ element }) => element === active);
       const sign = direction === 'down' ? 1 : direction === 'up' ? -1 : null;
 
       let area = origin ? closestScroller(origin.element, container) : mainScroller(container);

@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState, useCallback, memo } from 'react';
+import React, { useState, useCallback, useImperativeHandle, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import { useMotionReduced } from '../../../../hooks/useMotionReduced';
 import MotionProvider from '../../../Providers/MotionProvider';
 import BladeTab from '../BladeTab';
-import PageLayout from '../PageLayout';
 import type { BladeNavigationProps } from '../../types';
 import styles from './BladeNavigation.module.css';
 import modalStyles from '../../ProfileModal.module.css';
@@ -38,7 +37,7 @@ const fadeVariants = {
 };
 
 const BladeNavigation = memo<BladeNavigationProps>(
-  ({ pages, activePageId, onPageChange, panelRef }) => {
+  ({ ref, pages, activePageId, onPageChange, panelRef }) => {
     const { playSound } = useAudioManager();
     const reduceMotion = useMotionReduced();
     const [direction, setDirection] = useState<'left' | 'right'>('right');
@@ -57,6 +56,13 @@ const BladeNavigation = memo<BladeNavigationProps>(
       },
       [pages, activeIndex, playSound, onPageChange, panelRef],
     );
+
+    // The blades have ends: with none left on that side, there is nowhere to go.
+    useImperativeHandle(ref, () => ({
+      step: (delta) => {
+        if (pages[activeIndex + delta]) navigateToPage(activeIndex + delta);
+      },
+    }));
 
     return (
       <div className={styles.bladeContainer}>
@@ -96,9 +102,7 @@ const BladeNavigation = memo<BladeNavigationProps>(
               }}
             >
               <MotionProvider>
-                <PageLayout header={activePage.header} footer={activePage.footer}>
-                  {activePage.content}
-                </PageLayout>
+                <div className={styles.content}>{activePage.content}</div>
               </MotionProvider>
             </motion.div>
           </AnimatePresence>

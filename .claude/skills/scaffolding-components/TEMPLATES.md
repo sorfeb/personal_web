@@ -122,47 +122,6 @@ export { default } from './ComponentName';
 export type { ComponentNameProps } from './ComponentName';
 ```
 
-## Storybook Story Template
-
-Storybook is the only interactive harness in this repo; there is no test runner. Wrap in whichever
-providers the component actually consumes.
-
-```tsx
-// ComponentName.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
-import { VolumeProvider } from '@/context/VolumeContext';
-import ComponentName from './ComponentName';
-
-const meta: Meta<typeof ComponentName> = {
-  title: 'Components/ComponentName',
-  component: ComponentName,
-  decorators: [
-    (Story) => (
-      <VolumeProvider>
-        <div style={{ padding: 'var(--spacing-6)', background: 'var(--color-bg-primary)' }}>
-          <Story />
-        </div>
-      </VolumeProvider>
-    ),
-  ],
-  tags: ['autodocs'],
-  argTypes: {
-    title: { control: 'text' },
-    onClick: { action: 'clicked' },
-  },
-};
-
-export default meta;
-type Story = StoryObj<typeof ComponentName>;
-
-export const Default: Story = {
-  args: { title: 'Example' },
-};
-```
-
-Providers live in `src/context/`. Read that directory for what exists rather than assuming a
-provider from another project is present here.
-
 ## Navigating Component
 
 `navigateWithSound` plays the sound and routes. Do not stack a second `playSound` in front of it,

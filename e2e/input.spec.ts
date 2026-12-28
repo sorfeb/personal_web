@@ -205,7 +205,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
     });
 
     // Doom's keys belong to the emulator; it has its own test below.
-    for (const route of [...ROUTES, '/toast-demo'].filter(
+    for (const route of [...ROUTES, '/no-such-page'].filter(
       (r) => r !== '/' && r !== '/games/doom',
     )) {
       test(`${route} goes back to the dashboard`, async ({ page }) => {
@@ -492,13 +492,14 @@ test.describe('keyboard only', () => {
   });
 
   test('Enter and Space activate a focused button once', async ({ page }) => {
-    await open(page, '/toast-demo');
-    const count = () => page.locator('[class*="statusValue"]').first().textContent();
-    await page.getByRole('button', { name: 'Persistent' }).focus();
+    await open(page, '/');
+    const position = page.getByRole('tabpanel');
+    await expect(position).toContainText('1 of 5');
+    await page.getByRole('button', { name: 'Navigate right' }).focus();
     await page.keyboard.press('Enter');
-    await expect.poll(count).toBe('1');
+    await expect(position).toContainText('2 of 5');
     await page.keyboard.press('Space');
-    await expect.poll(count).toBe('2');
+    await expect(position).toContainText('3 of 5');
   });
 
   test('the wheel and the mouse never move focus onto a card', async ({ page }) => {

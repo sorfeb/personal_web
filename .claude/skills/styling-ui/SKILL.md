@@ -38,8 +38,8 @@ rationale you cannot infer from the values.
 **Every color, radius, shadow, duration, easing and z-index is `var(--*)`.** If the token you need
 does not exist, add it to `src/app/design-tokens.css` with a comment on why, then consume it.
 
-Stylelint enforces this. It reports warnings rather than errors, so it exits 0 either way: compare
-the count before and after your change, do not trust the exit code.
+Stylelint enforces this. It fails when there are more warnings than the limit in `package.json`.
+Lower that limit when you lower the count.
 
 ```bash
 pnpm lint:css                     # full count, compare against pre-change count

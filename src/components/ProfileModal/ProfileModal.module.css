@@ -103,87 +103,10 @@
   max-width: 900px;
 }
 
-.controlButton {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
-  background: transparent;
-  border: none;
-  color: inherit;
-  font-family: inherit;
-}
-
-.controlButton:hover {
-  background-color: rgb(255 255 255 / 10%);
-}
-
-.controlButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.controlButton:disabled:hover {
-  background-color: transparent;
-}
-
 .footerActions {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.buttonIcon {
-  width: 20px;
-  height: 20px;
-  background: #0f0;
-  color: #000;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: bold;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-/* Button color variants - Xbox controller style */
-.buttonIconGreen {
-  background: #0f0;
-  color: #000;
-  box-shadow: 0 0 8px rgb(0 255 0 / 30%);
-}
-
-.buttonIconRed {
-  background: #f00;
-  color: #000;
-  box-shadow: 0 0 8px rgb(255 0 0 / 30%);
-}
-
-.buttonIconBlue {
-  background: #0078d4;
-  color: #fff;
-  box-shadow: 0 0 8px rgb(0 120 212 / 30%);
-}
-
-.buttonIconYellow {
-  background: #ffd700;
-  color: #000;
-  box-shadow: 0 0 8px rgb(255 215 0 / 30%);
-}
-
-.controlButton:hover .buttonIcon {
-  transform: scale(calc(1 + 0.1 * var(--motion)));
-}
-
-.buttonText {
-  font-size: 14px;
-  color: #fff;
+  gap: var(--spacing-1);
 }
 
 /* The blades move inside the window's column, so it can have the full width. */
@@ -205,8 +128,8 @@
     padding: var(--spacing-2);
   }
 
-  .controlButton {
-    min-height: 44px;
+  .prompt {
+    min-height: var(--touch-target);
   }
 }
 

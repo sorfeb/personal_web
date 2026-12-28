@@ -16,12 +16,10 @@ personal_web/
 ├── src/
 │   ├── app/               # Next.js app directory (pages, layouts, routes)
 │   ├── components/        # Reusable React components (UI, widgets, etc.)
-│   ├── context/           # React context providers (global state, volume, tours)
+│   ├── context/           # React context providers (global state, volume)
 │   ├── data/              # Static data files (JSON, TypeScript lists)
 │   ├── hooks/             # Custom React hooks
-│   ├── stories/           # Storybook stories and related assets
 │   └── utils/             # Utility/helper functions
-├── .storybook/            # Storybook configuration files
 ├── .vscode/               # VSCode workspace settings
 ├── package.json           # Project dependencies and scripts
 ├── next.config.mjs        # Next.js configuration
@@ -37,8 +35,7 @@ personal_web/
 
 - All source code is under `src/`, organized by feature and type (components, data, hooks, etc.).
 - Static assets are in `public/`.
-- Configuration files for tools like Next.js, Storybook, oxlint, and Stylelint are at the root.
-- Storybook stories and related assets are in `src/stories/`.
+- Configuration files for tools like Next.js, oxlint, and Stylelint are at the root.
 - Utility functions and React contexts are separated for clarity and reuse.
 
 ## Installation
@@ -52,30 +49,6 @@ pnpm dev
 ```
 
 Then navigate your web browser to [http://localhost:3000](http://localhost:3000)
-
-## Storybook UI Guide
-
-Storybook provides an isolated environment to develop, test, and review UI components.
-
-<img width="1909" height="918" alt="screenshot-1752667940051" src="https://github.com/user-attachments/assets/8ed818e3-bdc4-4dec-a0ee-51d339f3dd66" />
-
-
-### Launch Storybook
-
-```bash
-pnpm storybook
-```
-
-Then open [http://localhost:6006](http://localhost:6006) in your browser.
-
-### Navigating Storybook
-
-- **Component List (Sidebar):** Browse all available UI components and pages in the left sidebar.
-- **Canvas:** View and interact with the selected component in the main area.
-- **Docs Tab:** See documentation, usage examples, and props for each component.
-- **Controls Panel:** Adjust component props dynamically to preview different states.
-- **Toolbar:** Use addons like Viewports to test responsiveness or switch between light/dark themes.
-
 
 ## Features
 

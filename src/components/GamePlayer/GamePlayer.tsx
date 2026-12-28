@@ -44,9 +44,10 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
   const { volume: siteVolume } = useVolume();
 
   const [powered, setPowered] = useState(true);
-  // Local to this channel: seeded from the site volume on entry, then
-  // independent — turning the game up never touches the dashboard's level.
-  const [gameVolume, setGameVolume] = useState(siteVolume);
+  // Local to this channel: the site volume until it is changed here, which never
+  // touches the dashboard's level.
+  const [ownVolume, setGameVolume] = useState<number | null>(null);
+  const gameVolume = ownVolume ?? siteVolume;
 
   const quit = () => {
     if (!powered) return;

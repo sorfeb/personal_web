@@ -60,8 +60,8 @@ See [TEMPLATE.md](TEMPLATE.md) for the section structure to use in the Linear do
 ## Plan Contents
 
 Use [TEMPLATE.md](TEMPLATE.md) rather than an inline skeleton, so there is one structure to keep
-current. Note that this repo has **no test runner**: a "testing strategy" section means the
-Storybook story and the manual verification steps, not unit tests.
+current. A "testing strategy" section means the Playwright tests in `e2e/` and the manual
+verification steps; there are no unit tests.
 
 ## Architecture Considerations
 

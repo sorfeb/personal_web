@@ -365,7 +365,7 @@ export function useWMPPlayer() {
 
   // Sync volume with the global volume context, scaled into each engine's range.
   useEffect(() => {
-    const effectiveVolume = (state.volume / 100) * (globalVolume / 100);
+    const effectiveVolume = (state.volume / 100) * globalVolume;
     const gain = state.muted ? 0 : effectiveVolume;
 
     if (audioRef.current) {
