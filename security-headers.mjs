@@ -28,6 +28,8 @@ const REPORTED = {
   'script-src': [
     "'self'",
     "'unsafe-inline'",
+    // The Game Boy emulator is WebAssembly.
+    "'wasm-unsafe-eval'",
     // The media player's YouTube engine.
     'https://www.youtube.com',
   ],

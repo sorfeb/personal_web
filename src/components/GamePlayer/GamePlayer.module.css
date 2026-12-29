@@ -33,6 +33,17 @@
   background: var(--tv-screen-bg);
 }
 
+/* Its pixels stay square, and stay pixels. */
+.screen > canvas {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* The game says it has the focus: it is running, and it takes every key. */
+.screen > canvas:focus-visible {
+  outline: none;
+}
+
 /* --- Before the game, and after it ---------------------------------------- */
 
 .title {
@@ -56,6 +67,17 @@
 .titleEpisode {
   color: var(--color-text-tertiary);
   font-size: 0.85rem;
+}
+
+.credit {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  transition: var(--transition-color);
+}
+
+.credit:hover {
+  color: var(--color-text-secondary);
 }
 
 .offAirText {

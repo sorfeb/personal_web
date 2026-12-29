@@ -11,7 +11,7 @@ import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { useMountEffect } from '@/hooks';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useVolume } from '@/context/VolumeContext';
-import type { Game } from '@/data/gamesList';
+import { PLATFORMS, type Game } from '@/data/gamesList';
 import TouchPad from './TouchPad';
 import styles from './GamePlayer.module.css';
 
@@ -65,6 +65,7 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     if (wmpVisible) hideWmp();
   });
 
+  const { quitButton } = PLATFORMS[game.platform];
   const isPlaying = status === 'booting' || status === 'running';
 
   // While a game runs, a direction or B is swallowed simply by being unhandled;
@@ -75,6 +76,7 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     handlers: {
       confirm: () => {
         if (status === 'off') setStarted(true);
+        if (status === 'failed') setStarted(false);
       },
       back: isPlaying ? undefined : quit,
     },
@@ -87,9 +89,28 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
           {status === 'off' ? (
             <div className={styles.title}>
               <h1 className={styles.titleName}>{game.title}</h1>
-              <p className={styles.titleEpisode}>{game.episode}</p>
+              <p className={styles.titleEpisode}>
+                {game.platform === 'dos' ? game.episode : `By ${game.developer}`}
+              </p>
               <Button badge="A" clickSound="navigation" onClick={() => setStarted(true)}>
                 Start
+              </Button>
+              {game.platform !== 'dos' && (
+                <a
+                  className={styles.credit}
+                  href={game.homepage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  About this game{game.license && ` · ${game.license}`}
+                </a>
+              )}
+            </div>
+          ) : status === 'failed' ? (
+            <div className={styles.title} role="alert">
+              <p className={styles.titleEpisode}>No signal. The game could not be loaded.</p>
+              <Button badge="A" onClick={() => setStarted(false)}>
+                Try again
               </Button>
             </div>
           ) : status === 'exited' ? (
@@ -119,16 +140,16 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
         <div className={styles.actions}>
           {isPlaying && (
             <span className={styles.hint}>
-              Hold <b>B</b> to power off
+              Hold <b>{quitButton}</b> to power off
             </span>
           )}
-          <Button variant="ghost" badge="B" onClick={quit}>
+          <Button variant="ghost" badge={isPlaying ? quitButton : 'B'} onClick={quit}>
             Power off
           </Button>
         </div>
       </footer>
 
-      <TouchPad actions={game.actions} onPress={press} />
+      <TouchPad actions={game.actions} isActive={isPlaying} onPress={press} />
     </div>
   );
 });

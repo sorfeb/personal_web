@@ -13,7 +13,8 @@ const GamesPage = () => (
       <div className={styles.intro}>
         <p>
           <i>
-            The DOS corner — original shareware episodes, emulated in your browser. Pick a channel.
+            DOS shareware and homebrew for the Game Boy family, emulated in your browser. Pick a
+            channel.
           </i>
         </p>
       </div>
@@ -23,12 +24,25 @@ const GamesPage = () => (
         ))}
       </div>
       <p className={styles.licenseNote}>
-        Each game is its freely distributable shareware episode, shipped complete and unmodified
-        with its original license. Emulation by{' '}
+        Every game was given away by its author. The DOS games are the shareware episodes, complete
+        and unmodified, with their original license; the others name their author and license before
+        they start. Emulation by{' '}
         <a href="https://js-dos.com" target="_blank" rel="noopener noreferrer">
           js-dos
         </a>{' '}
-        (GPL-2.0).
+        (GPL-2.0) and{' '}
+        <a href="https://github.com/joamag/boytacean" target="_blank" rel="noopener noreferrer">
+          Boytacean
+        </a>{' '}
+        (Apache-2.0). Made one of these and want it gone?{' '}
+        <a
+          href="https://github.com/sorfeb/personal_web/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Say so
+        </a>{' '}
+        and it goes.
       </p>
     </PageLayout.Body>
   </PageLayout>
