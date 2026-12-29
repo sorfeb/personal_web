@@ -17,7 +17,11 @@ test('only the auth endpoints the site uses exist', async ({ request, baseURL })
     expect(response.status(), path).toBe(404);
   }
 
-  const session = await request.get('/api/auth/get-session');
+  // From an address of its own: the pages of the whole suite share one, and sign-in answers
+  // 429 to an address after 100 requests without a pause.
+  const session = await request.get('/api/auth/get-session', {
+    headers: { 'x-forwarded-for': '203.0.113.7' },
+  });
   expect(session.status()).toBe(200);
   expect(await session.json()).toBeNull();
 });
