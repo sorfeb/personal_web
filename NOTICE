@@ -24,6 +24,9 @@ public/assets/games/roms/*
   game's licence and the author's page or source code. The ROMs are the authors'
   own files, compressed with gzip and otherwise unchanged.
 
+public/assets/games/screens/*
+  Pictures of those same games' title screens, (c) their authors.
+
 The Game Boy family is emulated by Boytacean (https://github.com/joamag/boytacean),
 (c) Joao Magalhaes, Apache License 2.0, used unmodified from npm.
 

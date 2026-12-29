@@ -65,7 +65,7 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     if (wmpVisible) hideWmp();
   });
 
-  const { quitButton } = PLATFORMS[game.platform];
+  const { quitButton, iconUrl } = PLATFORMS[game.platform];
   const isPlaying = status === 'booting' || status === 'running';
 
   // While a game runs, a direction or B is swallowed simply by being unhandled;
@@ -133,7 +133,7 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
           <VolumeControl
             value={gameVolume}
             onChange={setGameVolume}
-            icon={game.iconUrl}
+            icon={game.iconUrl ?? iconUrl}
             label={`${game.title} volume`}
           />
         </div>

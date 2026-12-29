@@ -35,8 +35,8 @@
   if (!(volume >= 0 && volume <= 1)) volume = 0.2;
 
   // The page around this one draws its own buttons for fingers, and a finger cannot
-  // give a captured mouse back.
-  var isTouch = window.matchMedia('(pointer: coarse)').matches;
+  // give a captured mouse back. A game for the keyboard has no use for it either.
+  var usesMouse = params.get('mouse') === '1' && !window.matchMedia('(pointer: coarse)').matches;
 
   function post(message) {
     if (window.parent !== window) {
@@ -50,7 +50,7 @@
     up: 265, down: 264, left: 263, right: 262,
     ctrl: 341, alt: 342, shift: 340,
     space: 32, enter: 257, esc: 256, tab: 258,
-    y: 89, n: 78,
+    a: 65, y: 89, n: 78,
   };
 
   var ci = null;
@@ -62,7 +62,7 @@
     workerThread: true,
     kiosk: true,
     autoStart: true,
-    mouseCapture: !isTouch,
+    mouseCapture: usesMouse,
     mobileControls: false,
     volume: volume,
     onEvent: function (event, arg) {

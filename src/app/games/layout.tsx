@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
+import { GAMES } from '@/data/gamesList';
 
 export const metadata: Metadata = {
   title: 'Games',
-  description:
-    'Play classic DOS shareware — DOOM, Wolfenstein 3D and Commander Keen — right in the browser, on a virtual CRT.',
+  description: `Play ${GAMES.length} free games for DOS and the Game Boy family, DOOM among them, right in the browser on a virtual CRT.`,
 };
 
 export default function GamesLayout({ children }: { children: React.ReactNode }) {

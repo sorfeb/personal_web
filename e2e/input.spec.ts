@@ -244,6 +244,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
       const rows = await cards.evaluateAll(
         (links) => new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size,
       );
+      const onCards = new Set<string>();
       const tops: number[] = [];
       const seen: (string | null)[] = [];
       while (seen.at(-1) !== 'js-dos' && seen.length < 40) {
@@ -255,11 +256,16 @@ for (const [name, device] of Object.entries(DEVICES)) {
             return document.activeElement!.getBoundingClientRect().top + area.scrollTop;
           }, byClass('window')),
         );
-        seen.push(await focusedText(page));
+        const text = await focusedText(page);
+        seen.push(text);
+        const isCard = await page.evaluate(() =>
+          document.activeElement!.matches('a[aria-label^="Play "]'),
+        );
+        if (isCard && text) onCards.add(text);
       }
       // Every row of games, then the licence link under them: never a neighbour in a row.
       // A press may only scroll, so the same card can be listed twice.
-      expect(new Set(seen).size).toBe(rows + 1);
+      expect(onCards.size).toBe(rows);
       expect(tops).toEqual([...tops].sort((a, b) => a - b));
       expect(seen.at(-1)).toBe('js-dos');
     });

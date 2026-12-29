@@ -1,7 +1,7 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.4rem;
   padding: 1rem;
   border-radius: var(--radius-lg);
   text-decoration: none;
@@ -21,39 +21,37 @@
   outline-offset: 2px;
 }
 
-.channelScreen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  height: 100%;
-  padding: 0.5rem;
-  text-align: center;
-}
-
-.channelNumber {
-  align-self: flex-end;
-  color: var(--color-terminal-green);
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
+.picture {
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .gameTitle {
   color: var(--color-text-primary);
-  font-size: 1.15rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-align: center;
 }
 
-.episode {
+.developer {
   color: var(--color-text-tertiary);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
+  text-align: center;
 }
 
 .blurb {
   color: var(--color-text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   text-align: center;
+}
+
+/* Two to a row on a phone, where the pictures say more than a third line of text. */
+@media (width <= 768px) {
+  .card {
+    padding: 0.5rem;
+  }
+
+  .blurb {
+    display: none;
+  }
 }
