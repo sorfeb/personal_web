@@ -234,3 +234,30 @@ test('every game has its file and its picture', async ({ request }) => {
   }
   expect(missing).toEqual([]);
 });
+
+for (const isSignedIn of [true, false]) {
+  const name = isSignedIn ? 'an account keeps' : 'a guest does not keep';
+  test(`${name} the game it started`, async ({ page }) => {
+    const user = { id: 'u1', name: 'Player One', email: 'player@example.com' };
+    await page.route('**/api/auth/get-session', (route) =>
+      route.fulfill({ json: isSignedIn ? { user, session: { id: 's1', userId: 'u1' } } : null }),
+    );
+    const recorded: unknown[] = [];
+    await page.route('**/api/trpc/**', (route) => {
+      const names = new URL(route.request().url()).pathname.split('/').pop()!.split(',');
+      names.forEach((procedure, index) => {
+        if (procedure === 'games.recordPlay')
+          recorded.push(route.request().postDataJSON()[String(index)]);
+      });
+      return route.fulfill({ json: names.map(() => ({ result: { data: null } })) });
+    });
+
+    const session = page.waitForResponse('**/api/auth/get-session');
+    await page.goto('/games/dig');
+    await session;
+    expect(recorded).toEqual([]);
+    await startGame(page);
+    await page.waitForTimeout(500);
+    expect(recorded).toEqual(isSignedIn ? [{ slug: 'dig' }] : []);
+  });
+}

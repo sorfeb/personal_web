@@ -6,6 +6,7 @@ import { spotifyRouter } from './spotify';
 import { blogRouter } from './blog';
 import { audioRouter } from './audio';
 import { achievementsRouter } from './achievements';
+import { gamesRouter } from './games';
 
 /**
  * This is the primary router for your server.
@@ -20,6 +21,7 @@ export const appRouter = createTRPCRouter({
   blog: blogRouter,
   audio: audioRouter,
   achievements: achievementsRouter,
+  games: gamesRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -187,10 +187,12 @@
 .stat {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  gap: var(--spacing-3);
 }
 
 .statLabel {
+  flex-shrink: 0;
   font: var(--typography-caption);
   color: var(--color-text-tertiary);
 }
@@ -202,6 +204,14 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
+}
+
+/* A long title wraps; the date is under it. */
+.lastPlayed {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  text-align: right;
 }
 
 .gamerscoreIcon {
