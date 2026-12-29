@@ -89,6 +89,10 @@ button {
   height: 100%;
   width: 100%;
   background: transparent;
+
+  /* On a phone the hill is wider than the screen. Hidden overflow can still be scrolled
+     to by a focus or a tap, and the page then stays pushed aside; clipped cannot. */
+  overflow-x: clip;
 }
 
 .mountainCurve {
