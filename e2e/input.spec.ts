@@ -104,6 +104,16 @@ const DEVICES = {
   },
 } as const;
 
+/** Waits until a smooth scroll has ended, however slow the machine: a press during one starts it over. */
+const scrollSettled = (page: Page) =>
+  page.evaluate(async (selector) => {
+    const area = document.querySelector(selector)!;
+    for (let still = 0, last = area.scrollTop; still < 6; last = area.scrollTop) {
+      await new Promise(requestAnimationFrame);
+      still = area.scrollTop === last ? still + 1 : 0;
+    }
+  }, byClass('window'));
+
 /** Procedures whose page cannot take `null` for an answer. */
 const LISTS = new Set(['blog.getMediumFeed', 'rooms.list']);
 
@@ -247,9 +257,9 @@ for (const [name, device] of Object.entries(DEVICES)) {
       const onCards = new Set<string>();
       const tops: number[] = [];
       const seen: (string | null)[] = [];
-      while (seen.at(-1) !== 'js-dos' && seen.length < 40) {
+      while (seen.at(-1) !== 'js-dos' && seen.length < 60) {
         await device.send(page, device.down);
-        await page.waitForTimeout(300);
+        await scrollSettled(page);
         tops.push(
           await page.evaluate((selector) => {
             const area = document.querySelector(selector)!;
