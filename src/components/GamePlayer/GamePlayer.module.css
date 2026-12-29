@@ -33,13 +33,29 @@
   background: var(--tv-screen-bg);
 }
 
-.offAir {
+/* --- Before the game, and after it ---------------------------------------- */
+
+.title {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.6rem;
   height: 100%;
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.titleName {
+  color: var(--color-text-primary);
+  font-size: clamp(1.1rem, 4vmin, 2.2rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.titleEpisode {
+  color: var(--color-text-tertiary);
+  font-size: 0.85rem;
 }
 
 .offAirText {
@@ -48,15 +64,20 @@
   letter-spacing: 0.4em;
 }
 
+/* --- Under the television --------------------------------------------------- */
+
 .helpStrip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 0.5rem 1.5rem;
   width: var(--tv-width);
 }
 
 .controls {
+  flex: 1;
+  min-width: 10rem;
   color: var(--color-text-tertiary);
   font-size: 0.85rem;
 }
@@ -73,49 +94,55 @@
   white-space: nowrap;
 }
 
-/* --- Mobile notice --------------------------------------------------------- */
+/* --- Fingers: the pad from TouchPad.module.css goes around the television ---- */
 
-.mobileNotice {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  min-height: 100dvh;
-  padding: 2rem;
-  background: var(--color-black);
-  text-align: center;
-}
-
-.mobileTitle {
-  color: var(--color-text-primary);
-  font-size: 1.5rem;
-}
-
-.mobileText {
-  max-width: 28rem;
-  color: var(--color-text-secondary);
-}
-
-.mobileLink {
-  color: var(--color-brand-primary-light);
-  text-decoration: underline;
-  transition: var(--transition-color);
-}
-
-.mobileLink:hover {
-  color: var(--color-brand-primary-lighter);
-}
-
-@media (width <= 768px) {
+@media (pointer: coarse) {
   .stage {
-    /* A 4:3 screen in what is left after the bezel, help strip and padding. */
-    --tv-width: min(88vw, (100dvh - 12rem) * 4 / 3);
+    --tv-width: min(100%, (100dvh - 24rem) * 4 / 3);
+    --strip-align: flex-end;
 
-    display: none;
+    display: grid;
+    grid-template:
+      'tv tv' auto
+      'strip strip' auto
+      'dpad face' minmax(0, 1fr)
+      'menu menu' auto / 1fr 1fr;
+    gap: 0.75rem 1.5rem;
+    height: 100dvh;
+    padding: 0.75rem;
   }
 
-  .mobileNotice {
-    display: flex;
+  .tvWrap {
+    grid-area: tv;
+    justify-self: center;
+  }
+
+  .helpStrip {
+    grid-area: strip;
+    justify-content: var(--strip-align);
+    width: 100%;
+  }
+
+  /* About a keyboard, a slider the phone has buttons for, and a controller. */
+  .controls,
+  .volume,
+  .hint {
+    display: none;
+  }
+}
+
+/* The television in the middle, with a thumb on each side. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .stage {
+    --tv-width: min(50vw, (100dvh - 6rem) * 4 / 3 + 2rem);
+    --strip-align: center;
+
+    grid-template:
+      'dpad tv face' minmax(0, 1fr)
+      'menu tv strip' auto / minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .tvWrap {
+    align-self: center;
   }
 }

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { ROUTES } from './routes';
+import { startGame } from './startGame';
 
 /*
  * The complete content policy only reports, so a page that breaks it still works.
@@ -14,7 +15,7 @@ declare global {
 }
 
 for (const route of ROUTES) {
-  test(`${route} loads only what the content policy lists`, async ({ page, isMobile }) => {
+  test(`${route} loads only what the content policy lists`, async ({ page }) => {
     await page.addInitScript(() => {
       window.violations = [];
       document.addEventListener('securitypolicyviolation', (event) => {
@@ -25,10 +26,8 @@ for (const route of ROUTES) {
     await page.goto(route);
     await page.waitForLoadState('load');
     await page.waitForTimeout(500);
-    // The emulator asks for the most while it boots. Phones do not start it.
-    if (route.startsWith('/games/') && !isMobile) {
-      await expect(page.getByText('Tuning channel…')).toBeHidden({ timeout: 20_000 });
-    }
+    // The emulator asks for the most while it boots.
+    if (route.startsWith('/games/')) await startGame(page);
 
     const violations = await Promise.all(
       page.frames().map((frame) => frame.evaluate(() => window.violations ?? [])),

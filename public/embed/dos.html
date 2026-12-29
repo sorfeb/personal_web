@@ -34,6 +34,10 @@
   var volume = parseFloat(params.get('volume'));
   if (!(volume >= 0 && volume <= 1)) volume = 0.2;
 
+  // The page around this one draws its own buttons for fingers, and a finger cannot
+  // give a captured mouse back.
+  var isTouch = window.matchMedia('(pointer: coarse)').matches;
+
   function post(message) {
     if (window.parent !== window) {
       window.parent.postMessage(message, ORIGIN);
@@ -58,7 +62,8 @@
     workerThread: true,
     kiosk: true,
     autoStart: true,
-    mouseCapture: true,
+    mouseCapture: !isTouch,
+    mobileControls: false,
     volume: volume,
     onEvent: function (event, arg) {
       if (event === 'ci-ready') {

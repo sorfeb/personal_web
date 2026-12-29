@@ -205,7 +205,7 @@ test('so does a song from YouTube', async ({ page }) => {
 });
 
 test('a game starts at the site volume', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Phones get a note instead of the game');
+  test.skip(isMobile, 'Phones have buttons for the volume');
   await save(page, '0.6');
   await prepare(page);
   await page.goto('/games/doom');

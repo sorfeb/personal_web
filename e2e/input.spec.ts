@@ -371,15 +371,24 @@ test.describe('controller only', () => {
 
   test('holding B powers DOOM off, and B again reaches the dashboard', async ({ page }) => {
     await open(page, '/games/doom');
+    await press(page, 'A');
+    await expect(page.locator('[data-status=running]')).toBeVisible({ timeout: 20_000 });
     await press(page, 'B');
     await page.waitForTimeout(400);
     expect(path(page)).toBe('/games/doom');
 
-    await press(page, 'B', 1000);
+    // Well past the limit: a running game leaves a slow machine few frames to notice in.
+    await press(page, 'B', 2000);
     await expect.poll(() => path(page)).toBe('/games');
     await page.waitForTimeout(300);
     await press(page, 'B');
     await expect.poll(() => path(page)).toBe('/');
+  });
+
+  test('B leaves a game that was not started', async ({ page }) => {
+    await open(page, '/games/doom');
+    await press(page, 'B');
+    await expect.poll(() => path(page)).toBe('/games');
   });
 
   test('Start opens the Guide', async ({ page }) => {

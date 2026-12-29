@@ -223,21 +223,18 @@ test('crossing the breakpoint rearranges the cards without rebuilding them', asy
   await expect(panel).toContainText('3 of 5');
 });
 
-test('phones never start the DOS emulator', async ({ page, isMobile }) => {
+test('a game downloads nothing until it is started', async ({ page }) => {
   const emulator: string[] = [];
   page.on('request', (request) => {
     if (/\/embed\/dos|\/emulators\//.test(request.url())) emulator.push(request.url());
   });
   await page.goto('/games/doom');
   await settle(page);
+  expect(emulator).toEqual([]);
 
-  if (isMobile) {
-    await expect(page.getByText('desktop-only affair')).toBeVisible();
-    expect(emulator).toEqual([]);
-  } else {
-    await expect(page.locator('iframe')).toBeVisible();
-    expect(emulator.length).toBeGreaterThan(0);
-  }
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.locator('iframe')).toBeVisible();
+  await expect.poll(() => emulator.length).toBeGreaterThan(0);
 });
 
 test('the media player opens on screen', async ({ page }) => {

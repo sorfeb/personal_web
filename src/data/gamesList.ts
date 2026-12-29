@@ -15,6 +15,9 @@ import type { PadButton } from '@/lib/emulators/types';
 /** Key names that public/embed/dos.html understands. */
 export type DosKey = 'up' | 'down' | 'left' | 'right' | 'ctrl' | 'space' | 'alt' | 'enter' | 'esc';
 
+/** Everything but the directions, which every game has. */
+export type ActionButton = Exclude<PadButton, 'up' | 'down' | 'left' | 'right'>;
+
 interface GameBase {
   /** URL segment: /games/[slug] */
   slug: string;
@@ -27,8 +30,10 @@ interface GameBase {
   iconUrl: string;
   /** One-liner for the hub card */
   blurb: string;
-  /** Shown in the player's help strip */
+  /** Keyboard help, shown under the television */
   controls: string;
+  /** What each button does, by name. These are the buttons a phone draws on the screen. */
+  actions: Partial<Record<ActionButton, string>>;
 }
 
 export interface DosGame extends GameBase {
@@ -67,6 +72,7 @@ export const GAMES: readonly Game[] = [
     iconUrl: '/assets/icons/dashboard/games/doom.svg',
     blurb: 'The one that changed everything. Rip and tear through the UAC base on Phobos.',
     controls: 'Arrows move · Ctrl fires · Space opens doors · Esc for menu',
+    actions: { a: 'Fire', x: 'Open', y: 'Strafe', start: 'Enter', select: 'Menu' },
   },
   {
     slug: 'wolf3d',
@@ -80,6 +86,7 @@ export const GAMES: readonly Game[] = [
     iconUrl: '/assets/icons/dashboard/games/wolf3d.svg',
     blurb: 'The grandfather of the FPS. Escape Castle Wolfenstein floor by floor.',
     controls: 'Arrows move · Ctrl fires · Space opens doors · Esc for menu',
+    actions: { a: 'Fire', x: 'Open', y: 'Strafe', start: 'Enter', select: 'Menu' },
   },
   {
     slug: 'keen',
@@ -93,6 +100,7 @@ export const GAMES: readonly Game[] = [
     iconUrl: '/assets/icons/dashboard/games/keen.svg',
     blurb: 'Eight-year-old genius Billy Blaze defends Earth in his homemade rocket.',
     controls: 'Arrows move · Ctrl jumps · Alt pogo · Esc for menu',
+    actions: { a: 'Jump', y: 'Pogo', x: 'Status', start: 'Enter', select: 'Menu' },
   },
 ];
 
