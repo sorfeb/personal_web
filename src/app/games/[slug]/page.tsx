@@ -1,14 +1,14 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import GamePlayer from '@/components/GamePlayer';
-import { DOS_GAMES, getGameBySlug } from '@/data/gamesList';
+import { GAMES, getGameBySlug } from '@/data/gamesList';
 
 interface GamePageProps {
   params: Promise<{ slug: string }>;
 }
 
 export function generateStaticParams() {
-  return DOS_GAMES.map((game) => ({ slug: game.slug }));
+  return GAMES.map((game) => ({ slug: game.slug }));
 }
 
 export async function generateMetadata({ params }: GamePageProps): Promise<Metadata> {

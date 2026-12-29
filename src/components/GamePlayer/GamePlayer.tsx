@@ -7,28 +7,27 @@ import TVFrame from '@/components/TVFrame';
 import Button from '@/components/ui/Button';
 import VolumeControl from '@/components/VolumeControl/VolumeControl';
 import { useAudioManager } from '@/hooks/useAudioManager';
-import { useDosBridge } from '@/hooks/useDosBridge';
+import { useEmulator } from '@/hooks/useEmulator';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { useMountEffect } from '@/hooks';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useVolume } from '@/context/VolumeContext';
 import { useIsMobile } from '@/utils/responsiveUtils';
-import type { DosGame } from '@/data/gamesList';
+import type { Game } from '@/data/gamesList';
 import styles from './GamePlayer.module.css';
 
 interface GamePlayerProps {
-  game: DosGame;
+  game: Game;
 }
 
 /** Mirrors --duration-fast: exits animate faster than entrances. */
 const POWER_OFF_MS = 200;
 
 /**
- * The living room: a fullscreen stage with the DOS emulator playing inside a
- * CRT television. Quitting powers the set off first, then leaves the channel.
+ * The living room: a fullscreen stage with a game playing inside a CRT
+ * television. Quitting powers the set off first, then leaves the channel.
  *
- * Input model: keyboard goes straight into the emulator iframe (focus lives
- * there); the gamepad is synthesized into DOS keys by useDosBridge; and this
+ * Input model: useEmulator gives the game the controller and the keyboard; this
  * page's scope swallows every routed intent so the dashboard stays silent.
  */
 const GamePlayer = memo<GamePlayerProps>(({ game }) => {
@@ -57,9 +56,9 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     window.setTimeout(() => router.push('/games'), POWER_OFF_MS);
   };
 
-  const { iframeRef, embedSrc, status } = useDosBridge({
+  const { screenRef, status } = useEmulator({
     game,
-    enabled: !isMobile,
+    enabled: isTunedIn,
     volume: gameVolume,
     onQuitRequest: quit,
   });
@@ -72,8 +71,8 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
 
   // Topmost scope while a game runs. Directions/back are swallowed simply by
   // being unhandled; `confirm` needs an explicit no-op or the provider default
-  // would click whatever element happens to hold focus (A is forwarded to the
-  // game as Ctrl by useDosBridge instead).
+  // would click whatever element happens to hold focus (useEmulator gives A to
+  // the game instead).
   useGamepadScope({
     id: 'game-player',
     enabled: !isMobile,
@@ -103,15 +102,9 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
                   Back to games
                 </Button>
               </div>
-            ) : isTunedIn ? (
-              <iframe
-                ref={iframeRef}
-                src={embedSrc}
-                title={`${game.title} — DOS emulator`}
-                className={styles.emulator}
-                allow="autoplay; fullscreen"
-              />
-            ) : null}
+            ) : (
+              <div ref={screenRef} className={styles.screen} />
+            )}
           </TVFrame>
         </div>
 
