@@ -73,7 +73,11 @@ const GamesPage = () => {
           <a href="https://js-dos.com" target="_blank" rel="noopener noreferrer">
             js-dos
           </a>{' '}
-          (GPL-2.0) and{' '}
+          (GPL-2.0),{' '}
+          <a href="https://lukeworks.tech/tetanes" target="_blank" rel="noopener noreferrer">
+            TetaNES
+          </a>{' '}
+          (MIT) and{' '}
           <a href="https://github.com/joamag/boytacean" target="_blank" rel="noopener noreferrer">
             Boytacean
           </a>{' '}

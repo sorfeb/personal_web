@@ -42,6 +42,7 @@ const ICONS = '/assets/icons/dashboard/games';
 /** Where a game was at home, and which button powers it off: one its games do not use. */
 export const PLATFORMS = {
   dos: { name: 'DOS', quitButton: 'B', iconUrl: `${ICONS}/tv.svg` },
+  nes: { name: 'NES', quitButton: 'Y', iconUrl: `${ICONS}/tv.svg` },
   gb: { name: 'Game Boy', quitButton: 'Y', iconUrl: `${ICONS}/handheld.svg` },
   gbc: { name: 'Game Boy Color', quitButton: 'Y', iconUrl: `${ICONS}/handheld.svg` },
   gba: { name: 'Game Boy Advance', quitButton: 'Y', iconUrl: `${ICONS}/handheld.svg` },
@@ -100,6 +101,7 @@ interface Shelf {
 /** The shelves on /games, in order. */
 export const SHELVES: readonly Shelf[] = [
   { id: 'dos', title: 'DOS', tab: 'DOS', platforms: ['dos'] },
+  { id: 'nes', title: 'NES', tab: 'NES', platforms: ['nes'] },
   { id: 'gb', title: 'Game Boy', tab: 'GB', platforms: ['gb', 'gbc'] },
   { id: 'gba', title: 'Game Boy Advance', tab: 'GBA', platforms: ['gba'] },
 ];
@@ -119,13 +121,13 @@ const DOS_KEYS: DosGame['keys'] = {
 const DOS_MENU = { start: 'Enter', select: 'Menu' };
 
 /** The buttons as they were printed on the machine, because its games call them that. */
-const GAME_BOY_PAD = {
+const TWO_BUTTON_PAD = {
   controls: 'Arrows move · X is A · Z is B · Enter is Start · Shift is Select',
   actions: { a: 'A', b: 'B', start: 'START', select: 'SELECT' },
 };
 const GAME_BOY_ADVANCE_PAD = {
   controls: 'Arrows move · X is A · Z is B · A and S are L and R · Enter is Start',
-  actions: { ...GAME_BOY_PAD.actions, l: 'L', r: 'R' },
+  actions: { ...TWO_BUTTON_PAD.actions, l: 'L', r: 'R' },
 };
 
 export const GAMES: readonly Game[] = [
@@ -267,6 +269,145 @@ export const GAMES: readonly Game[] = [
     actions: { a: 'Jump', x: 'Throw', ...DOS_MENU },
   },
   {
+    slug: 'annalog',
+    platform: 'nes',
+    title: 'Annalog',
+    year: 2026,
+    developer: 'Matthew Steele',
+    license: 'GPL-3.0-or-later',
+    homepage: 'https://github.com/mdsteele/annalog',
+    romUrl: '/assets/games/roms/annalog.nes.gz',
+    blurb: 'A ruined city full of broken machines, and you write the programs that fix them.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'nova-the-squirrel',
+    platform: 'nes',
+    title: 'Nova the Squirrel',
+    year: 2018,
+    developer: 'NovaSquirrel',
+    license: 'GPL-3.0-or-later AND CC-BY-NC-SA-4.0',
+    homepage: 'https://github.com/NovaSquirrel/NovaTheSquirrel',
+    romUrl: '/assets/games/roms/nova-the-squirrel.nes.gz',
+    blurb:
+      'A green squirrel borrows powers from whatever she defeats. A whole platformer, given away.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'guild-quest',
+    platform: 'nes',
+    title: 'Guild Quest',
+    year: 2024,
+    developer: 'Johnybot',
+    homepage: 'https://johnybot.itch.io/guild-quest',
+    romUrl: '/assets/games/roms/guild-quest.nes.gz',
+    blurb: 'Three adventurers take whatever job pays. This one pays badly.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'cybercoaster',
+    platform: 'nes',
+    title: 'Cybercoaster',
+    year: 2025,
+    developer: 'Fizzer & noby',
+    license: 'CC-BY-4.0',
+    homepage: 'https://github.com/nesdev-org/homebrew-db/tree/HEAD/entries/cybercoaster',
+    romUrl: '/assets/games/roms/cybercoaster.nes.gz',
+    blurb: 'A rollercoaster through a tunnel, at a speed this machine should not manage.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'kart-racer',
+    platform: 'nes',
+    title: 'Kart Racer',
+    year: 2024,
+    developer: 'Johnybot',
+    homepage: 'https://johnybot.itch.io/kart-racer',
+    romUrl: '/assets/games/roms/kart-racer.nes.gz',
+    blurb: 'Small karts, tight corners, and three others who want the same line.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'irritating-ship',
+    platform: 'nes',
+    title: 'Irritating Ship',
+    year: 2022,
+    developer: 'Fiskbit',
+    homepage: 'https://fiskbit.itch.io/irritating-ship',
+    romUrl: '/assets/games/roms/irritating-ship.nes.gz',
+    blurb: 'Turn, thrust, drift, touch the wall. The name is a warning.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'thwaite',
+    platform: 'nes',
+    title: 'Thwaite',
+    year: 2011,
+    developer: 'Damian Yerrick',
+    license: 'GPL-3.0-or-later',
+    homepage: 'https://github.com/pinobatch/thwaite-nes',
+    romUrl: '/assets/games/roms/thwaite.nes.gz',
+    blurb: 'Missiles fall on a village every night. In the morning you talk to the neighbours.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'color-match-combat',
+    platform: 'nes',
+    title: 'Color Match Combat',
+    year: 2023,
+    developer: 'Johnybot',
+    homepage: 'https://johnybot.itch.io/color-match-combat',
+    romUrl: '/assets/games/roms/color-match-combat.nes.gz',
+    blurb: 'Blow up your blocks and the rubble lands on somebody else.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'tiny-golf',
+    platform: 'nes',
+    title: 'Tiny Golf',
+    year: 2024,
+    developer: 'Johnybot',
+    homepage: 'https://johnybot.itch.io/tiny-golf',
+    romUrl: '/assets/games/roms/tiny-golf.nes.gz',
+    blurb: 'Minigolf, small enough to finish before the kettle boils.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'dig',
+    platform: 'nes',
+    title: 'DIG',
+    year: 2024,
+    developer: 'Johnybot',
+    homepage: 'https://johnybot.itch.io/dig',
+    romUrl: '/assets/games/roms/dig.nes.gz',
+    blurb: 'Drive a drill through the dark until you have dug up the price of your freedom.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'concentration-room',
+    platform: 'nes',
+    title: 'Concentration Room',
+    year: 2010,
+    developer: 'Damian Yerrick',
+    license: 'GPL-3.0-or-later',
+    homepage: 'https://github.com/pinobatch/croom-nes',
+    romUrl: '/assets/games/roms/concentration-room.nes.gz',
+    blurb:
+      'Turn over two cards and remember them. There is a story about a laboratory accident too.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
+    slug: 'sudoku-23',
+    platform: 'nes',
+    title: 'Sudoku 23',
+    year: 2023,
+    developer: 'Johnybot',
+    homepage: 'https://johnybot.itch.io/sudoku-23',
+    romUrl: '/assets/games/roms/sudoku-23.nes.gz',
+    blurb: 'Sudoku, on a machine that has never heard of it.',
+    ...TWO_BUTTON_PAD,
+  },
+  {
     slug: 'tobu-tobu-girl',
     platform: 'gbc',
     title: 'Tobu Tobu Girl Deluxe',
@@ -276,7 +417,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://tangramgames.itch.io/tobu-tobu-girl-deluxe',
     romUrl: '/assets/games/roms/tobu-tobu-girl.gbc.gz',
     blurb: 'Her cat floated away. Jump and dash from bat to bat, up into space, to get it back.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'shock-lobster',
@@ -288,7 +429,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://tbsp.itch.io/shock-lobster',
     romUrl: '/assets/games/roms/shock-lobster.gb.gz',
     blurb: 'A lobster with electric claws against the whole sea. Mind your cooldowns.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'ucity',
@@ -300,7 +441,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://codeberg.org/SkyLyrac/ucity',
     romUrl: '/assets/games/roms/ucity.gbc.gz',
     blurb: 'A whole city builder on a Game Boy: zones, power lines, traffic and bad news.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'deadeus',
@@ -311,7 +452,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://izma.itch.io/deadeus',
     romUrl: '/assets/games/roms/deadeus.gb.gz',
     blurb: 'A boy dreams that everyone dies in three days. A horror story with eleven endings.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'dangan',
@@ -322,7 +463,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://snorpung.itch.io/dangan-gb',
     romUrl: '/assets/games/roms/dangan.gb.gz',
     blurb: 'Bullet hell on a screen the size of a stamp.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'porklike',
@@ -334,7 +475,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://binji.itch.io/porklikegb',
     romUrl: '/assets/games/roms/porklike.gb.gz',
     blurb: 'A roguelike for a coffee break. Everything moves when you do.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'renegade-rush',
@@ -346,7 +487,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://quinnp.itch.io/renegade-rush',
     romUrl: '/assets/games/roms/renegade-rush.gb.gz',
     blurb: 'A car, a machine gun, and a road that never ends.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'wyrmhole',
@@ -358,7 +499,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://quinnp.itch.io/wyrmhole',
     romUrl: '/assets/games/roms/wyrmhole.gb.gz',
     blurb: 'Circle the edge of the hole and shoot what comes out of it.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'airaki',
@@ -370,7 +511,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://github.com/furrtek/Airaki',
     romUrl: '/assets/games/roms/airaki.gbc.gz',
     blurb: 'A duel by matching tiles. Four months of assembly went into it.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'gb-corp',
@@ -382,7 +523,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://drludos.itch.io/gb-corp',
     romUrl: '/assets/games/roms/gb-corp.gbc.gz',
     blurb: 'An idle game about a company of Game Boys. Hire, upgrade, look away.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'tuff',
@@ -394,7 +535,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://github.com/BonsaiDen/Tuff.gb',
     romUrl: '/assets/games/roms/tuff.gbc.gz',
     blurb: 'A small jumper with a big cave to explore, room by room.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'libbet',
@@ -406,7 +547,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://github.com/pinobatch/libbet',
     romUrl: '/assets/games/roms/libbet.gbc.gz',
     blurb: 'Roll and jump from shade to shade, and leave a track on nearly all of them.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'aevilia',
@@ -418,7 +559,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://github.com/ISSOtm/Aevilia-GB',
     romUrl: '/assets/games/roms/aevilia.gbc.gz',
     blurb: 'The start of a role-playing game that was going to be huge.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: '2048',
@@ -430,7 +571,7 @@ export const GAMES: readonly Game[] = [
     homepage: 'https://github.com/Sanqui/2048-gb',
     romUrl: '/assets/games/roms/2048.gb.gz',
     blurb: 'You know this one. Now it runs on four batteries.',
-    ...GAME_BOY_PAD,
+    ...TWO_BUTTON_PAD,
   },
   {
     slug: 'hat-wizard',

@@ -30,6 +30,10 @@ public/assets/games/screens/*
 The Game Boy family is emulated by Boytacean (https://github.com/joamag/boytacean),
 (c) Joao Magalhaes, Apache License 2.0, used unmodified from npm.
 
+The NES is emulated by TetaNES (https://github.com/lukexor/tetanes),
+(c) Luke Petherbridge, MIT or Apache License 2.0. src/lib/emulators/tetanes is
+its unmodified tetanes-core crate, compiled with the wrapper in wasm/nes.
+
 
 Third-party artwork
 -------------------

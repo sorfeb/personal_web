@@ -73,7 +73,7 @@ export const ROADMAP: readonly RoadmapEntry[] = [
     id: 'dos-games',
     title: 'DOS games on a virtual CRT',
     blurb:
-      'DOOM and friends running in the dashboard through a self-hosted js-dos, framed by a CRT television. Later joined by the Game Boy family.',
+      'DOOM and friends running in the dashboard through a self-hosted js-dos, framed by a CRT television. Later joined by the NES and the Game Boy family.',
     status: 'shipped',
     shippedIn: 'v1.3.0',
   },

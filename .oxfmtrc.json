@@ -11,6 +11,7 @@
     "design/**",
     "public/**",
     "src/generated/**",
+    "src/lib/emulators/tetanes/**",
     "src/data/**/*.json",
     "next-env.d.ts",
     "pnpm-lock.yaml",

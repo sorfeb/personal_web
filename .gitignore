@@ -56,3 +56,6 @@ public/emulators/
 # Playwright
 /test-results/
 /playwright-report/
+
+# Rust
+/wasm/*/target

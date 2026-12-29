@@ -15,6 +15,7 @@ export const ROUTES = [
   '/games',
   '/games/doom',
   '/games/hat-wizard',
+  '/games/annalog',
   '/leetcode',
   '/media',
   '/music',
