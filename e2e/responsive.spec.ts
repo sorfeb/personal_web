@@ -304,3 +304,12 @@ test('the Guide opens even when its data is slow', async ({ page, isMobile }) =>
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
 });
+
+test('the page cannot be pushed sideways', async ({ page }) => {
+  await page.goto('/games/doom');
+  const pushed = await page.evaluate(() => {
+    document.body.scrollLeft = 500;
+    return document.body.scrollLeft;
+  });
+  expect(pushed).toBe(0);
+});
