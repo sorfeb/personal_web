@@ -115,7 +115,7 @@
 .badge {
   flex: 0 0 auto;
   padding: 0 var(--spacing-2);
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-semibold);
   line-height: 1.6;

@@ -14,7 +14,7 @@
 /* Control panel wrapper - at top, above preview */
 .controlPanelWrapper {
   position: relative;
-  z-index: 10;
+  z-index: var(--z-dropdown);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;

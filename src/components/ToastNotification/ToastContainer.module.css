@@ -1,9 +1,7 @@
 .toastStack {
   position: fixed;
   inset: 0;
-
-  /* Must beat CRTOverlay's hardcoded 9999; no --z-* token reaches that layer */
-  z-index: 10000;
+  z-index: var(--z-notification);
   pointer-events: none;
   display: flex;
   flex-direction: column;

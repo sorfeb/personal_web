@@ -52,7 +52,7 @@
   top: 59px;
   width: 216px;
   height: 158px;
-  z-index: 10;
+  z-index: var(--z-dropdown);
   overflow: hidden;
   pointer-events: auto;
 }

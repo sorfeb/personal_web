@@ -71,7 +71,7 @@
 .projectCard h3 {
   margin: 0;
   color: #fff; /* White text for titles */
-  font-size: 1rem;
+  font-size: var(--font-size-base);
 }
 
 .projectCard p {

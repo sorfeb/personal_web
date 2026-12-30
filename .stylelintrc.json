@@ -35,19 +35,22 @@
     ],
 
     "scale-unlimited/declaration-strict-value": [
-      ["/color$/", "fill", "stroke", "border-radius"],
+      ["/color$/", "fill", "stroke", "border-radius", "font-size", "font-weight", "z-index"],
       {
-        "ignoreValues": [
-          "currentColor",
-          "transparent",
-          "inherit",
-          "initial",
-          "unset",
-          "none",
-          "0",
-          "50%",
-          "100%"
-        ],
+        "ignoreValues": {
+          "": [
+            "currentColor",
+            "transparent",
+            "inherit",
+            "initial",
+            "unset",
+            "none",
+            "0",
+            "50%",
+            "100%"
+          ],
+          "z-index": ["auto", "/^-?[0-3]$/"]
+        },
         "expandShorthand": true,
         "severity": "warning",
         "message": "Use a design token: ${property} must be var(--*)"

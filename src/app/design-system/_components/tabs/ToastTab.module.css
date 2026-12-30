@@ -9,8 +9,8 @@
 
 .demoButton {
   padding: 1.25rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
   color: white;
   border: none;
   border-radius: 12px;
@@ -100,7 +100,7 @@
   font-size: 0.95rem;
   color: rgb(255 255 255 / 80%);
   margin-bottom: 0.75rem;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .slider {
@@ -149,7 +149,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   color: rgb(255 255 255 / 80%);
   cursor: pointer;
   user-select: none;
@@ -180,7 +180,7 @@
   padding: 1rem 1.25rem;
   background: rgb(255 255 255 / 5%);
   border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   transition: all 0.2s ease;
 }
 
@@ -198,7 +198,7 @@
 
 .toastIndex {
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: rgb(255 255 255 / 50%);
   min-width: 30px;
 }
@@ -211,7 +211,7 @@
 
 .toastBadge {
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   padding: 0.25rem 0.75rem;
   border-radius: 6px;
   text-transform: uppercase;
@@ -244,7 +244,7 @@
 
 .dismissButton {
   padding: 0.5rem 0.75rem;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
   color: rgb(255 255 255 / 60%);
   background: transparent;
   border: 1px solid rgb(255 255 255 / 10%);

@@ -467,8 +467,11 @@
   --z-modal: 40;
   --z-popover: 50;
   --z-tooltip: 60;
-  --z-notification: 70;
   --z-max: 999;
+
+  /* The CRT filter covers everything, the Guide too; only toasts stay clear of it. */
+  --z-crt: 9999;
+  --z-notification: 10000;
 
   /* ============================================
      EFFECTS

@@ -52,3 +52,34 @@ for (const [rule, seed] of Object.entries(SEEDS)) {
     }
   });
 }
+
+test('stylelint still flags styles that skip the tokens', ({ isMobile }) => {
+  test.skip(isMobile, 'needs no browser; once is enough');
+
+  const seed = `.seed {
+  color: #fff; /* bad */
+  border-radius: 6px; /* bad */
+  font-size: 13px; /* bad */
+  font-weight: 600; /* bad */
+  z-index: 9999; /* bad */
+  font-size: var(--font-size-sm);
+  z-index: 1;
+}`;
+  const dir = mkdtempSync(path.join(process.cwd(), 'src', '.lint-seed-'));
+  try {
+    const file = path.join(dir, 'seed.module.css');
+    writeFileSync(file, seed);
+    const stylelint = path.join(process.cwd(), 'node_modules/stylelint/bin/stylelint.mjs');
+    const { stdout, stderr } = spawnSync(process.execPath, [stylelint, '-f', 'unix', file], {
+      encoding: 'utf8',
+    });
+    const lines = [...`${stdout}${stderr}`.matchAll(/seed\.module\.css:(\d+):.*token/g)].map(
+      (match) => Number(match[1]),
+    );
+    expect([...new Set(lines)]).toEqual(
+      seed.split('\n').flatMap((line, i) => (line.endsWith('/* bad */') ? [i + 1] : [])),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

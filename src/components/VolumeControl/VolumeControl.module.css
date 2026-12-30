@@ -9,7 +9,7 @@
     rgb(255 255 255 / 20%) 0%,
     /* Light top edge */ rgb(0 0 0 / 30%) 100% /* Dark bottom edge */
   );
-  border-radius: 8px;
+  border-radius: var(--radius-base);
   box-shadow:
     inset 3px 3px 6px rgb(255 255 255 / 20%),
     /* Inner highlight */ inset -3px -3px 6px rgb(0 0 0 / 60%),
