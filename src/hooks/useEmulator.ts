@@ -54,7 +54,7 @@ interface UseEmulatorProps {
 
 /**
  * Runs a game in the element that `screenRef` is put on, and plays it with the
- * controller.
+ * controller. `press` is for buttons on the screen.
  *
  * The controller is read frame by frame rather than through the input router, whose
  * auto-repeat is right for menus and wrong for games. Only changes are passed on.
@@ -139,5 +139,5 @@ export const useEmulator = ({ game, enabled, volume, onQuitRequest }: UseEmulato
     };
   }, [enabled, press, subscribeToFrames]);
 
-  return { screenRef, status, press };
+  return { screenRef, status: enabled ? status : ('off' as const), press };
 };

@@ -32,7 +32,7 @@ export const startDos: StartEmulator<DosGame> = ({
     if (type === 'dos:ci-ready') {
       // It hears nothing before this, so a change made during the boot is sent again.
       post({ type: 'dos:set-volume', volume });
-      frame.focus();
+      frame.focus({ preventScroll: true });
       onStatus('running');
     } else if (type === 'dos:exit') {
       onStatus('exited');

@@ -209,7 +209,7 @@ test.describe('reduced', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
   for (const route of ROUTES) {
-    test(`${route} fades in and nothing on it moves`, async ({ page, isMobile }) => {
+    test(`${route} fades in and nothing on it moves`, async ({ page }) => {
       await watch(page);
       await page.goto(route);
       await page.waitForLoadState('load');
@@ -219,9 +219,8 @@ test.describe('reduced', () => {
       const { moved, loops, faded } = await seen(page);
       expect(moved).toEqual([]);
       expect(loops).toEqual([]);
-      // Pages with no entrance: the credits, and the note phones get instead of a game.
-      if (!route.startsWith('/credits') && !(isMobile && route === '/games/doom'))
-        expect(faded).not.toEqual([]);
+      // The credits have no entrance.
+      if (!route.startsWith('/credits')) expect(faded).not.toEqual([]);
     });
   }
 

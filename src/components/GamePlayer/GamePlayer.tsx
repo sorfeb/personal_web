@@ -1,7 +1,6 @@
 'use client';
 
 import React, { memo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import TVFrame from '@/components/TVFrame';
 import Button from '@/components/ui/Button';
@@ -12,8 +11,8 @@ import { useGamepadScope } from '@/hooks/useGamepadScope';
 import { useMountEffect } from '@/hooks';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useVolume } from '@/context/VolumeContext';
-import { useIsMobile } from '@/utils/responsiveUtils';
 import type { Game } from '@/data/gamesList';
+import TouchPad from './TouchPad';
 import styles from './GamePlayer.module.css';
 
 interface GamePlayerProps {
@@ -32,12 +31,9 @@ const POWER_OFF_MS = 200;
  */
 const GamePlayer = memo<GamePlayerProps>(({ game }) => {
   const router = useRouter();
-  // Assume a phone until the browser says otherwise: the emulator is megabytes of
-  // WebAssembly, so it must not start before the viewport is known.
-  const isMobile = useIsMobile(true);
-  // Once running it stays, so narrowing the window does not end a game.
-  const [isTunedIn, setIsTunedIn] = useState(false);
-  if (!isMobile && !isTunedIn) setIsTunedIn(true);
+  // A press, not the page opening: an emulator is megabytes, and browsers let a page
+  // make sound only after one.
+  const [started, setStarted] = useState(false);
   const { playSound } = useAudioManager();
   const { isVisible: wmpVisible, hidePlayer: hideWmp } = useWMPPlayerContext();
   const { volume: siteVolume } = useVolume();
@@ -56,9 +52,9 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     window.setTimeout(() => router.push('/games'), POWER_OFF_MS);
   };
 
-  const { screenRef, status } = useEmulator({
+  const { screenRef, status, press } = useEmulator({
     game,
-    enabled: isTunedIn,
+    enabled: started,
     volume: gameVolume,
     onQuitRequest: quit,
   });
@@ -69,66 +65,71 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     if (wmpVisible) hideWmp();
   });
 
-  // Topmost scope while a game runs. Directions/back are swallowed simply by
-  // being unhandled; `confirm` needs an explicit no-op or the provider default
-  // would click whatever element happens to hold focus (useEmulator gives A to
-  // the game instead).
+  const isPlaying = status === 'booting' || status === 'running';
+
+  // While a game runs, a direction or B is swallowed simply by being unhandled;
+  // `confirm` needs an explicit no-op, or the provider would click whatever holds
+  // focus. useEmulator gives the buttons to the game instead.
   useGamepadScope({
     id: 'game-player',
-    enabled: !isMobile,
-    handlers: { confirm: () => {} },
+    handlers: {
+      confirm: () => {
+        if (status === 'off') setStarted(true);
+      },
+      back: isPlaying ? undefined : quit,
+    },
   });
 
   return (
-    <>
-      <div className={styles.mobileNotice}>
-        <h1 className={styles.mobileTitle}>{game.title}</h1>
-        <p className={styles.mobileText}>
-          The DOS corner is a desktop-only affair — these games want a keyboard (or a controller).
-          Come back on a bigger screen.
-        </p>
-        <Link href="/" className={styles.mobileLink} onClick={() => playSound('back')}>
-          Back to the dashboard
-        </Link>
+    <div className={styles.stage} data-status={status}>
+      <div className={styles.tvWrap}>
+        <TVFrame powered={powered} label={`${game.title} · ${game.year}`}>
+          {status === 'off' ? (
+            <div className={styles.title}>
+              <h1 className={styles.titleName}>{game.title}</h1>
+              <p className={styles.titleEpisode}>{game.episode}</p>
+              <Button badge="A" clickSound="navigation" onClick={() => setStarted(true)}>
+                Start
+              </Button>
+            </div>
+          ) : status === 'exited' ? (
+            <div className={styles.title}>
+              <p className={styles.offAirText}>OFF AIR</p>
+              <Button variant="ghost" onClick={quit}>
+                Back to games
+              </Button>
+            </div>
+          ) : null}
+          <div ref={screenRef} className={styles.screen} hidden={!isPlaying} />
+        </TVFrame>
       </div>
 
-      <div className={styles.stage}>
-        <div className={styles.tvWrap}>
-          <TVFrame powered={powered} label={`${game.title} · ${game.year}`}>
-            {status === 'exited' ? (
-              <div className={styles.offAir}>
-                <p className={styles.offAirText}>OFF AIR</p>
-                <Button variant="ghost" onClick={quit}>
-                  Back to games
-                </Button>
-              </div>
-            ) : (
-              <div ref={screenRef} className={styles.screen} />
-            )}
-          </TVFrame>
-        </div>
-
-        <footer className={styles.helpStrip}>
-          <p className={styles.controls}>
-            {status === 'booting' ? 'Tuning channel…' : game.controls}
-          </p>
+      <footer className={styles.helpStrip}>
+        <p className={styles.controls}>
+          {status === 'booting' ? 'Tuning channel…' : game.controls}
+        </p>
+        <div className={styles.volume}>
           <VolumeControl
             value={gameVolume}
             onChange={setGameVolume}
             icon={game.iconUrl}
             label={`${game.title} volume`}
           />
-          <div className={styles.actions}>
+        </div>
+        <div className={styles.actions}>
+          {isPlaying && (
             <span className={styles.hint}>
               Hold <b>B</b> to power off
             </span>
-            <Button variant="ghost" badge="B" onClick={quit}>
-              Power off
-            </Button>
-          </div>
-        </footer>
-      </div>
-    </>
+          )}
+          <Button variant="ghost" badge="B" onClick={quit}>
+            Power off
+          </Button>
+        </div>
+      </footer>
+
+      <TouchPad actions={game.actions} onPress={press} />
+    </div>
   );
 });
 
