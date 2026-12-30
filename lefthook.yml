@@ -19,3 +19,6 @@ pre-push:
       run: pnpm typecheck
     - name: useeffect-policy
       run: pnpm lint:useeffect
+    # Repo-wide, because the limit in package.json counts every file.
+    - name: css-tokens
+      run: pnpm lint:css

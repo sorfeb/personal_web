@@ -29,7 +29,7 @@
 .gameTitle {
   color: var(--color-text-primary);
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-align: center;
 }
 
@@ -41,7 +41,7 @@
 
 .blurb {
   color: var(--color-text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   text-align: center;
 }
 

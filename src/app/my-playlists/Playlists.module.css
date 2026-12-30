@@ -184,7 +184,7 @@
 .bumper {
   padding: 2px var(--spacing-2);
   font-size: 0.65rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--color-text-secondary);
   background: var(--color-bg-panel);
   border: none;
@@ -341,7 +341,7 @@
   justify-content: space-between;
   margin-top: 2px;
   padding: var(--spacing-1) var(--spacing-3);
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-inverse);
   background: var(--np-row);
 }
@@ -405,7 +405,7 @@
 
 .loadingText {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--color-white);
   animation: pulse-density 1.5s var(--motion-loop);
 }

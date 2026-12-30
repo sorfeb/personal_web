@@ -17,7 +17,7 @@
   padding: 0.75rem 1rem;
   background: rgb(255 255 255 / 3%);
   border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: 8px;
+  border-radius: var(--radius-base);
   font-size: 0.95rem;
   color: rgb(255 255 255 / 80%);
 }

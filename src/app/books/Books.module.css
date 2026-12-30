@@ -8,7 +8,7 @@
 
 .text {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
   color: white;
   animation: pulse-density 1.5s var(--motion-loop);
 }

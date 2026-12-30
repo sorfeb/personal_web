@@ -40,7 +40,7 @@
   margin-top: 10px;
   color: rgb(134 190 255);
   text-decoration: none;
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
 }
 
 .card a:hover {
