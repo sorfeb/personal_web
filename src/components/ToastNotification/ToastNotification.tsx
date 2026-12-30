@@ -47,10 +47,12 @@ function ToastNotification({
    */
   const handleDismiss = () => setIsExiting(true);
 
-  // The chime means an achievement, so nothing else plays it. System messages stay
-  // silent: what caused them has made its own sound.
+  // The chime means an achievement, so nothing else plays it. A failure is heard too,
+  // because it can come long after the press. Other system messages stay silent: what
+  // caused them has made its own sound.
   useMountEffect(() => {
     if (type === 'achievement') soundPlayer?.('achievement');
+    else if (badge.ringColor === 'error') soundPlayer?.('xboxError');
   });
 
   // Auto-dismiss after `duration`, pause once the exit animation is running.

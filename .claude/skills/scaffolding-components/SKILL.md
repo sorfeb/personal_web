@@ -51,7 +51,7 @@ See [TEMPLATES.md](TEMPLATES.md). Treat the `var()` names in it as illustrative 
 ## Audio Feedback
 
 Every interactive element gets a sound. The names are the keys of `AUDIO_FILES` in
-`src/hooks/useAudioManager.ts` — **read that object**, do not guess. Names that sound plausible and
+`src/constants/sounds.ts` — **read that object**, do not guess. Names that sound plausible and
 do not exist include `'open'`, `'close'`, `'select'` and `'success'`.
 
 Conventional mapping, for the ones that are stable:

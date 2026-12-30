@@ -281,6 +281,19 @@
   }
 
   .segmented .list {
+    grid-template-columns: repeat(var(--tab-count, 3), minmax(max-content, 1fr));
     width: 100%;
+  }
+
+  /* The bar can scroll and its columns can differ, so the selected tab carries
+     the fill itself. The indicator is placed from the width that shows. */
+  .segmented .indicator {
+    display: none;
+  }
+
+  .segmented .tab[aria-selected='true'] {
+    background: var(--gradient-brand);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-inset-light);
   }
 }

@@ -10,12 +10,14 @@ import styles from './DesignSystem.module.css';
 const ToastTab = lazy(() => import('./_components/tabs/ToastTab'));
 const CardTab = lazy(() => import('./_components/tabs/CardTab'));
 const ColorsTab = lazy(() => import('./_components/tabs/ColorsTab'));
+const SoundTab = lazy(() => import('./_components/tabs/SoundTab'));
 const TypographyTab = lazy(() => import('./_components/tabs/TypographyTab'));
 
 // Component navigation options - stable constant
 const COMPONENT_ITEMS: readonly TabItem[] = [
   { value: 'typography', label: 'Typography', icon: <Icon name="type" /> },
   { value: 'colors', label: 'Colors', icon: <Icon name="palette" /> },
+  { value: 'sounds', label: 'Sounds', icon: <Icon name="note" /> },
   { value: 'toast', label: 'Toast', icon: <Icon name="bell" /> },
   { value: 'card', label: 'Xbox Card', icon: <Icon name="cards" /> },
 ];
@@ -63,6 +65,9 @@ export default function DesignSystemPage() {
                 </Tabs.Panel>
                 <Tabs.Panel value="colors">
                   <ColorsTab isActive />
+                </Tabs.Panel>
+                <Tabs.Panel value="sounds">
+                  <SoundTab />
                 </Tabs.Panel>
                 <Tabs.Panel value="toast">
                   <ToastTab isActive />

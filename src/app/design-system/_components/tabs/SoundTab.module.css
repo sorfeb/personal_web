@@ -1,0 +1,19 @@
+.sets {
+  display: grid;
+  gap: var(--spacing-6);
+}
+
+.console {
+  margin: 0 0 var(--spacing-3);
+  font: var(--typography-h4);
+  color: var(--color-text-primary);
+}
+
+.sounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
