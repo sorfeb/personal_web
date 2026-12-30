@@ -49,7 +49,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ images, caption }) => {
             onMouseEnter={() => playSound('divine')}
           >
             <span className={styles.thumbnail}>
-              <CldImage src={image} alt="" fill sizes="(width <= 768px) 30vw, 150px" />
+              <CldImage src={image} alt="" fill sizes="(width <= 768px) 46vw, 30vw" />
             </span>
             <span className={styles.title}>{image}</span>
           </button>
