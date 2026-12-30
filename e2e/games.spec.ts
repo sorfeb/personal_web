@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { GAMES, SHELVES } from '../src/data/gamesList';
 import { startGame } from './startGame';
 
 /** Notes the keys the DOS emulator is sent, as "ctrl down". */
@@ -200,4 +201,29 @@ test.describe('a Game Boy game', () => {
     await page.getByRole('button', { name: 'Try again' }).click();
     await startGame(page);
   });
+});
+
+test('the shelves can be filtered by platform', async ({ page }) => {
+  await page.goto('/games');
+  const cards = page.getByRole('link', { name: /^Play / });
+  const all = await cards.count();
+
+  let onShelves = 0;
+  for (const { tab, title } of SHELVES) {
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(new RegExp(`^${title} \\d+$`));
+    onShelves += await cards.count();
+  }
+  expect(onShelves).toBe(all);
+});
+
+test('every game has its file and its picture', async ({ request }) => {
+  const missing = [];
+  for (const game of GAMES) {
+    const file = game.platform === 'dos' ? game.bundleUrl : game.romUrl;
+    for (const url of [file, `/assets/games/screens/${game.slug}.webp`]) {
+      if (!(await request.head(url)).ok()) missing.push(url);
+    }
+  }
+  expect(missing).toEqual([]);
 });

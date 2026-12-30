@@ -104,6 +104,16 @@ const DEVICES = {
   },
 } as const;
 
+/** Waits until a smooth scroll has ended, however slow the machine: a press during one starts it over. */
+const scrollSettled = (page: Page) =>
+  page.evaluate(async (selector) => {
+    const area = document.querySelector(selector)!;
+    for (let still = 0, last = area.scrollTop; still < 6; last = area.scrollTop) {
+      await new Promise(requestAnimationFrame);
+      still = area.scrollTop === last ? still + 1 : 0;
+    }
+  }, byClass('window'));
+
 /** Procedures whose page cannot take `null` for an answer. */
 const LISTS = new Set(['blog.getMediumFeed', 'rooms.list']);
 
@@ -244,22 +254,28 @@ for (const [name, device] of Object.entries(DEVICES)) {
       const rows = await cards.evaluateAll(
         (links) => new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size,
       );
+      const onCards = new Set<string>();
       const tops: number[] = [];
       const seen: (string | null)[] = [];
-      while (seen.at(-1) !== 'js-dos' && seen.length < 40) {
+      while (seen.at(-1) !== 'js-dos' && seen.length < 60) {
         await device.send(page, device.down);
-        await page.waitForTimeout(300);
+        await scrollSettled(page);
         tops.push(
           await page.evaluate((selector) => {
             const area = document.querySelector(selector)!;
             return document.activeElement!.getBoundingClientRect().top + area.scrollTop;
           }, byClass('window')),
         );
-        seen.push(await focusedText(page));
+        const text = await focusedText(page);
+        seen.push(text);
+        const isCard = await page.evaluate(() =>
+          document.activeElement!.matches('a[aria-label^="Play "]'),
+        );
+        if (isCard && text) onCards.add(text);
       }
       // Every row of games, then the licence link under them: never a neighbour in a row.
       // A press may only scroll, so the same card can be listed twice.
-      expect(new Set(seen).size).toBe(rows + 1);
+      expect(onCards.size).toBe(rows);
       expect(tops).toEqual([...tops].sort((a, b) => a - b));
       expect(seen.at(-1)).toBe('js-dos');
     });

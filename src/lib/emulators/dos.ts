@@ -18,6 +18,7 @@ export const startDos: StartEmulator<DosGame> = ({
   const frame = document.createElement('iframe');
   // The volume rides the URL, so the first sound is already at the right level.
   const query = new URLSearchParams({ bundle: game.bundleUrl, volume: String(bootVolume) });
+  if (game.mouse) query.set('mouse', '1');
   frame.src = `/embed/dos.html?${query}`;
   frame.title = `${game.title} — DOS emulator`;
   frame.allow = 'autoplay; fullscreen';

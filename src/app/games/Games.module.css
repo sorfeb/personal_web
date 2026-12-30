@@ -4,12 +4,29 @@
   text-align: center;
 }
 
+.filter {
+  align-items: center;
+}
+
+.shelf + .shelf {
+  margin-top: 2rem;
+}
+
+.shelfTitle {
+  margin-bottom: 0.75rem;
+  color: var(--color-text-primary);
+  font-size: 1.15rem;
+}
+
+.shelfCount {
+  color: var(--color-text-tertiary);
+  font-size: 0.85rem;
+}
+
 .channelGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-  max-width: 68rem;
-  margin: 0 auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1rem;
 }
 
 .licenseNote {
@@ -31,7 +48,7 @@
 
 @media (width <= 768px) {
   .channelGrid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
 }
