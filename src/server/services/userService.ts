@@ -88,4 +88,23 @@ export class UserService {
       orderBy: { unlockedAt: 'asc' },
     });
   }
+
+  /** Remembers the game a user started, in place of the one before it. */
+  async recordPlay(userId: string, gameSlug: string) {
+    const play = { gameSlug, playedAt: new Date() };
+    await this.db.lastPlayed.upsert({
+      where: { userId },
+      create: { userId, ...play },
+      update: play,
+      select: { userId: true },
+    });
+  }
+
+  /** The game a user started last, or null. */
+  async getLastPlayed(userId: string) {
+    return this.db.lastPlayed.findUnique({
+      where: { userId },
+      select: { gameSlug: true, playedAt: true },
+    });
+  }
 }

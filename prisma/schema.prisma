@@ -31,6 +31,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   achievements  UserAchievement[]
+  lastPlayed    LastPlayed?
 }
 
 model UserAchievement {
@@ -43,6 +44,16 @@ model UserAchievement {
 
   @@unique([userId, achievementId])
   @@index([userId])
+}
+
+// The game a user started last. A table of its own, not columns on User: sign-in reads the
+// whole User row, and must not depend on this.
+model LastPlayed {
+  userId   String   @id
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Slug from src/data/gamesList.ts; validated in the app layer
+  gameSlug String
+  playedAt DateTime @default(now())
 }
 
 model Session {

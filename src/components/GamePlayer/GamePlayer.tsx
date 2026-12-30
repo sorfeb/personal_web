@@ -12,6 +12,8 @@ import { useMountEffect } from '@/hooks';
 import { useWMPPlayerContext } from '@/context/WMPPlayerContext';
 import { useVolume } from '@/context/VolumeContext';
 import { PLATFORMS, type Game } from '@/data/gamesList';
+import { authClient } from '@/lib/auth-client';
+import { trpc } from '@/utils/trpc';
 import TouchPad from './TouchPad';
 import styles from './GamePlayer.module.css';
 
@@ -52,6 +54,15 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     window.setTimeout(() => router.push('/games'), POWER_OFF_MS);
   };
 
+  const { data: session } = authClient.useSession();
+  const { mutate: recordPlay } = trpc.games.recordPlay.useMutation();
+
+  const start = () => {
+    setStarted(true);
+    // For "Last played" on their profile. If it fails, the game goes on without it.
+    if (session?.user) recordPlay({ slug: game.slug });
+  };
+
   const { screenRef, status, press } = useEmulator({
     game,
     enabled: started,
@@ -75,7 +86,7 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
     id: 'game-player',
     handlers: {
       confirm: () => {
-        if (status === 'off') setStarted(true);
+        if (status === 'off') start();
         if (status === 'failed') setStarted(false);
       },
       back: isPlaying ? undefined : quit,
@@ -92,7 +103,7 @@ const GamePlayer = memo<GamePlayerProps>(({ game }) => {
               <p className={styles.titleEpisode}>
                 {game.platform === 'dos' ? game.episode : `By ${game.developer}`}
               </p>
-              <Button badge="A" clickSound="navigation" onClick={() => setStarted(true)}>
+              <Button badge="A" clickSound="navigation" onClick={start}>
                 Start
               </Button>
               {game.platform !== 'dos' && (

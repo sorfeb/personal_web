@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { useAudioManager } from '../../../../hooks/useAudioManager';
 import { useAchievements } from '../../../../hooks/useAchievements';
 import { ACHIEVEMENT_LIST } from '../../../../constants/achievements';
+import { getGameBySlug } from '../../../../data/gamesList';
+import { trpc } from '../../../../utils/trpc';
 import type { ProfilePageProps } from '../../types';
 import styles from './pages.module.css';
 
@@ -12,6 +14,11 @@ const ProfilePage = memo<ProfilePageProps>(
   ({ profile, avatars, isLoading, selectedAvatar, onAvatarSelect }) => {
     const { playSound } = useAudioManager();
     const { unlockedIds, localGamerscore } = useAchievements();
+    const { data: lastPlayed } = trpc.games.lastPlayed.useQuery(undefined, {
+      enabled: profile?.isGuest === false,
+    });
+    // Undefined too when the game has since left the shelves.
+    const lastGame = lastPlayed ? getGameBySlug(lastPlayed.gameSlug) : undefined;
 
     if (!profile || !avatars) {
       return (
@@ -94,6 +101,20 @@ const ProfilePage = memo<ProfilePageProps>(
                     {unlockedIds.length} of {ACHIEVEMENT_LIST.length}
                   </span>
                 </div>
+                {lastPlayed && lastGame && (
+                  <div className={styles.stat}>
+                    <span className={styles.statLabel}>Last played</span>
+                    <span className={`${styles.statValue} ${styles.lastPlayed}`}>
+                      {lastGame.title}
+                      <time className={styles.statLabel} dateTime={lastPlayed.playedAt}>
+                        {new Date(lastPlayed.playedAt).toLocaleDateString(undefined, {
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </time>
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

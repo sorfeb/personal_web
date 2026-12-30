@@ -42,3 +42,10 @@ test('a failure does not tell the visitor its cause', async ({ request }) => {
     'Something went wrong. Please try again later.',
   );
 });
+
+test('the last game played is for accounts only', async ({ request }) => {
+  const read = await request.get('/api/trpc/games.lastPlayed');
+  expect(read.status()).toBe(401);
+  const write = await request.post('/api/trpc/games.recordPlay', { data: { slug: 'doom' } });
+  expect(write.status()).toBe(401);
+});

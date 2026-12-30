@@ -19,10 +19,15 @@ const AVATARS = ['20001', '20002', '20003', '20004'].map((name) => ({
 }));
 
 /** Answers tRPC batches here, since the suite runs without a database. */
-const mockApi = async (page: Page, profile: typeof GUEST | typeof ACCOUNT = GUEST) => {
+const mockApi = async (
+  page: Page,
+  profile: typeof GUEST | typeof ACCOUNT = GUEST,
+  more: Record<string, unknown> = {},
+) => {
   const answers: Record<string, unknown> = {
     'user.getProfile': profile,
     'user.getAvailableAvatars': AVATARS,
+    ...more,
   };
   const api = { down: false };
   await page.route('**/api/trpc/**', (route) => {
@@ -239,6 +244,22 @@ for (const [name, profile, score] of [
     await expect(opener(page)).toContainText(score);
   });
 }
+
+test('an account sees the game it played last', async ({ page }) => {
+  const playedAt = '2026-12-24T12:00:00.000Z';
+  await mockApi(page, ACCOUNT, { 'games.lastPlayed': { gameSlug: 'doom', playedAt } });
+  await openGuide(page);
+  await expect(guide(page).getByText('DOOM')).toHaveText('DOOMDec 24');
+});
+
+test('an account that has not played sees no last game', async ({ page }) => {
+  await mockApi(page, ACCOUNT);
+  const answered = page.waitForResponse(/games\.lastPlayed/);
+  await openGuide(page);
+  await answered;
+  await expect(guide(page).getByText('Gamerscore', { exact: true })).toBeVisible();
+  await expect(guide(page).getByText('Last played')).toHaveCount(0);
+});
 
 test('focus moves into the Guide, stays there and comes back', async ({ page }) => {
   // Fifty key presses, each checked.
