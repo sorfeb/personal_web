@@ -39,6 +39,40 @@ test('/card: Select opens the lit row, Back leaves', async ({ page, isMobile }) 
   await expect(page).toHaveURL('/');
 });
 
+test('/games: Play opens the game being looked at, Back leaves', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a phone a tap opens the game at once');
+  await page.goto('/games');
+  const shown = page.getByRole('complementary', { name: 'About this game' });
+  await expect(shown).toContainText('DOOM');
+  await page.getByRole('link', { name: /^Play Heretic/ }).focus();
+  await expect(shown).toContainText('Heretic');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page).toHaveURL('/games/heretic');
+
+  await page.goto('/games');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('/games: Enter plays the game shown before anything is chosen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a phone a tap opens the game at once');
+  await page.goto('/games');
+  await page.getByRole('tab', { name: 'GB', exact: true }).click();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/games/tobu-tobu-girl');
+});
+
+test('/projects: a row opens its project and closes the other', async ({ page }) => {
+  await page.goto('/projects');
+  const role = page.getByText('Creator and maintainer');
+  await expect(role).toBeVisible();
+  await page.getByRole('button', { name: /^Pacilflix/ }).click();
+  await expect(page.getByText('Netflix-inspired')).toBeVisible();
+  await expect(role).toBeHidden();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL('/');
+});
+
 const openPlaylist = async (page: Page) => {
   await page.goto('/my-playlists');
   await page.getByRole('button', { name: 'Load Road songs' }).click({ timeout: 15_000 });

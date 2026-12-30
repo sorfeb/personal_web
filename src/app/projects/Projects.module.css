@@ -1,86 +1,118 @@
-.container {
-  width: 100%;
-}
-
-.carouselWrapper {
-  width: 100%;
-  white-space: nowrap;
-  position: relative;
-  overflow: hidden;
-}
-
-.carousel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-  width: max-content;
-  animation: scroll 25s linear var(--motion-loop);
-}
-
-/* Standing still, the loop would hide what is past the edge: show every badge
-   once, on as many lines as it takes. */
-:global(html[data-motion='reduced']) .carousel {
-  flex-wrap: wrap;
-  width: auto;
-}
-
-:global(html[data-motion='reduced']) .techItem[aria-hidden='true'] {
-  display: none;
-}
-
-.techItem {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 40px;
-}
-
-.techLogo {
-  height: 100%;
-  object-fit: contain;
-}
-
-@keyframes scroll {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.projects {
-  margin-top: 20px;
-  padding: 10px;
-  background-color: transparent;
-}
-
-.projectCard {
-  background-color: transparent; /* Transparent background for cards */
-  padding: 15px;
-  border-bottom: 1px solid rgb(255 255 255 / 30%); /* Thin separator line */
-  margin-bottom: 0; /* Remove bottom margin */
-}
-
-.projectCard:last-child {
-  border-bottom: none; /* Remove border for the last card */
-}
-
-.projectCard h3 {
+/* Rows on the left, the open sheet beside them. The last grid row is empty and takes
+   the height of a sheet longer than the list, so the silver rows never stretch. */
+.list {
+  display: grid;
+  grid-template-columns: minmax(16rem, 2fr) minmax(0, 3.5fr);
+  grid-template-rows: repeat(var(--rows), auto) 1fr;
+  gap: 2px var(--spacing-5);
   margin: 0;
-  color: #fff; /* White text for titles */
+  padding: 0;
+  list-style: none;
+  text-shadow: none;
+}
+
+.project {
+  display: contents;
+}
+
+.row {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  min-height: var(--touch-target);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--gradient-np-row);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-inverse);
+  font-family: inherit;
   font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: filter var(--duration-normal) var(--ease-smooth);
 }
 
-.projectCard p {
-  margin: 5px 0;
-  color: #ccc; /* Muted text for descriptions */
-  font-size: 0.9rem;
+.row:hover {
+  filter: brightness(1.15);
 }
 
-.projectCard:hover {
-  transform: none; /* Disable scale animation on hover */
-  transition: none; /* Remove hover animation */
+.row[aria-expanded='true'] {
+  background: var(--gradient-row-open);
+}
+
+.row:focus-visible,
+:global(html[data-input='gamepad']) .row:focus {
+  outline: 3px solid var(--color-white);
+  outline-offset: 0;
+}
+
+.year {
+  font-weight: var(--font-weight-regular);
+}
+
+.sheet {
+  grid-column: 2;
+  grid-row: 1 / span calc(var(--rows) + 1);
+  align-self: start;
+  padding: var(--spacing-5) var(--spacing-6);
+  background: var(--gradient-sheet);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xl);
+  color: var(--color-text-inverse);
+}
+
+.sheet p {
+  max-width: 65ch;
+  margin: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-tight);
+}
+
+.sheet .role {
+  margin: var(--spacing-1) 0 var(--spacing-4);
+}
+
+.technologies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-2);
+  margin: var(--spacing-5) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.technologies li {
+  padding: 2px var(--spacing-2);
+  border: var(--border-width-thin) solid var(--np-border);
+  border-radius: var(--radius-sm);
+}
+
+/* One column: the sheet opens under its own row, which already says the name. */
+@media (width <= 768px) {
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sheet {
+    align-self: stretch;
+    padding: var(--spacing-4);
+  }
+
+  .name {
+    display: none;
+  }
+
+  .sheet .role {
+    margin-top: 0;
+  }
 }

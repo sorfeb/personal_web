@@ -232,30 +232,15 @@ test.describe('reduced', () => {
     await expect(lines.last()).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('button', { name: 'Close credits' })).toBeInViewport({ ratio: 1 });
   });
-
-  test('the projects page shows every badge once', async ({ page }) => {
-    // Real badges are this size. Without them the row would always fit.
-    await page.route('https://img.shields.io/**', (route) =>
-      route.fulfill({
-        contentType: 'image/svg+xml',
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="110" height="28"/>',
-      }),
-    );
-    await page.goto('/projects');
-    const badges = page.locator(byClass('techItem'));
-    await expect(badges.filter({ visible: true })).toHaveCount(4);
-    for (const name of ['Python', 'Java', 'HTML & CSS', 'JavaScript'])
-      await expect(page.getByRole('img', { name, exact: true })).toBeInViewport({ ratio: 1 });
-  });
 });
 
 test('full motion moves, so the checks above can fail', async ({ page }) => {
   await watch(page);
-  await page.goto('/projects');
+  await page.goto('/books');
   await page.waitForTimeout(1000);
   const { moved, loops, faded } = await seen(page);
   expect(moved.join()).toContain('window');
-  expect(loops.join()).toContain('carousel');
+  expect(loops.join()).toContain('dot');
   expect(faded).not.toEqual([]);
 });
 

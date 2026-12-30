@@ -1,54 +1,96 @@
 .intro {
-  margin-bottom: 1.5rem;
-  color: var(--color-text-secondary);
-  text-align: center;
+  margin: 0 0 var(--spacing-1);
 }
 
-.filter {
-  align-items: center;
+/* The game being looked at stays put while the shelves scroll past it. */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(14rem, 26rem) minmax(0, 1.6fr);
+  gap: var(--spacing-6);
+  align-items: start;
+}
+
+.shown {
+  position: sticky;
+  top: 0;
+}
+
+.shown p {
+  margin: var(--spacing-2) 0 0;
+}
+
+.shownScreen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 48dvh;
+  overflow: hidden;
+  background: var(--color-black);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-2xl);
+}
+
+.shownPicture {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.shown .shownTitle {
+  margin-top: var(--spacing-4);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.shown .shownMaker {
+  margin-top: var(--spacing-1);
 }
 
 .shelf + .shelf {
-  margin-top: 2rem;
+  margin-top: var(--spacing-6);
 }
 
 .shelfTitle {
-  margin-bottom: 0.75rem;
-  color: var(--color-text-primary);
-  font-size: 1.15rem;
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
 }
 
 .shelfCount {
-  color: var(--color-text-tertiary);
-  font-size: 0.85rem;
+  font-size: var(--font-size-base);
 }
 
 .channelGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--spacing-4);
 }
 
 .licenseNote {
-  margin-top: 2rem;
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  text-align: center;
+  max-width: 80ch;
+  margin: var(--spacing-6) 0 0;
+  font-size: var(--font-size-small);
 }
 
 .licenseNote a {
-  color: var(--color-text-tertiary);
+  color: var(--color-white);
   text-decoration: underline;
-  transition: var(--transition-color);
 }
 
-.licenseNote a:hover {
-  color: var(--color-text-secondary);
+/* A finger opens a game without looking at it first, so there is nothing to show. */
+@media (width <= 768px), (height <= 500px) {
+  .panel {
+    display: block;
+  }
+
+  .shown,
+  .playPrompt {
+    display: none;
+  }
 }
 
 @media (width <= 768px) {
   .channelGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
+    gap: var(--spacing-3);
   }
 }

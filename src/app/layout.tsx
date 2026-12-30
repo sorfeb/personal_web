@@ -63,7 +63,8 @@ export const viewport: Viewport = {
   themeColor: '#101510',
 };
 
-const inter = Roboto({ weight: '300', subsets: ['latin'] });
+// No `weight`: one variable file with every weight, so bold is drawn and not faked.
+const roboto = Roboto({ subsets: ['latin'] });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -115,7 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className={inter.className}>
+      <body className={roboto.className}>
         <BackgroundProvider>
           <CRTFilterProvider>
             <div className="crt">

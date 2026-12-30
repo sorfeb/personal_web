@@ -1,6 +1,7 @@
 'use client';
 
 import React, { ReactNode } from 'react';
+import Button from '../ui/Button/Button';
 import { usePageLayout } from './PageLayout.context';
 import { WindowContainer } from './WindowContainer';
 import { LayoutSize, LayoutDimensions } from './PageLayout.types';
@@ -37,7 +38,7 @@ interface PageLayoutHeaderProps {
 }
 
 export function PageLayoutHeader({ children, className = '' }: Readonly<PageLayoutHeaderProps>) {
-  const { title, titleId, handleClose } = usePageLayout();
+  const { title, titleId, variant, handleClose } = usePageLayout();
 
   return (
     <header className={`${styles.headerContainer} ${className}`}>
@@ -48,30 +49,32 @@ export function PageLayoutHeader({ children, className = '' }: Readonly<PageLayo
               {title}
             </h1>
           </div>
-          <div className={styles.closeButtonWrapper}>
-            <button
-              className={styles.closeButton}
-              onClick={handleClose}
-              aria-label="Close page"
-              type="button"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                width="30"
-                height="30"
-                className={styles.closeIcon}
-                aria-hidden="true"
+          {variant !== 'open' && (
+            <div className={styles.closeButtonWrapper}>
+              <button
+                className={styles.closeButton}
+                onClick={handleClose}
+                aria-label="Close page"
+                type="button"
               >
-                <path
-                  d="M6 6L18 18M6 18L18 6"
-                  stroke="white"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  width="30"
+                  height="30"
+                  className={styles.closeIcon}
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 6L18 18M6 18L18 6"
+                    stroke="white"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          )}
         </>
       )}
     </header>
@@ -201,6 +204,13 @@ export function PageLayoutBody({
         </WindowContainer>
       );
 
+    case 'open':
+      return (
+        <WindowContainer size={size} customDimensions={customDimensions} className={className}>
+          {children}
+        </WindowContainer>
+      );
+
     case 'fullscreen':
       return <div className={`${styles.fullscreenContent} ${className}`}>{children}</div>;
 
@@ -240,3 +250,24 @@ export function PageLayoutFooter({ children, className = '' }: Readonly<PageLayo
   return <div className={`${styles.footer} ${className}`}>{children}</div>;
 }
 PageLayoutFooter.displayName = 'PageLayout.Footer';
+
+interface PageLayoutPromptsProps {
+  /** The page's own prompts, as `Button`s with a `badge`. Back is always there. */
+  children?: ReactNode;
+}
+
+/** What the controller's buttons do on an `open` page, along the bottom as on the home screen. */
+export function PageLayoutPrompts({ children }: Readonly<PageLayoutPromptsProps>) {
+  const { handleClose } = usePageLayout();
+
+  return (
+    <div role="group" aria-label="Button prompts" className={styles.prompts}>
+      {children}
+      {/* Leaving brings its own sound. */}
+      <Button variant="ghost" size="sm" badge="B" clickSound={null} onClick={handleClose}>
+        Back
+      </Button>
+    </div>
+  );
+}
+PageLayoutPrompts.displayName = 'PageLayout.Prompts';

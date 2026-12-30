@@ -197,6 +197,31 @@
   transition: left var(--duration-normal) var(--ease-smooth);
 }
 
+/* --------------------------------------------------------- plain variant */
+
+.plain .list {
+  align-items: baseline;
+  gap: var(--spacing-4);
+}
+
+.plain .tab,
+.plain .tab[aria-selected='true'] {
+  flex: 0 0 auto;
+  padding: var(--spacing-2) 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-white);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.plain .tab[aria-selected='true'] {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-light);
+}
+
 /* ---------------------------------------------------------------- panel */
 
 .panel {

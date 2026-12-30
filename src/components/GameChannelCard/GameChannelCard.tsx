@@ -3,31 +3,36 @@
 import React, { memo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import TVFrame from '@/components/TVFrame';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import type { Game } from '@/data/gamesList';
 import styles from './GameChannelCard.module.css';
 
 interface GameChannelCardProps {
   game: Game;
+  /** Pointed at or focused: the page tells more about it. */
+  onShow: (game: Game) => void;
 }
 
 /**
- * One game on the /games hub: a television showing its title screen.
+ * One game on the /games hub: its title screen, as large as the shelf allows.
  * A plain link under the hood, so every game is Tab-reachable and crawlable.
  */
-const GameChannelCard = memo<GameChannelCardProps>(({ game }) => {
+const GameChannelCard = memo<GameChannelCardProps>(({ game, onShow }) => {
   const { playSound } = useAudioManager();
 
   return (
     <Link
       href={`/games/${game.slug}`}
       className={styles.card}
-      onMouseEnter={() => playSound('ting')}
+      onMouseEnter={() => {
+        playSound('ting');
+        onShow(game);
+      }}
+      onFocus={() => onShow(game)}
       onClick={() => playSound('channelUp')}
       aria-label={`Play ${game.title} (${game.year})`}
     >
-      <TVFrame label={String(game.year)}>
+      <span className={styles.screen}>
         {/* Not optimized: it is a few pixels already, and they must stay sharp. */}
         <Image
           className={styles.picture}
@@ -36,10 +41,8 @@ const GameChannelCard = memo<GameChannelCardProps>(({ game }) => {
           fill
           unoptimized
         />
-      </TVFrame>
+      </span>
       <span className={styles.gameTitle}>{game.title}</span>
-      <span className={styles.developer}>{game.developer}</span>
-      <p className={styles.blurb}>{game.blurb}</p>
     </Link>
   );
 });

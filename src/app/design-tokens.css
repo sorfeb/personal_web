@@ -11,6 +11,7 @@
   /* Font Sizes - Type Scale (Major Third - 1.25 ratio) */
   --font-size-xs: 0.64rem; /* 10.24px */
   --font-size-sm: 0.8rem; /* 12.8px */
+  --font-size-small: 0.875rem; /* 14px: the smallest text anyone is asked to read */
   --font-size-base: 1rem; /* 16px - base */
   --font-size-md: 1.25rem; /* 20px */
   --font-size-lg: 1.563rem; /* 25px */
@@ -309,6 +310,19 @@
      bright its floor reflection gets. */
   --gradient-window: linear-gradient(135deg, hsl(205deg 20% 17%), hsl(197deg 11% 31%));
   --color-page-scrim: hsl(0deg 0% 12% / 30%);
+
+  /* PageLayout without the panel. Pure white text on this keeps a contrast of 4.5 over the
+     brightest part of the wallpaper; a lighter scrim or a softer white does not. */
+  --gradient-page-open:
+    var(--gradient-dusk), linear-gradient(hsl(90deg 100% 5% / 55%), hsl(90deg 100% 5% / 55%));
+
+  /* The one light sheet on such a page, and the row that opened it. Dark text on both. */
+  --gradient-sheet: linear-gradient(to bottom, hsl(200deg 14% 97%), hsl(200deg 10% 87%));
+  --gradient-row-open: linear-gradient(
+    to bottom,
+    hsl(var(--color-brand-hue) 62% 58%),
+    hsl(var(--color-brand-hue) 62% 45%)
+  );
   --color-window-reflection: hsl(0deg 0% 98% / 20%);
   --gradient-metallic: linear-gradient(135deg, hsl(0deg 0% 16%) 0%, hsl(0deg 0% 10%) 100%);
   --gradient-glass: linear-gradient(to top, hsl(0deg 0% 4% / 85%), hsl(0deg 0% 31% / 65%));
@@ -543,6 +557,9 @@
   --passed: 0;
   --ahead: 0;
   --depth: 0;
+
+  /* Projects: how many there are, set by the list. */
+  --rows: 1;
 
   /* The smallest thing a finger can be asked to hit. */
   --touch-target: 44px;
