@@ -258,8 +258,12 @@ for (const [name, device] of Object.entries(DEVICES)) {
       );
       const onCards = new Set<string>();
       const tops: number[] = [];
-      const seen: (string | null)[] = [];
-      while (seen.at(-1) !== 'js-dos' && seen.length < 40) {
+      const isOnCredits = () =>
+        page.evaluate(
+          (selector) => document.activeElement!.closest(selector) !== null,
+          byClass('licenseNote'),
+        );
+      while (!(await isOnCredits()) && tops.length < 40) {
         await device.send(page, device.down);
         await scrollSettled(page);
         tops.push(
@@ -269,19 +273,18 @@ for (const [name, device] of Object.entries(DEVICES)) {
           }, byClass('window')),
         );
         const text = await focusedText(page);
-        seen.push(text);
         const isCard = await page.evaluate(() =>
           document.activeElement!.matches('a[aria-label^="Play "]'),
         );
         if (isCard && text) onCards.add(text);
       }
-      // Every row of games, then the licence link under them: never a neighbour in a row.
+      // Every row of games, then a licence link under them: never a neighbour in a row.
       // A press may only scroll, so the same card can be listed twice.
       expect(onCards.size).toBe(rows);
       // Down never goes up, but for the few pixels a selected card rises.
       for (const [index, top] of tops.slice(1).entries())
         expect(top).toBeGreaterThan(tops[index] - 10);
-      expect(seen.at(-1)).toBe('js-dos');
+      expect(await isOnCredits()).toBe(true);
     });
 
     test('/card: the menu moves, opens a section and gives way to the popover', async ({
