@@ -3,5 +3,5 @@
   "entry": ["scripts/*.{ts,mjs}", "next-sitemap.config.js"],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": ["js-dos", "react-grab", "@react-grab/mcp", "lefthook"],
-  "ignore": [".claude/hooks/**", "public/**"]
+  "ignore": [".claude/hooks/**", "public/**", "src/lib/emulators/tetanes/**"]
 }

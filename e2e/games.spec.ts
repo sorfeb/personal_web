@@ -113,7 +113,7 @@ test.describe('the touch controls', () => {
   }
 });
 
-test.describe('a Game Boy game', () => {
+test.describe('a console game', () => {
   const canvas = (page: Page) => page.locator('[data-status] canvas');
   const picture = (page: Page) =>
     canvas(page).evaluate((element: HTMLCanvasElement) => element.toDataURL());
@@ -130,66 +130,73 @@ test.describe('a Game Boy game', () => {
     return last;
   };
 
-  test('is played with the keyboard, and Escape powers it off', async ({ page }) => {
-    await page.goto('/games/shock-lobster');
-    await startGame(page);
-    await expect(canvas(page)).toBeFocused();
-    const title = await titleScreen(page);
+  // One for each emulator.
+  for (const slug of ['shock-lobster', 'nova-the-squirrel'])
+    test(`${slug} is played with the keyboard, and Escape powers it off`, async ({ page }) => {
+      await page.goto(`/games/${slug}`);
+      await startGame(page);
+      await expect(canvas(page)).toBeFocused();
+      const title = await titleScreen(page);
 
-    await page.keyboard.press('Enter', { delay: 100 });
-    await expect.poll(() => picture(page)).not.toBe(title);
-    await page.keyboard.press('Escape');
-    await expect(page).toHaveURL(/\/games$/);
-  });
-
-  test('keeps what it saves', async ({ page }) => {
-    const save = () => page.evaluate(() => localStorage.getItem('game-save:ucity'));
-    await page.goto('/games/ucity');
-    await startGame(page);
-    await expect.poll(save, { timeout: 15_000 }).toBeTruthy();
-
-    // The cartridge comes back as it was left: a mark in its last byte is still there.
-    await page.goto('/games');
-    await page.evaluate(() => {
-      const bytes = atob(localStorage.getItem('game-save:ucity')!);
-      localStorage.setItem('game-save:ucity', btoa(`${bytes.slice(0, -1)}\x5a`));
+      await page.keyboard.press('Enter', { delay: 100 });
+      await expect.poll(() => picture(page)).not.toBe(title);
+      await page.keyboard.press('Escape');
+      await expect(page).toHaveURL(/\/games$/);
     });
-    const marked = await save();
-    await page.goto('/games/ucity');
-    await startGame(page);
-    await page.waitForTimeout(6000);
-    expect(await save()).toBe(marked);
-  });
 
-  test('makes sound at the volume of the site', async ({ page }) => {
-    await page.addInitScript(() => {
-      const heard = { peak: 0, volume: -1 };
-      Object.assign(window, { __heard: heard });
-      /* oxlint-disable typescript/unbound-method -- called on the node they came from */
-      const start = AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start = function (...args) {
-        const samples = this.buffer?.getChannelData(0) ?? [];
-        for (const sample of samples) heard.peak = Math.max(heard.peak, Math.abs(sample));
-        return start.apply(this, args);
-      };
-      const connect = GainNode.prototype.connect as (...args: unknown[]) => unknown;
-      GainNode.prototype.connect = function (this: GainNode, ...args: unknown[]) {
-        heard.volume = this.gain.value;
-        return connect.apply(this, args);
-      } as typeof GainNode.prototype.connect;
-      /* oxlint-enable typescript/unbound-method */
-      localStorage.setItem('sorosfebria-volume', '0.25');
+  for (const slug of ['ucity', 'nova-the-squirrel'])
+    test(`${slug} keeps what it saves`, async ({ page }) => {
+      const key = `game-save:${slug}`;
+      const save = () => page.evaluate((key) => localStorage.getItem(key), key);
+      await page.goto(`/games/${slug}`);
+      await startGame(page);
+      await expect.poll(save, { timeout: 15_000 }).toBeTruthy();
+
+      // The cartridge comes back as it was left: a mark in its last byte is still there.
+      await page.goto('/games');
+      await page.evaluate((key) => {
+        const bytes = atob(localStorage.getItem(key)!);
+        localStorage.setItem(key, btoa(`${bytes.slice(0, -1)}\x5a`));
+      }, key);
+      const marked = await save();
+      await page.goto(`/games/${slug}`);
+      await startGame(page);
+      await page.waitForTimeout(6000);
+      expect(await save()).toBe(marked);
     });
-    await page.goto('/games/grimlight');
-    await startGame(page);
 
-    type Heard = Window & { __heard: { peak: number; volume: number } };
-    const heard = () => page.evaluate(() => (window as unknown as Heard).__heard);
-    await expect.poll(async () => (await heard()).peak, { timeout: 15_000 }).toBeGreaterThan(0.01);
-    const { peak, volume } = await heard();
-    expect(peak).toBeLessThanOrEqual(1);
-    expect(volume).toBe(0.25);
-  });
+  for (const slug of ['grimlight', 'annalog'])
+    test(`${slug} makes sound at the volume of the site`, async ({ page }) => {
+      await page.addInitScript(() => {
+        const heard = { peak: 0, volume: -1 };
+        Object.assign(window, { __heard: heard });
+        /* oxlint-disable typescript/unbound-method -- called on the node they came from */
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+          const samples = this.buffer?.getChannelData(0) ?? [];
+          for (const sample of samples) heard.peak = Math.max(heard.peak, Math.abs(sample));
+          return start.apply(this, args);
+        };
+        const connect = GainNode.prototype.connect as (...args: unknown[]) => unknown;
+        GainNode.prototype.connect = function (this: GainNode, ...args: unknown[]) {
+          heard.volume = this.gain.value;
+          return connect.apply(this, args);
+        } as typeof GainNode.prototype.connect;
+        /* oxlint-enable typescript/unbound-method */
+        localStorage.setItem('sorosfebria-volume', '0.25');
+      });
+      await page.goto(`/games/${slug}`);
+      await startGame(page);
+
+      type Heard = Window & { __heard: { peak: number; volume: number } };
+      const heard = () => page.evaluate(() => (window as unknown as Heard).__heard);
+      await expect
+        .poll(async () => (await heard()).peak, { timeout: 15_000 })
+        .toBeGreaterThan(0.01);
+      const { peak, volume } = await heard();
+      expect(peak).toBeLessThanOrEqual(1);
+      expect(volume).toBe(0.25);
+    });
 
   test('that does not load says so, and can be tried again', async ({ page }) => {
     await page.route('**/ucity.gbc.gz', (route) => route.fulfill({ status: 500 }));

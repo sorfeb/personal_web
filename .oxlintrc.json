@@ -21,6 +21,7 @@
   },
   "ignorePatterns": [
     "src/generated/**",
+    "src/lib/emulators/tetanes/**",
     "public/**",
     ".agents/**",
     ".claude/**",
