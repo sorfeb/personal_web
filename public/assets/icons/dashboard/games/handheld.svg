@@ -1,0 +1,14 @@
+<svg width="256" height="252" viewBox="0 0 256 252" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Body, with the round corner at the bottom right -->
+  <path d="M78 30H178C185 30 190 35 190 42V184C190 206 174 222 152 222H78C71 222 66 217 66 210V42C66 35 71 30 78 30Z"
+        stroke="#444444" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Screen -->
+  <rect x="86" y="50" width="84" height="70" rx="5" stroke="#444444" stroke-width="8"/>
+  <!-- Directions -->
+  <path d="M101 146V178M85 162H117" stroke="#444444" stroke-width="10" stroke-linecap="round"/>
+  <!-- A and B -->
+  <circle cx="143" cy="168" r="8" stroke="#444444" stroke-width="7"/>
+  <circle cx="167" cy="154" r="8" stroke="#444444" stroke-width="7"/>
+  <!-- Start and Select -->
+  <path d="M106 200H118M130 200H142" stroke="#444444" stroke-width="7" stroke-linecap="round"/>
+</svg>

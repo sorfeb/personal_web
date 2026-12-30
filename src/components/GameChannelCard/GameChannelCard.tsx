@@ -4,7 +4,7 @@ import React, { memo } from 'react';
 import Link from 'next/link';
 import TVFrame from '@/components/TVFrame';
 import { useAudioManager } from '@/hooks/useAudioManager';
-import type { Game } from '@/data/gamesList';
+import { PLATFORMS, type Game } from '@/data/gamesList';
 import styles from './GameChannelCard.module.css';
 
 interface GameChannelCardProps {
@@ -32,7 +32,9 @@ const GameChannelCard = memo<GameChannelCardProps>(({ game, channel }) => {
         <div className={styles.channelScreen}>
           <span className={styles.channelNumber}>CH {String(channel).padStart(2, '0')}</span>
           <span className={styles.gameTitle}>{game.title}</span>
-          <span className={styles.episode}>{game.episode}</span>
+          <span className={styles.episode}>
+            {game.platform === 'dos' ? game.episode : PLATFORMS[game.platform].name}
+          </span>
         </div>
       </TVFrame>
       <p className={styles.blurb}>{game.blurb}</p>

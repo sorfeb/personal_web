@@ -9,7 +9,7 @@ type Direction = Exclude<PadButton, ActionButton>;
 
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 const FACE_BUTTONS = ['a', 'b', 'x', 'y'] as const;
-const MENU_BUTTONS = ['select', 'start'] as const;
+const MENU_BUTTONS = ['l', 'select', 'start', 'r'] as const;
 
 /** How far from the middle a finger must be, as a part of the pad's half width. */
 const DEAD_ZONE = 0.2;
@@ -31,6 +31,8 @@ const directionsAt = (pad: HTMLElement, clientX: number, clientY: number): Direc
 
 interface TouchPadProps {
   actions: Partial<Record<ActionButton, string>>;
+  /** False before and after a game, when there is nothing to press. */
+  isActive: boolean;
   onPress: (button: PadButton, down: boolean) => void;
 }
 
@@ -41,7 +43,7 @@ interface TouchPadProps {
  * Pointer events rather than clicks: a game needs to know how long a button is held,
  * and that two are held at once.
  */
-const TouchPad = memo<TouchPadProps>(({ actions, onPress }) => {
+const TouchPad = memo<TouchPadProps>(({ actions, isActive, onPress }) => {
   const heldRef = useRef<readonly Direction[]>([]);
 
   /** Follows a finger that slides from one direction to the next without lifting. */
@@ -66,6 +68,7 @@ const TouchPad = memo<TouchPadProps>(({ actions, onPress }) => {
         className={styles.button}
         data-button={button}
         aria-label={action}
+        disabled={!isActive}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           onPress(button, true);
@@ -84,6 +87,7 @@ const TouchPad = memo<TouchPadProps>(({ actions, onPress }) => {
         className={styles.dpad}
         role="group"
         aria-label="Directions"
+        aria-disabled={!isActive}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           steer(

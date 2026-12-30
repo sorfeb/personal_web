@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import GamePlayer from '@/components/GamePlayer';
-import { GAMES, getGameBySlug } from '@/data/gamesList';
+import { GAMES, PLATFORMS, getGameBySlug } from '@/data/gamesList';
 
 interface GamePageProps {
   params: Promise<{ slug: string }>;
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: GamePageProps): Promise<Metad
   if (!game) return { title: 'Games' };
   return {
     title: `${game.title} (${game.year})`,
-    description: `Play ${game.title} — ${game.episode} — in the browser.`,
+    description: `Play ${game.title} (${PLATFORMS[game.platform].name}) in the browser. ${game.blurb}`,
   };
 }
 

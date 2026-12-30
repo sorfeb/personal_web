@@ -11,7 +11,18 @@ import { byClass } from './byClass';
  * page loads and the test sets button values. Everything after that call is the
  * real input path.
  */
-const PAD = { A: 0, B: 1, LB: 4, RB: 5, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
+const PAD = {
+  A: 0,
+  B: 1,
+  Y: 3,
+  LB: 4,
+  RB: 5,
+  START: 9,
+  UP: 12,
+  DOWN: 13,
+  LEFT: 14,
+  RIGHT: 15,
+} as const;
 type PadButton = keyof typeof PAD;
 type Step = PadButton | (string & {});
 
@@ -204,9 +215,9 @@ for (const [name, device] of Object.entries(DEVICES)) {
       expect(await focusedText(page)).toBe('About');
     });
 
-    // Doom's keys belong to the emulator; it has its own test below.
+    // A game goes back to the list of games; it has its own tests below.
     for (const route of [...ROUTES, '/no-such-page'].filter(
-      (r) => r !== '/' && r !== '/games/doom',
+      (r) => r !== '/' && !r.startsWith('/games/'),
     )) {
       test(`${route} goes back to the dashboard`, async ({ page }) => {
         await open(page, route);
@@ -229,9 +240,13 @@ for (const [name, device] of Object.entries(DEVICES)) {
 
     test('down goes from row to row on /games', async ({ page }) => {
       await open(page, '/games');
+      const cards = page.getByRole('link', { name: /^Play / });
+      const rows = await cards.evaluateAll(
+        (links) => new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size,
+      );
       const tops: number[] = [];
       const seen: (string | null)[] = [];
-      while (seen.at(-1) !== 'js-dos' && seen.length < 10) {
+      while (seen.at(-1) !== 'js-dos' && seen.length < 40) {
         await device.send(page, device.down);
         await page.waitForTimeout(300);
         tops.push(
@@ -242,9 +257,9 @@ for (const [name, device] of Object.entries(DEVICES)) {
         );
         seen.push(await focusedText(page));
       }
-      // The row of games, then the licence link under it: never a neighbour in the row.
+      // Every row of games, then the licence link under them: never a neighbour in a row.
       // A press may only scroll, so the same card can be listed twice.
-      expect(new Set(seen).size).toBe(2);
+      expect(new Set(seen).size).toBe(rows + 1);
       expect(tops).toEqual([...tops].sort((a, b) => a - b));
       expect(seen.at(-1)).toBe('js-dos');
     });
@@ -383,6 +398,18 @@ test.describe('controller only', () => {
     await page.waitForTimeout(300);
     await press(page, 'B');
     await expect.poll(() => path(page)).toBe('/');
+  });
+
+  test('B belongs to a Game Boy game, and holding Y powers it off', async ({ page }) => {
+    await open(page, '/games/shock-lobster');
+    await press(page, 'A');
+    await expect(page.locator('[data-status=running]')).toBeVisible({ timeout: 20_000 });
+    await press(page, 'B', 1500);
+    await page.waitForTimeout(400);
+    expect(path(page)).toBe('/games/shock-lobster');
+
+    await press(page, 'Y', 2000);
+    await expect.poll(() => path(page)).toBe('/games');
   });
 
   test('B leaves a game that was not started', async ({ page }) => {

@@ -10,13 +10,15 @@ export const PAD_BUTTONS = [
   'b',
   'x',
   'y',
+  'l',
+  'r',
   'start',
   'select',
 ] as const;
 
 export type PadButton = (typeof PAD_BUTTONS)[number];
 
-export type EmulatorStatus = 'booting' | 'running' | 'exited';
+export type EmulatorStatus = 'booting' | 'running' | 'exited' | 'failed';
 
 export interface EmulatorHost<G extends Game = Game> {
   game: G;
@@ -35,4 +37,6 @@ export interface Emulator {
   stop: () => void;
 }
 
-export type StartEmulator<G extends Game = Game> = (host: EmulatorHost<G>) => Emulator;
+export type StartEmulator<G extends Game = Game> = (
+  host: EmulatorHost<G>,
+) => Emulator | Promise<Emulator>;

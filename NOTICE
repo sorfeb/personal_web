@@ -12,6 +12,22 @@ extend to it. Anyone redistributing or forking this repository is responsible
 for their own assessment of these files.
 
 
+Games
+-----
+
+public/assets/games/*.jsdos
+  Shareware episodes, complete and unmodified, each with its own licence text
+  inside the archive.
+
+public/assets/games/roms/*
+  Homebrew by the authors named in src/data/gamesList.ts, which also gives each
+  game's licence and the author's page or source code. The ROMs are the authors'
+  own files, compressed with gzip and otherwise unchanged.
+
+The Game Boy family is emulated by Boytacean (https://github.com/joamag/boytacean),
+(c) Joao Magalhaes, Apache License 2.0, used unmodified from npm.
+
+
 Third-party artwork
 -------------------
 

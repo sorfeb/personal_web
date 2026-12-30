@@ -51,6 +51,10 @@ test.describe('the touch controls', () => {
     await expect.poll(keys).toEqual(['right up']);
   });
 
+  test('do nothing before the game starts', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Fire' })).toBeDisabled();
+  });
+
   for (const [name, viewport] of Object.entries({
     portrait: { width: 390, height: 844 },
     'small portrait': { width: 360, height: 640 },
@@ -58,39 +62,142 @@ test.describe('the touch controls', () => {
     'small landscape': { width: 667, height: 375 },
     tablet: { width: 820, height: 1180 },
   })) {
-    test(`fit beside the picture in ${name}`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      await startGame(page);
+    for (const [slug, parts] of [
+      // The picture, the directions, the game's buttons and Power off.
+      ['doom', 8],
+      ['minicraft', 9],
+    ] as const)
+      test(`fit beside the picture of ${slug} in ${name}`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(`/games/${slug}`);
+        await startGame(page);
 
-      const boxes = await page.evaluate(() =>
-        [
-          document.querySelector('iframe')!,
-          document.querySelector('[aria-label=Directions]')!,
-          ...document.querySelectorAll('button'),
-        ]
-          .map((element) => element.getBoundingClientRect())
-          .filter(({ width }) => width > 0)
-          .map(({ left, top, right, bottom }) => ({ left, top, right, bottom })),
-      );
-      // The picture, the directions, five buttons and Power off.
-      expect(boxes).toHaveLength(8);
-      for (const [index, box] of boxes.entries()) {
-        expect(box.left).toBeGreaterThanOrEqual(0);
-        expect(box.top).toBeGreaterThanOrEqual(0);
-        expect(box.right).toBeLessThanOrEqual(viewport.width);
-        expect(box.bottom).toBeLessThanOrEqual(viewport.height);
-        for (const other of boxes.slice(index + 1)) {
-          const apart =
-            box.right <= other.left + 1 ||
-            other.right <= box.left + 1 ||
-            box.bottom <= other.top + 1 ||
-            other.bottom <= box.top + 1;
-          expect(apart, JSON.stringify([box, other])).toBe(true);
+        const boxes = await page.evaluate(() =>
+          [
+            document.querySelector('[data-status] :is(iframe, canvas)')!,
+            document.querySelector('[aria-label=Directions]')!,
+            ...document.querySelectorAll('[data-status] button'),
+          ]
+            .map((element) => {
+              const { left, top, right, bottom } = element.getBoundingClientRect();
+              return {
+                name: element.ariaLabel ?? element.textContent ?? '',
+                left,
+                top,
+                right,
+                bottom,
+              };
+            })
+            .filter(({ left, right }) => right > left),
+        );
+        expect(boxes).toHaveLength(parts);
+        for (const [index, box] of boxes.entries()) {
+          expect(box.left, box.name).toBeGreaterThanOrEqual(0);
+          expect(box.top).toBeGreaterThanOrEqual(0);
+          expect(box.right).toBeLessThanOrEqual(viewport.width);
+          expect(box.bottom).toBeLessThanOrEqual(viewport.height);
+          for (const other of boxes.slice(index + 1)) {
+            const apart =
+              box.right <= other.left + 1 ||
+              other.right <= box.left + 1 ||
+              box.bottom <= other.top + 1 ||
+              other.bottom <= box.top + 1;
+            expect(apart, JSON.stringify([box, other])).toBe(true);
+          }
         }
-      }
-      // Big enough to play on.
-      expect(boxes[0].right - boxes[0].left).toBeGreaterThan(220);
-      expect(boxes[1].right - boxes[1].left).toBeGreaterThan(90);
-    });
+        // Big enough to play on.
+        expect(boxes[0].right - boxes[0].left).toBeGreaterThan(220);
+        expect(boxes[1].right - boxes[1].left).toBeGreaterThan(90);
+      });
   }
+});
+
+test.describe('a Game Boy game', () => {
+  const canvas = (page: Page) => page.locator('[data-status] canvas');
+  const picture = (page: Page) =>
+    canvas(page).evaluate((element: HTMLCanvasElement) => element.toDataURL());
+
+  /** Waits for a title screen: a picture of something, that stands still. */
+  const titleScreen = async (page: Page) => {
+    let last = '';
+    const isStill = async () => {
+      const before = last;
+      last = await picture(page);
+      return last === before && last.length > 2000;
+    };
+    await expect.poll(isStill, { intervals: [1500], timeout: 20_000 }).toBe(true);
+    return last;
+  };
+
+  test('is played with the keyboard, and Escape powers it off', async ({ page }) => {
+    await page.goto('/games/shock-lobster');
+    await startGame(page);
+    await expect(canvas(page)).toBeFocused();
+    const title = await titleScreen(page);
+
+    await page.keyboard.press('Enter', { delay: 100 });
+    await expect.poll(() => picture(page)).not.toBe(title);
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/games$/);
+  });
+
+  test('keeps what it saves', async ({ page }) => {
+    const save = () => page.evaluate(() => localStorage.getItem('game-save:ucity'));
+    await page.goto('/games/ucity');
+    await startGame(page);
+    await expect.poll(save, { timeout: 15_000 }).toBeTruthy();
+
+    // The cartridge comes back as it was left: a mark in its last byte is still there.
+    await page.goto('/games');
+    await page.evaluate(() => {
+      const bytes = atob(localStorage.getItem('game-save:ucity')!);
+      localStorage.setItem('game-save:ucity', btoa(`${bytes.slice(0, -1)}\x5a`));
+    });
+    const marked = await save();
+    await page.goto('/games/ucity');
+    await startGame(page);
+    await page.waitForTimeout(6000);
+    expect(await save()).toBe(marked);
+  });
+
+  test('makes sound at the volume of the site', async ({ page }) => {
+    await page.addInitScript(() => {
+      const heard = { peak: 0, volume: -1 };
+      Object.assign(window, { __heard: heard });
+      /* oxlint-disable typescript/unbound-method -- called on the node they came from */
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const samples = this.buffer?.getChannelData(0) ?? [];
+        for (const sample of samples) heard.peak = Math.max(heard.peak, Math.abs(sample));
+        return start.apply(this, args);
+      };
+      const connect = GainNode.prototype.connect as (...args: unknown[]) => unknown;
+      GainNode.prototype.connect = function (this: GainNode, ...args: unknown[]) {
+        heard.volume = this.gain.value;
+        return connect.apply(this, args);
+      } as typeof GainNode.prototype.connect;
+      /* oxlint-enable typescript/unbound-method */
+      localStorage.setItem('sorosfebria-volume', '0.25');
+    });
+    await page.goto('/games/grimlight');
+    await startGame(page);
+
+    type Heard = Window & { __heard: { peak: number; volume: number } };
+    const heard = () => page.evaluate(() => (window as unknown as Heard).__heard);
+    await expect.poll(async () => (await heard()).peak, { timeout: 15_000 }).toBeGreaterThan(0.01);
+    const { peak, volume } = await heard();
+    expect(peak).toBeLessThanOrEqual(1);
+    expect(volume).toBe(0.25);
+  });
+
+  test('that does not load says so, and can be tried again', async ({ page }) => {
+    await page.route('**/ucity.gbc.gz', (route) => route.fulfill({ status: 500 }));
+    await page.goto('/games/ucity');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.getByText('No signal')).toBeVisible();
+
+    await page.unroute('**/ucity.gbc.gz');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await startGame(page);
+  });
 });
