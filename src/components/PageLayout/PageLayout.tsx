@@ -12,6 +12,7 @@ import {
   PageLayoutCloseButton,
   PageLayoutBody,
   PageLayoutFooter,
+  PageLayoutPrompts,
 } from './PageLayout.parts';
 import styles from './PageLayout.module.css';
 
@@ -27,6 +28,8 @@ const EXIT_MS = 200;
  *
  * **Layout Variants:**
  * - `windowed`: Standard windowed layout with container styling
+ * - `open`: No panel. The content stands on the wallpaper, as on the home screen, and
+ *   `PageLayout.Prompts` along the bottom takes the place of the close button
  * - `fullscreen`: Full viewport coverage for immersive content
  * - `minimal`: Lightweight layout with minimal styling
  *
@@ -176,6 +179,7 @@ const PageLayout = Object.assign(PageLayoutRoot, {
   CloseButton: PageLayoutCloseButton,
   Body: PageLayoutBody,
   Footer: PageLayoutFooter,
+  Prompts: PageLayoutPrompts,
 });
 
 export default PageLayout;

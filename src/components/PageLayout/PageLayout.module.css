@@ -166,6 +166,53 @@
   border-top: var(--border-width-thin) solid var(--color-border-primary);
 }
 
+/* The home screen carried on: no panel, the wallpaper dimmed enough to read on. */
+.pageContainer--open {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-bottom: 0;
+  background: var(--gradient-page-open);
+  color: var(--color-white);
+  text-shadow: var(--shadow-text-dusk);
+}
+
+.pageContainer--open .headerContainer {
+  padding-block: clamp(0.5rem, 4dvh, 2.25rem) clamp(0.25rem, 1.5dvh, 1rem);
+}
+
+.pageContainer--open .title {
+  color: inherit;
+  font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.75rem);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-tight);
+}
+
+/* The padding is for focus rings, which the scroll area would cut off. */
+.pageContainer--open .window {
+  width: calc(var(--window-width) + 2 * var(--spacing-2));
+  padding: var(--spacing-2);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  font-weight: var(--font-weight-regular);
+}
+
+.prompts {
+  /* The badge lines up with the title, not the edge of the button around it. */
+  position: relative;
+  left: calc(-1 * var(--spacing-3));
+  grid-row: 3;
+  display: flex;
+  gap: var(--spacing-1);
+  width: var(--window-width);
+  padding-block: var(--spacing-2) max(var(--spacing-3), env(safe-area-inset-bottom));
+}
+
+.prompts button {
+  color: inherit;
+}
+
 /* Phones and short windows: the content gets the space, not the reflection.
    Mirroring the window also costs a second paint of it on every scroll frame. */
 @media (width <= 768px), (height <= 500px) {

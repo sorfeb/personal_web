@@ -27,7 +27,7 @@ export type LayoutSize = 'compact' | 'default' | 'wide' | 'full' | 'custom';
  *
  * @since 1.0.0
  */
-export type LayoutVariant = 'windowed' | 'fullscreen' | 'minimal' | 'custom';
+export type LayoutVariant = 'windowed' | 'open' | 'fullscreen' | 'minimal' | 'custom';
 
 /**
  * Layout dimensions configuration interface

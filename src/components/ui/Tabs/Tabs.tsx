@@ -58,8 +58,9 @@ export interface TabsProps {
    * `guide` is the Xbox 360 Guide header: the active tab flexes wide with a
    * raised fill while the others collapse to icon plus badge and sit recessed.
    * `segmented` is an equal-width track with a sliding indicator.
+   * `plain` is words only, the open one larger, like the menu on the home screen.
    */
-  variant?: 'guide' | 'segmented';
+  variant?: 'guide' | 'segmented' | 'plain';
   orientation?: 'horizontal' | 'vertical';
   hoverSound?: SoundType | null;
   selectSound?: SoundType | null;

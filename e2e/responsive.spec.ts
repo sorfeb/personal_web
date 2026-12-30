@@ -118,11 +118,11 @@ test.describe('nothing is cut off', () => {
 });
 
 test('/projects scrolls to the last project with the mouse wheel', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 300 });
   await page.goto('/projects');
   await settle(page);
 
-  // The last line of the last card.
-  const end = page.getByText('Technologies:').last().locator('..');
+  const end = page.locator('button[aria-expanded]').last();
   await expect(end).not.toBeInViewport();
 
   const { width, height } = page.viewportSize()!;
