@@ -4,11 +4,11 @@ import React, { memo } from 'react';
 import Link from 'next/link';
 import TVFrame from '@/components/TVFrame';
 import { useAudioManager } from '@/hooks/useAudioManager';
-import type { DosGame } from '@/data/gamesList';
+import type { Game } from '@/data/gamesList';
 import styles from './GameChannelCard.module.css';
 
 interface GameChannelCardProps {
-  game: DosGame;
+  game: Game;
   /** 1-based position, shown as the TV channel number */
   channel: number;
 }

@@ -3,7 +3,7 @@
 import React from 'react';
 import PageLayout from '../../components/PageLayout/PageLayout';
 import GameChannelCard from '@/components/GameChannelCard';
-import { DOS_GAMES } from '@/data/gamesList';
+import { GAMES } from '@/data/gamesList';
 import styles from './Games.module.css';
 
 const GamesPage = () => (
@@ -18,7 +18,7 @@ const GamesPage = () => (
         </p>
       </div>
       <div className={styles.channelGrid}>
-        {DOS_GAMES.map((game, index) => (
+        {GAMES.map((game, index) => (
           <GameChannelCard key={game.slug} game={game} channel={index + 1} />
         ))}
       </div>
