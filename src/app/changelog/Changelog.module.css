@@ -12,7 +12,7 @@
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: var(--gradient-sheet);
-  box-shadow: var(--shadow-xl);
+  box-shadow: var(--shadow-sm);
   color: var(--color-text-inverse);
 }
 
@@ -31,15 +31,8 @@
   border-bottom: var(--border-width-thin) solid var(--color-shadow-medium);
 }
 
-.dialogTitle {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: var(--font-weight-regular);
-  letter-spacing: 0.02em;
-}
-
 .dialogSubtitle {
-  margin: 0.25rem 0 0;
+  margin: 0;
   font-size: 0.9rem;
   color: var(--color-text-inverse);
 }
@@ -178,10 +171,6 @@
 }
 
 @media (width <= 768px) {
-  .container {
-    padding: 0.5rem 0;
-  }
-
   .dialogHeader {
     padding: 1rem 1rem 0.6rem;
   }

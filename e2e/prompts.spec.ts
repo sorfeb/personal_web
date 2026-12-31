@@ -85,6 +85,10 @@ for (const route of [
   '/chatroom',
   '/digital-gems',
   '/leetcode',
+  '/blog',
+  '/changelog',
+  '/design-system',
+  '/no-such-page',
 ])
   test(`${route}: Back leaves`, async ({ page }) => {
     await page.goto(route);

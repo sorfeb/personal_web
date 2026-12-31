@@ -2,7 +2,7 @@
   background: var(--gradient-window);
   border-radius: var(--radius-sm);
   padding: 2rem;
-  box-shadow: var(--shadow-xl);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 2rem;
 }
 
