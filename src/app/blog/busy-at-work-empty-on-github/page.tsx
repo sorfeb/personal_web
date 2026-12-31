@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import PageLayout from '../../../components/PageLayout/PageLayout';
-import { PageLayoutBody, PageLayoutHeader } from '../../../components/PageLayout/PageLayout.parts';
+import {
+  PageLayoutBody,
+  PageLayoutHeader,
+  PageLayoutPrompts,
+} from '../../../components/PageLayout/PageLayout.parts';
 import styles from './Article.module.css';
 
 const SLUG = 'busy-at-work-empty-on-github';
@@ -52,7 +56,7 @@ const articleJsonLd = {
  */
 export default function BusyAtWorkEmptyOnGitHubPage() {
   return (
-    <PageLayout title="Blog" variant="windowed">
+    <PageLayout title="Blog" size="wide" variant="open">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
@@ -433,6 +437,7 @@ gbridge doctor                                    # explains missing squares`}</
           </p>
         </article>
       </PageLayoutBody>
+      <PageLayoutPrompts />
     </PageLayout>
   );
 }

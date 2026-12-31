@@ -23,14 +23,13 @@ const ChangelogView = ({ releases, currentVersion }: ChangelogViewProps) => {
   };
 
   return (
-    <PageLayout title="System Update">
+    <PageLayout title="System Update" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
         <div className={styles.container}>
           <div className={styles.updateDialog}>
             <div className={styles.dialogAccent} />
             <div className={styles.dialogHeader}>
-              <h2 className={styles.dialogTitle}>System Update</h2>
               <p className={styles.dialogSubtitle}>
                 Dashboard version <span className={styles.version}>{currentVersion}</span>
               </p>
@@ -111,6 +110,7 @@ const ChangelogView = ({ releases, currentVersion }: ChangelogViewProps) => {
           </div>
         </div>
       </PageLayout.Body>
+      <PageLayout.Prompts />
     </PageLayout>
   );
 };

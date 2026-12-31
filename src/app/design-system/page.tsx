@@ -25,7 +25,7 @@ const COMPONENT_ITEMS: readonly TabItem[] = [
 // Loading fallback component
 function TabLoadingFallback() {
   return (
-    <div className={styles.placeholderDemo}>
+    <div>
       <p>Loading component...</p>
     </div>
   );
@@ -46,17 +46,16 @@ export default function DesignSystemPage() {
   const [selectedComponent, setSelectedComponent] = useState('typography');
 
   return (
-    <PageLayout title="Design System" size="wide" variant="windowed">
+    <PageLayout title="Design System" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
-        <div className={styles.container}>
+        <div>
           <Tabs
             items={COMPONENT_ITEMS}
             value={selectedComponent}
             onChange={setSelectedComponent}
             label="Design system sections"
-            variant="segmented"
-            listClassName={styles.navigationContainer}
+            variant="plain"
           >
             <div className={styles.contentArea}>
               <Suspense fallback={<TabLoadingFallback />}>
@@ -80,6 +79,7 @@ export default function DesignSystemPage() {
           </Tabs>
         </div>
       </PageLayout.Body>
+      <PageLayout.Prompts />
     </PageLayout>
   );
 }

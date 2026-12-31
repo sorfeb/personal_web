@@ -1,15 +1,12 @@
 .bookRack {
   width: 100%;
-  color: white;
-  padding: 10px;
-  box-sizing: border-box;
+  color: var(--color-white);
+  text-shadow: none;
 }
 
 /* Search Container */
 .searchContainer {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: center;
+  margin-bottom: var(--spacing-4);
 }
 
 .searchInput {
@@ -48,6 +45,7 @@
   background-size:
     400px 400px,
     cover;
+  background-color: var(--shelf-back);
   background-repeat: repeat, no-repeat;
   background-blend-mode: multiply, normal;
   border-radius: 15px;
@@ -96,7 +94,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--book-width), 1fr));
   grid-auto-rows: var(--shelf-height);
-  column-gap: 12px;
+  column-gap: var(--spacing-6);
   place-items: end center;
   padding-inline: 22px;
 }
@@ -191,10 +189,6 @@
 }
 
 @media (width <= 768px) {
-  .bookRack {
-    padding: 0;
-  }
-
   .bookshelfContainer {
     padding: 10px 0;
   }
