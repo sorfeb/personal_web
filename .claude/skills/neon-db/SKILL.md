@@ -13,16 +13,21 @@ description: |
 For code that queries the database, use `developing-backend`. This is for looking at the live one.
 
 ```bash
-N=.claude/skills/neon-db/neon.sh
-$N sql <<< 'select count(*) from "User";'   # Prisma's names need the double quotes
-$N inspect db --help                        # ready-made read-only checks; prefer them to catalog SQL
-$N branches list -o json                    # compute_time_seconds, summed, / 3600 = CU-hours used
+# SQL. Copy the whole line: the first -c makes the session read-only. Prisma's names need the quotes.
+kp run -f ~/.config/kp/neon.env.kp -- neon psql -- -q -v ON_ERROR_STOP=1 \
+  -c 'SET default_transaction_read_only = on' -c 'select count(*) from "User"'
+
+# Ready-made read-only checks; prefer them to catalog SQL.
+kp run -f ~/.config/kp/neon.env.kp -- neon inspect db --help
+
+# Usage: compute_time_seconds, summed, / 3600 = CU-hours.
+kp run -f ~/.config/kp/neon.env.kp -- neon branches list -o json
 ```
 
 ## Rules
 
-1. **It is production.** `sql` starts read-only, which stops accidents, not intent. Never turn it
-   off, and never go around it with `neon psql` or `psql`.
+1. **It is production.** Every query starts with the read-only `SET`. It stops accidents, not intent,
+   and only if it is there. Leave it out only for a write the user asked for.
 2. **Ask before any command that creates, changes, resets or deletes.** The key can do all of that
    inside the project.
 3. **Schema changes are Prisma migrations**, never SQL from here. That includes the
@@ -44,12 +49,11 @@ $N branches list -o json                    # compute_time_seconds, summed, / 36
 
 ## Setup
 
-- CLI: `neon`, on `PATH`.
-- `NEON_API_KEY`: a **project-scoped** key from the Neon console. It cannot delete the project.
-- `NEON_PROJECT_ID`: from the same project's settings.
-
-Keep both out of the repo. If they are missing, ask the user to add them; never ask for the key in
-chat.
+- `neon` on `PATH`.
+- `kp` puts `NEON_API_KEY` and `NEON_PROJECT_ID` in the environment. Without `kp`, set the two
+  yourself and drop everything before `neon`.
+- The key is **project-scoped**, so it cannot delete the project. Keep it out of the repo. If it is
+  missing, ask the user to add it; never ask for it in chat.
 
 Anything else about Neon: its own
 [neon-postgres](https://github.com/neondatabase/agent-skills/tree/main/skills/neon-postgres) skill,
