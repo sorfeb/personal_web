@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import PageLayout from '@/components/PageLayout';
-import Button, { ButtonBadge } from '@/components/ui/Button';
+import Button from '@/components/ui/Button';
 import Message from '@/components/ui/Message';
 import { SpotifyEmbed } from '@/components/WMPPlayer/engines/SpotifyEmbed';
 import { useWMPPlayer } from '@/hooks/useWMPPlayer';
@@ -254,7 +254,7 @@ const PlaylistsPage = () => {
   return (
     // Title must stay constant: PageLayout keys its dialog on the title, so a
     // dynamic one remounts the whole window (and the embed iframe with it).
-    <PageLayout title="My Playlists" size="wide">
+    <PageLayout title="My Playlists" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
         {isLoading ? (
@@ -505,38 +505,20 @@ const PlaylistsPage = () => {
             </section>
           </div>
         )}
-        {/* Footer must render inside Body: the window is the flex column its
-            margin-top auto is written for. As a Body sibling it pins itself to
-            the viewport bottom and shoves the window under the page title. */}
-        <PageLayout.Footer>
-          <div className={styles.legend}>
-            <span className={styles.legendHint} aria-hidden="true">
-              <ButtonBadge button="A" />
-              Select
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              badge="B"
-              clickSound={null}
-              onClick={() => pressIntent('back')}
-            >
-              Back
-            </Button>
-            {spotifyUrl && (
-              <Button
-                variant="ghost"
-                size="sm"
-                badge="Y"
-                clickSound={null}
-                onClick={() => pressIntent('alt')}
-              >
-                Open in Spotify
-              </Button>
-            )}
-          </div>
-        </PageLayout.Footer>
       </PageLayout.Body>
+      <PageLayout.Prompts onBack={() => pressIntent('back')}>
+        {spotifyUrl && (
+          <Button
+            variant="ghost"
+            size="sm"
+            badge="Y"
+            clickSound={null}
+            onClick={() => pressIntent('alt')}
+          >
+            Open in Spotify
+          </Button>
+        )}
+      </PageLayout.Prompts>
     </PageLayout>
   );
 };

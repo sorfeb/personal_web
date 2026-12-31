@@ -64,7 +64,7 @@ export default function ChatroomPage() {
   const showSwitcher = items.length > 1;
 
   return (
-    <PageLayout title="Chat" size="wide">
+    <PageLayout title="Chat" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
         {showSwitcher ? (
@@ -74,7 +74,7 @@ export default function ChatroomPage() {
             value={activeSlug}
             onChange={setActiveSlug}
             label="Chat rooms"
-            variant="segmented"
+            variant="plain"
           >
             {items.map((item) => (
               // Tabs.Panel renders null unless active, so only the open room's
@@ -88,6 +88,7 @@ export default function ChatroomPage() {
           <ChatRoom roomSlug={activeSlug} />
         )}
       </PageLayout.Body>
+      <PageLayout.Prompts />
     </PageLayout>
   );
 }

@@ -18,7 +18,7 @@ const LeetcodePage = () => {
   };
 
   return (
-    <PageLayout title="Leetcode">
+    <PageLayout title="LeetCode" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
         <div className={styles.LeetcodeCard}>
@@ -31,12 +31,14 @@ const LeetcodePage = () => {
             onMouseEnter={playSound}
           >
             <img
-              src="https://leetcard.jacoblin.cool/sorfebyorke?theme=transparent&font=Anonymous%20Pro&ext=heatmap"
+              src="https://leetcard.jacoblin.cool/sorfebyorke?theme=light&font=Roboto&ext=heatmap"
               alt="Leetcode Stats"
             />
+            <span>Open my LeetCode profile</span>
           </a>
         </div>
       </PageLayout.Body>
+      <PageLayout.Prompts />
     </PageLayout>
   );
 };

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { backgrounds } from '../src/data/backgrounds';
+import { TRACKED_ROUTES } from '../src/constants/achievements';
 import { connectPad, press } from './pad';
 
 const GUEST = {
@@ -550,4 +551,40 @@ test('a focused button survives the profile arriving', async ({ page }) => {
   // Longer than the old buttons took to fade out.
   await page.waitForTimeout(500);
   await expect(back).toBeFocused();
+});
+
+test('seeing every page is counted without the empty one', async ({ page }) => {
+  const visit = async (saved: string[]) => {
+    await page.addInitScript(
+      ([key, routesVisited]) => {
+        if (sessionStorage.getItem('seeded') === String(routesVisited)) return;
+        sessionStorage.setItem('seeded', String(routesVisited));
+        const progress = { routesVisited };
+        localStorage.setItem(
+          key as string,
+          JSON.stringify({ version: 1, unlocked: {}, progress, syncedIds: [] }),
+        );
+      },
+      ['sorosfebria-achievements-v1', saved] as const,
+    );
+    await page.goto('/about');
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem('sorosfebria-achievements-v1')!).progress.routesVisited,
+        ),
+      )
+      .toContain('/about');
+    return page.evaluate(
+      () =>
+        'completionist' in
+        JSON.parse(localStorage.getItem('sorosfebria-achievements-v1')!).unlocked,
+    );
+  };
+  const others = TRACKED_ROUTES.filter((route) => route !== '/about');
+
+  // Books was visited while it still counted. It must not stand in for a page not seen.
+  expect(await visit(['/books', ...others.slice(1)])).toBe(false);
+  expect(await visit([...others])).toBe(true);
 });

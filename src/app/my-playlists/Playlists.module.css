@@ -4,11 +4,17 @@
 /* Lives inside PageLayout's window (a padded flex column), so it takes the
    remaining height and adds no padding of its own. */
 .nowPlaying {
+  text-shadow: none;
   display: flex;
   flex: 1;
-  gap: var(--spacing-4);
+  gap: var(--spacing-5);
   width: 100%;
   min-height: 0;
+}
+
+/* Buttons do not take the page's font by themselves. */
+.nowPlaying button {
+  font-family: inherit;
 }
 
 /* ── Left: player card ─────────────────────────────────────────────── */
@@ -247,11 +253,13 @@
   gap: var(--spacing-2);
   width: 100%;
   padding: var(--spacing-2) var(--spacing-3);
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
   text-align: left;
   color: var(--color-text-inverse);
   background: var(--gradient-np-row);
   border: none;
+  border-radius: var(--radius-sm);
+  min-height: var(--touch-target);
   cursor: pointer;
   transition: filter var(--duration-normal) var(--ease-smooth);
 }
@@ -344,6 +352,7 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-inverse);
   background: var(--np-row);
+  border-radius: var(--radius-sm);
 }
 
 .chevrons {
@@ -372,25 +381,6 @@
 .chevronBtn:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
-}
-
-/* ── Bottom legend ─────────────────────────────────────────────────── */
-
-/* PageLayout's footer justifies content to the end; the auto right margin
-   pulls the legend to the left edge, where the dashboard drew it. */
-.legend {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  margin-right: auto;
-}
-
-.legendHint {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-1);
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
 }
 
 /* ── Loading state (initial playlist fetch) ────────────────────────── */

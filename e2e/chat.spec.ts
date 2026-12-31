@@ -279,7 +279,7 @@ test('a controller confirms with two presses of A', async ({ page, isMobile }) =
   expect(room.deletes).toEqual(['messages.deleteOwn m2']);
 });
 
-test('the heading, the newest message and the sign-in button share the first screen', async ({
+test('the title, the newest message and the sign-in button share the first screen', async ({
   page,
 }) => {
   await openChat(page, { older: 40 });
@@ -287,7 +287,7 @@ test('the heading, the newest message and the sign-in button share the first scr
   await page.waitForTimeout(1000);
 
   for (const part of [
-    page.getByRole('heading', { name: 'Public Chat' }),
+    page.getByRole('heading', { name: 'Chat', exact: true }),
     page.getByText('Does the DOS page take a controller?'),
     page.getByRole('button', { name: 'Sign in with GitHub' }),
   ])

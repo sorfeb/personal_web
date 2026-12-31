@@ -6,7 +6,7 @@ import styles from './Books.module.css';
 
 const BooksPage = () => {
   return (
-    <PageLayout title="Books">
+    <PageLayout title="Books" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
         <div className={styles.loadingContainer}>
@@ -18,6 +18,7 @@ const BooksPage = () => {
           </div>
         </div>
       </PageLayout.Body>
+      <PageLayout.Prompts />
     </PageLayout>
   );
 };

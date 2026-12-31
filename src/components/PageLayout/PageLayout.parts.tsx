@@ -254,17 +254,19 @@ PageLayoutFooter.displayName = 'PageLayout.Footer';
 interface PageLayoutPromptsProps {
   /** The page's own prompts, as `Button`s with a `badge`. Back is always there. */
   children?: ReactNode;
+  /** For a page with a step of its own to go back from. Otherwise Back leaves the page. */
+  onBack?: () => void;
 }
 
 /** What the controller's buttons do on an `open` page, along the bottom as on the home screen. */
-export function PageLayoutPrompts({ children }: Readonly<PageLayoutPromptsProps>) {
+export function PageLayoutPrompts({ children, onBack }: Readonly<PageLayoutPromptsProps>) {
   const { handleClose } = usePageLayout();
 
   return (
     <div role="group" aria-label="Button prompts" className={styles.prompts}>
       {children}
       {/* Leaving brings its own sound. */}
-      <Button variant="ghost" size="sm" badge="B" clickSound={null} onClick={handleClose}>
+      <Button variant="ghost" size="sm" badge="B" clickSound={null} onClick={onBack ?? handleClose}>
         Back
       </Button>
     </div>
