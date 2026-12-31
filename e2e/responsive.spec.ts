@@ -313,3 +313,20 @@ test('the page cannot be pushed sideways', async ({ page }) => {
   });
   expect(pushed).toBe(0);
 });
+
+test('every tab on /design-system shows its whole name', async ({ page }) => {
+  await page.goto('/design-system');
+  const tabs = page.getByRole('tab');
+  await expect(tabs.first()).toBeVisible();
+  const cut = await tabs.evaluateAll((all) =>
+    all
+      .filter((tab) =>
+        [...tab.querySelectorAll('span')].some((span) => span.scrollWidth > span.clientWidth + 1),
+      )
+      .map((tab) => tab.textContent),
+  );
+  expect(cut).toEqual([]);
+
+  await tabs.last().click();
+  await expect(tabs.last()).toBeInViewport({ ratio: 1 });
+});

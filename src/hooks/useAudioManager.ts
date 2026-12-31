@@ -1,25 +1,8 @@
 import { useRef, useCallback, useEffect } from 'react';
+import { AUDIO_FILES, PRELOADED_SOUNDS, type SoundType } from '@/constants/sounds';
 import { useVolume } from '@/context/VolumeContext';
 
-const AUDIO_FILES = {
-  hover: '/assets/audio/ps2_ding.wav',
-  click: '/assets/audio/ps2_zing.wav',
-  navigation: '/assets/audio/snd_buttonselect.wav',
-  back: '/assets/audio/snd_buttonback.wav',
-  panel: '/assets/audio/snd_panelright.wav',
-  panelLeft: '/assets/audio/snd_panelleft.wav',
-  ting: '/assets/audio/ps2_ting.wav',
-  owawa: '/assets/audio/ps2_owawa.wav',
-  divine: '/assets/audio/ps2_divine.wav',
-  unfold: '/assets/audio/snd_panelunfold.wav',
-  channelUp: '/assets/audio/snd_channelup.wav',
-  channelDown: '/assets/audio/snd_channeldown.wav',
-  swing: '/assets/audio/ps2_swing.wav',
-  achievement: '/assets/audio/achievement-mp3-sound.mp3',
-} as const;
-
-/** Union of every pooled sound name, for components that take sound props */
-export type SoundType = keyof typeof AUDIO_FILES;
+export type { SoundType };
 
 /** Enough to overlap a sound with itself without cutting it off. */
 const VOICES_PER_SOUND = 3;
@@ -36,7 +19,7 @@ const warmPool = () => {
   isWarmed = true;
 
   const load = () => {
-    for (const sound of Object.keys(AUDIO_FILES) as SoundType[]) {
+    for (const sound of PRELOADED_SOUNDS) {
       if (pool.has(sound)) continue;
       const audio = new Audio(AUDIO_FILES[sound]);
       audio.preload = 'auto';

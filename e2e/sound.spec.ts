@@ -229,3 +229,34 @@ test('only an achievement plays the chime', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'No changes to apply' })).toBeVisible();
   expect(await chimes()).toBe(1);
 });
+
+test('a failure is heard, and a success stays silent', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/design-system');
+  await page.getByRole('tab', { name: 'Toast' }).click();
+  const files = async () => (await played(page)).filter((file) => file === 'xbox_error.mp3').length;
+
+  await page.getByRole('button', { name: 'Success', exact: true }).click({ timeout: 15_000 });
+  await expect(page.getByRole('status').filter({ hasText: 'loaded successfully' })).toBeVisible();
+  expect(await files()).toBe(0);
+
+  await page.getByRole('button', { name: 'Error', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Failed to load' })).toBeVisible();
+  await expect.poll(files).toBe(1);
+});
+
+test('every sound in the collection has a file and can be played', async ({ page, request }) => {
+  await prepare(page);
+  await page.goto('/design-system');
+  await page.getByRole('tab', { name: 'Sounds' }).click();
+  const sounds = page.getByRole('tabpanel').getByRole('button');
+  await expect(page.getByRole('heading', { name: 'Xbox (2001)' })).toBeVisible({ timeout: 15_000 });
+
+  for (const sound of await sounds.all()) {
+    const file = (await sound.getAttribute('title'))!;
+    await sound.click();
+    expect((await played(page)).at(-1)).toBe(file);
+    const answer = await request.head(`/assets/audio/${file}`);
+    expect(answer.headers()['content-type'], file).toContain('audio');
+  }
+});
