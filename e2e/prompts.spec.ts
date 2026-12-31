@@ -12,6 +12,9 @@ const TRACKS = ['One', 'Two'].map((name) => ({
   spotifyUrl: `https://open.spotify.com/track/${name}`,
 }));
 const ANSWERS: Record<string, unknown> = {
+  'audio.getCatalog': [
+    { source: 'audio', id: 't1', name: 'Test', artist: 'Test', url: '/assets/audio/ps2_ding.wav' },
+  ],
   'spotify.getPlaylists': { items: [{ id: 'p1', name: 'Road songs' }] },
   'spotify.getPlaylistTracks': TRACKS,
 };
@@ -73,7 +76,7 @@ test('/projects: a row opens its project and closes the other', async ({ page })
   await expect(page).toHaveURL('/');
 });
 
-for (const route of ['/photos', '/media', '/certifications'])
+for (const route of ['/photos', '/media', '/certifications', '/about', '/profile'])
   test(`${route}: Back leaves`, async ({ page }) => {
     await page.goto(route);
     // Server-rendered, so it can be clicked before it does anything.
@@ -89,6 +92,24 @@ test('/certifications: a row opens the certificate itself', async ({ page }) => 
     'href',
     /^https:\/\/www\.dicoding\.com\/certificates\//,
   );
+});
+
+test('/music: the player is put away and brought back, and Back leaves', async ({ page }) => {
+  await page.goto('/music');
+  const player = page.locator('#wmp-player-portal').getByRole('button').first();
+  await expect(player).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Hide player' }).click();
+  await expect(player).toBeHidden();
+  await page.getByRole('button', { name: 'Show player' }).click();
+  await expect(player).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('/music: nothing to play, so nothing to show', async ({ page }) => {
+  await page.route('**/api/trpc/**', (route) => route.abort());
+  await page.goto('/music');
+  await expect(page.getByRole('button', { name: 'Show player' })).toBeDisabled();
 });
 
 const openPlaylist = async (page: Page) => {

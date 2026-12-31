@@ -1,128 +1,70 @@
-.profileContainer {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+/* The avatar stands beside the text, as tall as the page lets it. */
+.profile {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 68ch) minmax(12rem, 1fr);
+  gap: var(--spacing-6);
+  align-items: start;
 }
 
-.textSection {
-  flex: 1;
-  padding: 1rem;
-}
-
-.textSectionContainer {
-  flex: 1;
-}
-
-.imageSection {
-  max-width: 20%;
-}
-
-.profileImage {
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-  filter: blur(1.5px);
+.avatar {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
+  height: min(70dvh, 40rem);
+  object-fit: contain;
+  object-position: top;
   -webkit-user-drag: none;
 }
 
-.contactSection {
-  margin-top: 2rem;
+.text {
+  grid-column: 1;
+  grid-row: 1;
+  line-height: var(--line-height-relaxed);
 }
 
-.contactSection h2 {
-  margin-bottom: 0.5rem;
+.text p {
+  margin: 0 0 var(--spacing-4);
 }
 
-.contactLinks {
-  display: flex;
-  gap: 1rem;
+.contact {
+  display: inline-flex;
+  gap: var(--spacing-3);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--touch-target);
+  padding: var(--spacing-2) var(--spacing-4);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  text-shadow: none;
+  background: var(--gradient-np-row);
+  border-radius: var(--radius-sm);
+  transition: filter var(--duration-normal) var(--ease-smooth);
 }
 
-.reflection img {
-  display: block;
-  margin: 0 auto;
-  -webkit-box-reflect: below -1px
-    -webkit-gradient(
-      linear,
-      left top,
-      left bottom,
-      from(transparent),
-      color-stop(67%, transparent),
-      to(rgb(250 250 250 / 50%))
-    );
+.contact:hover {
+  filter: brightness(1.15);
 }
 
-.icon {
-  width: 32px;
-  height: 32px;
-  cursor: pointer;
-  object-fit: contain;
+.contact:focus-visible,
+:global(html[data-input='gamepad']) .contact:focus {
+  outline: 3px solid var(--color-white);
+  outline-offset: 0;
 }
 
-.shineText {
-  animation: text-glow 2s var(--motion-loop) ease-in-out;
-}
-
-@keyframes text-glow {
-  0%,
-  100% {
-    filter: brightness(100%);
-    text-shadow:
-      0 0 5px rgb(255 255 255 / 30%),
-      0 0 10px rgb(255 255 255 / 20%);
+/* Too narrow for two columns: the text runs around the avatar. */
+@media (width <= 768px) {
+  .profile {
+    display: block;
   }
 
-  50% {
-    filter: brightness(140%);
-    text-shadow:
-      0 0 10px rgb(255 255 255 / 80%),
-      0 0 20px rgb(255 255 255 / 60%);
-  }
-}
-
-.linkedinIcon {
-  animation:
-    icon-pulse 3s var(--motion-loop) ease-in-out,
-    text-glow 3s var(--motion-loop) ease-in-out;
-}
-
-@keyframes icon-pulse {
-  0%,
-  100% {
-    filter: brightness(100%);
-  }
-
-  50% {
-    filter: brightness(110%);
-  }
-}
-
-.linkedinIcon:hover {
-  animation:
-    icon-pulse-hover 1.5s var(--motion-loop) ease-in-out,
-    bop 0.3s ease-in-out;
-}
-
-@keyframes icon-pulse-hover {
-  0%,
-  100% {
-    filter: brightness(120%);
-  }
-
-  50% {
-    filter: brightness(160%);
-  }
-}
-
-@keyframes bop {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  30% {
-    transform: scale(calc(1 + 0.2 * var(--motion)));
+  .avatar {
+    float: right;
+    width: 26%;
+    height: auto;
+    margin: 0 0 var(--spacing-3) var(--spacing-4);
   }
 }

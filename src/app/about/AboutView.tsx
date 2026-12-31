@@ -2,7 +2,6 @@
 
 import React, { useRef, useState } from 'react';
 import PageLayout from '@/components/PageLayout/PageLayout';
-import Icon from '@/components/ui/Icon';
 import Tabs, { type TabItem, type TabsHandle } from '@/components/ui/Tabs';
 import { PAGE_SCOPE_ID } from '@/constants/pageNavigation';
 import { useGamepadScope } from '@/hooks/useGamepadScope';
@@ -72,25 +71,23 @@ const AboutView = ({ system }: AboutViewProps) => {
   });
 
   const items: readonly TabItem[] = [
-    { value: 'about', label: 'About', icon: <Icon name="info" /> },
+    { value: 'about', label: 'About' },
     {
       value: 'system',
       label: 'System',
-      icon: <Icon name="settings" />,
       badge: system.version,
       badgeLabel: `version ${system.version}`,
     },
     {
       value: 'roadmap',
       label: 'Roadmap',
-      icon: <Icon name="flag" />,
       badge: OPEN_ROADMAP_COUNT,
       badgeLabel: `${OPEN_ROADMAP_COUNT} items not yet shipped`,
     },
   ];
 
   return (
-    <PageLayout title="About">
+    <PageLayout title="About" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
         <Tabs
@@ -99,6 +96,7 @@ const AboutView = ({ system }: AboutViewProps) => {
           value={activeTab}
           onChange={(value) => setActiveTab(value as AboutTab)}
           label="About sections"
+          variant="plain"
           className={styles.tabs}
         >
           <Tabs.Panel value="about">
@@ -112,6 +110,7 @@ const AboutView = ({ system }: AboutViewProps) => {
           </Tabs.Panel>
         </Tabs>
       </PageLayout.Body>
+      <PageLayout.Prompts />
     </PageLayout>
   );
 };
