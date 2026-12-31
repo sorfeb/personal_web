@@ -11,8 +11,7 @@
   flex-direction: column;
   gap: var(--spacing-4);
   max-width: 68ch;
-  line-height: 1.65;
-  color: var(--color-text-secondary);
+  line-height: var(--line-height-relaxed);
 }
 
 /*
@@ -21,14 +20,15 @@
  */
 .quote {
   padding-left: var(--spacing-4);
-  font-style: italic;
-  color: var(--color-text-tertiary);
-  border-left: var(--border-width-medium) solid var(--color-border-secondary);
+  border-left: var(--border-width-medium) solid var(--color-white);
 }
 
 .colophon {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.prose p {
+  margin: 0;
 }
 
 /* --------------------------------------------------------------- system */
@@ -43,54 +43,40 @@
 .specs {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-3);
-  width: 100%;
+  gap: var(--spacing-3) var(--spacing-8);
   margin: 0;
 }
 
 .spec {
   display: flex;
-  flex: 1 1 10rem;
   flex-direction: column;
-  gap: var(--spacing-1);
-  padding: var(--spacing-3) var(--spacing-4);
-  background: var(--color-bg-subtle);
-  border: var(--border-width-thin) solid var(--color-border-primary);
-  border-radius: var(--radius-base);
 }
 
 .specLabel {
-  font-size: 0.75rem;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-small);
 }
 
 .specValue {
   margin: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-2xl);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-tight);
 }
 
 .sectionHeading {
   display: flex;
   gap: var(--spacing-2);
-  align-items: center;
+  align-items: baseline;
   margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-light);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: 2px;
   width: 100%;
   padding: 0;
   margin: 0;
@@ -99,52 +85,31 @@
 
 .stackRow {
   display: flex;
-  gap: var(--spacing-3);
+  gap: var(--spacing-1) var(--spacing-3);
   align-items: baseline;
-  padding: var(--spacing-2) 0;
-  border-bottom: var(--border-width-thin) solid var(--color-border-primary);
-}
-
-.stackRow:last-child {
-  border-bottom: none;
+  padding: var(--spacing-2) var(--spacing-4);
+  font-size: var(--font-size-small);
+  color: var(--color-text-inverse);
+  text-shadow: none;
+  background: var(--gradient-np-row);
+  border-radius: var(--radius-sm);
 }
 
 .stackLabel {
   min-width: 9rem;
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
 }
 
 .stackVersion {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-secondary);
-}
-
-.stackNote {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
 }
 
 .link {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--spacing-2) var(--spacing-4);
+  color: inherit;
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-  text-decoration: none;
-  background: var(--color-bg-subtle);
-  border: var(--border-width-thin) solid var(--color-border-secondary);
-  border-radius: var(--radius-base);
-  transition:
-    background-color var(--duration-normal) var(--ease-out),
-    border-color var(--duration-normal) var(--ease-out);
-}
-
-.link:hover {
-  background: var(--color-bg-hover);
-  border-color: var(--color-border-focus);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .link:focus-visible {
@@ -167,18 +132,14 @@
 }
 
 .groupCount {
-  padding: 0 var(--spacing-2);
-  font-size: 0.7rem;
+  font-size: var(--font-size-small);
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-subtle);
-  border-radius: var(--radius-full);
 }
 
 .roadmapList {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2);
+  gap: 2px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -189,24 +150,14 @@
   flex-direction: column;
   gap: var(--spacing-1);
   padding: var(--spacing-3) var(--spacing-4);
-  background: var(--color-bg-subtle);
-
-  /* The status stripe is the only per-status styling; see the rules below. */
-  border-left: var(--border-width-thick) solid var(--color-border-strong);
-  border-radius: var(--radius-base);
+  color: var(--color-text-inverse);
+  text-shadow: none;
+  background: var(--gradient-np-row);
+  border-radius: var(--radius-sm);
 }
 
 .roadmapItem[data-status='in-progress'] {
-  border-left-color: var(--color-brand-primary);
-}
-
-.roadmapItem[data-status='next'] {
-  border-left-color: var(--color-accent-blue);
-}
-
-.roadmapItem[data-status='shipped'] {
-  border-left-color: var(--color-border-secondary);
-  opacity: 0.75;
+  background: var(--gradient-row-open);
 }
 
 .roadmapHead {
@@ -217,36 +168,21 @@
 }
 
 .roadmapTitle {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
 }
 
 .issueChip,
 .shippedChip,
 .targetChip {
-  padding: 0 var(--spacing-2);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  border: var(--border-width-thin) solid var(--color-border-primary);
-  border-radius: var(--radius-sm);
-}
-
-.issueChip {
-  color: var(--color-text-muted);
-}
-
-.shippedChip,
-.targetChip {
-  color: var(--color-text-secondary);
-  background: var(--color-bg-subtle);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
 }
 
 .roadmapBlurb {
+  max-width: 100ch;
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--color-text-tertiary);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-normal);
 }
 
 /* ----------------------------------------------------------- responsive */
@@ -254,15 +190,10 @@
 @media (width <= 768px) {
   .stackRow {
     flex-wrap: wrap;
-    gap: var(--spacing-1) var(--spacing-2);
   }
 
   .stackLabel {
     min-width: 0;
     flex: 1 0 100%;
-  }
-
-  .spec {
-    flex: 1 1 100%;
   }
 }

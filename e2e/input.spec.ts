@@ -237,7 +237,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
     }
 
     test('text below the last control still scrolls into view', async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 600 });
+      await page.setViewportSize({ width: 1280, height: 420 });
       await open(page, '/about');
       for (let i = 0; i < 4; i++) await device.send(page, device.down);
       await expect.poll(() => scrolled(page)).toBeGreaterThan(100);

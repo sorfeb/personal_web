@@ -39,7 +39,7 @@ const SystemPanel = ({ system }: SystemPanelProps) => (
         <li key={entry.label} className={styles.stackRow}>
           <span className={styles.stackLabel}>{entry.label}</span>
           {entry.version && <span className={styles.stackVersion}>{entry.version}</span>}
-          {entry.note && <span className={styles.stackNote}>{entry.note}</span>}
+          {entry.note && <span>{entry.note}</span>}
         </li>
       ))}
     </ul>
