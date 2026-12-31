@@ -76,12 +76,22 @@ test('/projects: a row opens its project and closes the other', async ({ page })
   await expect(page).toHaveURL('/');
 });
 
-for (const route of ['/photos', '/media', '/certifications', '/about', '/profile'])
+for (const route of [
+  '/photos',
+  '/media',
+  '/certifications',
+  '/about',
+  '/profile',
+  '/chatroom',
+  '/digital-gems',
+  '/leetcode',
+])
   test(`${route}: Back leaves`, async ({ page }) => {
     await page.goto(route);
     // Server-rendered, so it can be clicked before it does anything.
     await expect(async () => {
-      await page.getByRole('button', { name: 'Back', exact: true }).click({ timeout: 1000 });
+      if (new URL(page.url()).pathname === route)
+        await page.getByRole('button', { name: 'Back', exact: true }).click({ timeout: 1000 });
       await expect(page).toHaveURL('/', { timeout: 3000 });
     }).toPass({ timeout: 20_000 });
   });

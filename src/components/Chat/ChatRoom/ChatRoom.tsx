@@ -155,8 +155,8 @@ const ChatRoom = memo<ChatRoomProps>(
     return (
       <div className={styles.container}>
         <header className={styles.header}>
-          <h2 className={styles.title}>{roomName}</h2>
-          <p className={styles.subtitle}>Leave a message for other visitors</p>
+          <h2 className={styles.srOnly}>{roomName}</h2>
+          <p>Leave a message for other visitors</p>
         </header>
 
         <div

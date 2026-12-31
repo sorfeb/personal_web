@@ -1,5 +1,9 @@
 import PageLayout from '@/components/PageLayout/PageLayout';
-import { PageLayoutBody, PageLayoutHeader } from '@/components/PageLayout/PageLayout.parts';
+import {
+  PageLayoutBody,
+  PageLayoutHeader,
+  PageLayoutPrompts,
+} from '@/components/PageLayout/PageLayout.parts';
 import coolSites from '@/data/coolSites.json';
 import styles from './DigitalGems.module.css';
 
@@ -20,10 +24,10 @@ const drift = (index: number) =>
 
 export default function DigitalGemsPage() {
   return (
-    <PageLayout title="Digital Gems">
+    <PageLayout title="Digital Gems" size="wide" variant="open">
       <PageLayoutHeader />
       <PageLayoutBody>
-        <p className={styles.caption}>Check these websites out!</p>
+        <p className={styles.caption}>Websites worth a visit.</p>
         <div className={styles.field}>
           {coolSites.links.map((link, index) => (
             <a
@@ -40,6 +44,7 @@ export default function DigitalGemsPage() {
           ))}
         </div>
       </PageLayoutBody>
+      <PageLayoutPrompts />
     </PageLayout>
   );
 }

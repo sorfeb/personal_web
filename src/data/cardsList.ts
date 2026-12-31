@@ -94,11 +94,6 @@ const data: DashboardData = {
       iconUrl: '/assets/icons/dashboard/gallery/music.svg',
       route: '/music',
     },
-    {
-      title: 'Books',
-      iconUrl: '/assets/icons/dashboard/gallery/books.webp',
-      route: '/books',
-    },
   ],
   misc: [
     {

@@ -1,29 +1,30 @@
 .LeetcodeCard {
-  width: min(100%, 500px);
-  margin: 2rem auto;
+  width: min(100%, 44rem);
 }
 
 .container {
-  display: flex;
-  margin: 0 auto;
-  border-radius: 5px;
-  transition:
-    box-shadow 0.3s ease-in-out,
-    transform 0.3s ease-in-out;
-  box-shadow: 0 0 10px rgb(255 255 255 / 30%);
-}
-
-.container:hover {
-  box-shadow:
-    0 0 50px rgb(255 255 255 / 80%),
-    0 0 50px rgb(255 255 255 / 50%);
-  transform: scale(calc(1 + 0.05 * var(--motion)));
+  display: block;
+  overflow: hidden;
+  background: var(--gradient-sheet);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xl);
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  text-shadow: none;
 }
 
 .container img {
+  display: block;
   width: 100%;
   height: auto;
 
   /* The card is drawn by another site: hold its place until it arrives. */
   aspect-ratio: 500 / 320;
+}
+
+.container span {
+  display: block;
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--gradient-np-row);
+  font-weight: var(--font-weight-medium);
 }

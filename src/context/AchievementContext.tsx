@@ -171,7 +171,10 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
         });
       }
 
-      const count = (storeRef.current.progress[key] ?? []).length;
+      // A visitor may have saved a value that no longer counts.
+      const count = (storeRef.current.progress[key] ?? []).filter((saved) =>
+        VALID_PROGRESS_VALUES[key].includes(saved),
+      ).length;
       for (const rule of PROGRESS_RULES[key]) {
         if (count >= rule.threshold) unlock(rule.unlocks);
       }

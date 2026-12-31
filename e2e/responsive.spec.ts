@@ -148,7 +148,7 @@ for (const [name, viewport] of Object.entries({
     await settle(page);
     expect(await findUnreachable(page)).toEqual([]);
 
-    // Nothing may be painted over the legend, including its non-interactive half.
+    // Nothing may be painted over the button prompts.
     const covered = await page.evaluate((selector) => {
       const legend = document.querySelector(selector)!;
       return [...legend.children]
@@ -157,7 +157,7 @@ for (const [name, viewport] of Object.entries({
           return !legend.contains(document.elementFromPoint(left + width / 2, top + height / 2));
         })
         .map((item) => item.textContent);
-    }, byClass('legend'));
+    }, byClass('prompts'));
     expect(covered).toEqual([]);
     // The card must stay inside the window that scrolls it.
     const [card, panel] = await page.evaluate(

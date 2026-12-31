@@ -14,20 +14,12 @@
   width: 100%;
 }
 
+.header p {
+  margin: 0;
+}
+
 .header {
-  text-align: center;
-  margin-bottom: var(--spacing-5);
-}
-
-.title {
-  font: var(--typography-h4);
-  color: var(--color-text-primary);
-  margin-bottom: var(--spacing-2);
-}
-
-.subtitle {
-  font: var(--typography-caption);
-  color: var(--color-text-tertiary);
+  margin-bottom: var(--spacing-3);
 }
 
 /* Takes the height left over, so the composer stays in view. The cap is for the
@@ -40,11 +32,7 @@
 
   /* useKeepScrollPosition does this job, at the top too. */
   overflow-anchor: none;
-  border: var(--border-width-thin) solid var(--color-border-primary);
-  border-radius: var(--radius-base);
-  padding: var(--spacing-1);
-  margin-bottom: var(--spacing-4);
-  background: var(--color-bg-secondary);
+  margin-bottom: var(--spacing-3);
 }
 
 .messagesContainer:focus-visible,
@@ -77,6 +65,8 @@
   column-gap: var(--spacing-3);
   background: var(--gradient-np-row);
   color: var(--color-text-inverse);
+  text-shadow: none;
+  border-radius: var(--radius-sm);
 }
 
 /* One author's messages touch, so they read as one block. */
@@ -187,10 +177,10 @@
   min-height: var(--chat-input-min-height);
   max-height: 30dvh;
   padding: var(--spacing-3);
-  border: var(--border-width-medium) solid var(--color-border-primary);
-  border-radius: var(--radius-base);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
+  border: var(--border-width-medium) solid var(--np-border);
+  border-radius: var(--radius-sm);
+  background: var(--gradient-sheet);
+  color: var(--color-text-inverse);
   font: var(--typography-body-1);
   font-family: inherit;
   resize: vertical;
@@ -218,15 +208,14 @@
 }
 
 .authPrompt {
-  text-align: center;
-  padding: var(--spacing-4);
-  border-radius: var(--radius-base);
-  background: var(--color-bg-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  align-items: center;
 }
 
 .authPrompt p {
-  color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-3);
+  margin: 0;
 }
 
 .loadingState {

@@ -1,15 +1,14 @@
 .caption {
-  margin: var(--spacing-4) 0;
-  font-style: italic;
-  text-align: center;
+  margin: 0;
 }
 
-/* A loose grid: each link has its own cell to wander in, so none pile up. */
+/* A loose grid: each link has its own cell to wander in, so none pile up. The row
+   gap is the furthest two of them can drift towards each other. */
 .field {
   display: grid;
   flex: 1 0 auto;
   grid-template-columns: repeat(auto-fill, minmax(min(11rem, 45%), 1fr));
-  gap: var(--spacing-3);
+  gap: 1.875rem var(--spacing-3);
   place-items: center;
 
   /* The furthest a gem can wander, so none cross the edge. */
@@ -20,11 +19,13 @@
 .gem {
   max-width: 100%;
   box-sizing: border-box;
-  padding: var(--spacing-1) var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
   overflow: hidden;
-  background: var(--color-border-primary);
+  background: var(--gradient-np-row);
+  color: var(--color-text-inverse);
+  text-shadow: none;
   border-radius: var(--radius-sm);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-small);
   text-overflow: ellipsis;
   white-space: nowrap;
   translate: var(--nudge) 0;
@@ -35,13 +36,13 @@
 /* Hold still to be clicked. */
 .gem:hover,
 .gem:focus-visible {
-  background: var(--color-text-muted);
+  background: var(--gradient-row-open);
   animation-play-state: paused;
 }
 
 @keyframes float {
   to {
-    transform: translate(var(--drift-x), var(--drift-y));
+    transform: translate(calc(var(--drift-x) * var(--reach, 1)), var(--drift-y));
   }
 }
 
@@ -52,6 +53,7 @@
 
   .gem {
     --nudge: 0;
+    --reach: 0.25;
 
     padding-block: var(--spacing-2);
   }
