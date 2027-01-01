@@ -636,7 +636,7 @@ test.describe('without a pointer', () => {
     await page.goto('/');
     await page.waitForSelector('html[data-input]');
     await pressPad(page, 'ArrowRight');
-    const card = page.getByRole('link', { name: 'Profile' });
+    const card = page.getByRole('link', { name: 'About' });
     await expect(card).toBeFocused();
 
     await pressPad(page, 'X');
