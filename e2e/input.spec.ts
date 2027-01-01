@@ -392,7 +392,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
       await device.send(page, device.right);
       await expect(position).toContainText('2 of 5');
       await device.send(page, device.confirm);
-      await expect(page.getByRole('dialog', { name: 'Profile' })).toBeVisible();
+      await expect(page.getByRole('dialog', { name: 'About' })).toBeVisible();
       await page.waitForTimeout(300);
       await device.send(page, device.back);
       await expect.poll(() => path(page)).toBe('/');
