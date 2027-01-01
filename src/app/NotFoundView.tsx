@@ -7,7 +7,7 @@ import RingOfLight from '@/components/RingOfLight/RingOfLight';
 import Message from '@/components/ui/Message';
 
 const NotFoundView = () => (
-  <PageLayout title="Page not found" size="compact">
+  <PageLayout title="Page not found" size="wide" variant="open">
     <PageLayout.Header />
     <PageLayout.Body>
       <Message title="There is no page at this address." art={<RingOfLight red={4} />}>
@@ -15,6 +15,7 @@ const NotFoundView = () => (
         <Link href="/">Go to the dashboard</Link>
       </Message>
     </PageLayout.Body>
+    <PageLayout.Prompts />
   </PageLayout>
 );
 

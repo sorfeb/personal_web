@@ -267,6 +267,7 @@
   );
   /* Blog bookshelf: plank top, and the darker edge facing the reader. */
   --shelf-plank: hsl(27deg 45% 19%);
+  --shelf-back: hsl(26deg 24% 24%);
   --shelf-front: hsl(25deg 55% 10% / 70%);
 
   /* Skin wardrobe: the stage of the Xbox 360 avatar editor (2008). A pale horizon

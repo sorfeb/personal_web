@@ -1,29 +1,5 @@
-.container {
-  padding: var(--spacing-6) 0;
-  margin: 0 auto;
-}
-
-/*
- * Sticky tablist. Applied to the ui/Tabs tablist via listClassName, so the
- * padding and negative margins that used to space a separate wrapper element
- * are gone: the segmented track carries its own padding and border.
- */
-.navigationContainer {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-}
-
-/* Connected Content Area */
+/* The page's text shadow is for the wallpaper; these panels have their own ground. */
 .contentArea {
   position: relative;
-  padding: 0 var(--spacing-4);
-  padding-top: var(--spacing-6);
-}
-
-/* Responsive Design */
-@media (width <= 768px) {
-  .contentArea {
-    padding-top: var(--spacing-5);
-  }
+  text-shadow: none;
 }

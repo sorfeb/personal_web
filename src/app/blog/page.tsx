@@ -56,24 +56,26 @@ const BlogPage = () => {
   // Error state with retry functionality
   if (error) {
     return (
-      <PageLayout title="Blog" size="wide" variant="windowed">
+      <PageLayout title="Blog" size="wide" variant="open">
         <PageLayout.Header />
         <PageLayout.Body>
           <Message title="The articles could not be loaded." onRetry={() => void refetch()}>
             <p>Check your connection, then try again.</p>
           </Message>
         </PageLayout.Body>
+        <PageLayout.Prompts />
       </PageLayout>
     );
   }
 
   // Main render with BookRack component
   return (
-    <PageLayout title="Blog" variant="windowed">
+    <PageLayout title="Blog" size="wide" variant="open">
       <PageLayout.Header />
       <PageLayout.Body>
         <BookRack articles={articles as Article[]} loading={isLoading} showSearch={true} />
       </PageLayout.Body>
+      <PageLayout.Prompts />
     </PageLayout>
   );
 };

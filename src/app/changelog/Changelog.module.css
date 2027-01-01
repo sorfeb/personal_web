@@ -1,8 +1,6 @@
 .container {
-  display: flex;
-  justify-content: center;
   width: 100%;
-  padding: 1rem 0;
+  text-shadow: none;
 }
 
 /* Modeled on the Xbox 360 "A system update is available" dialog:
@@ -10,11 +8,11 @@
 .updateDialog {
   position: relative;
   width: 100%;
-  max-width: 720px;
+  max-width: 60rem;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: linear-gradient(180deg, hsl(0deg 0% 100% / 95%) 0%, hsl(0deg 0% 88% / 95%) 100%);
-  box-shadow: var(--shadow-xl);
+  border-radius: var(--radius-sm);
+  background: var(--gradient-sheet);
+  box-shadow: var(--shadow-sm);
   color: var(--color-text-inverse);
 }
 
@@ -33,15 +31,8 @@
   border-bottom: var(--border-width-thin) solid var(--color-shadow-medium);
 }
 
-.dialogTitle {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: var(--font-weight-regular);
-  letter-spacing: 0.02em;
-}
-
 .dialogSubtitle {
-  margin: 0.25rem 0 0;
+  margin: 0;
   font-size: 0.9rem;
   color: var(--color-text-inverse);
 }
@@ -180,10 +171,6 @@
 }
 
 @media (width <= 768px) {
-  .container {
-    padding: 0.5rem 0;
-  }
-
   .dialogHeader {
     padding: 1rem 1rem 0.6rem;
   }

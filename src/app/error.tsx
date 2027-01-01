@@ -12,7 +12,8 @@ import Message from '@/components/ui/Message';
 const ErrorPage = () => (
   <PageLayout
     title="Something went wrong"
-    size="compact"
+    size="wide"
+    variant="open"
     onClose={() => window.location.assign('/')}
   >
     <PageLayout.Header />
@@ -25,6 +26,7 @@ const ErrorPage = () => (
         <p>Try it again, or close it to go back to the dashboard.</p>
       </Message>
     </PageLayout.Body>
+    <PageLayout.Prompts />
   </PageLayout>
 );
 
