@@ -533,10 +533,13 @@ test.describe('moving the window', () => {
 
     // Nor does a smaller window, or coming back to one.
     await page.setViewportSize({ width: 400, height: 400 });
-    const box = await head(page);
-    expect(box.x).toBeLessThanOrEqual(400 - 95);
-    expect(box.y).toBeLessThanOrEqual(400 - 95);
-    expect(box.x + box.width).toBeGreaterThanOrEqual(95);
+    // The page hears about the new size a moment after the browser has it.
+    await expect(async () => {
+      const box = await head(page);
+      expect(box.x).toBeLessThanOrEqual(400 - 95);
+      expect(box.y).toBeLessThanOrEqual(400 - 95);
+      expect(box.x + box.width).toBeGreaterThanOrEqual(95);
+    }).toPass({ timeout: 5000 });
   });
 
   test('on a phone it moves aside for the playlist and back', async ({ page, isMobile }) => {
