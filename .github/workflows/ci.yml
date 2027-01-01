@@ -64,9 +64,17 @@ jobs:
       - run: pnpm format:check
       - run: pnpm deps:check
 
-  e2e:
+  # The browser suite, split across machines because it is most of the run. Each
+  # part builds and serves its own copy of the site, so parts share nothing.
+  e2e-part:
+    name: e2e (${{ matrix.part }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      # Let the other parts finish: one run should report every failure.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,10 +106,27 @@ jobs:
         run: pnpm exec playwright install --with-deps --only-shell chromium
       - if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
-      - run: pnpm test:e2e
+      # Three at a time on a 4-core machine: two was slower, and four made more
+      # tests need a retry.
+      - run: pnpm test:e2e --shard=${{ matrix.part }}/4 --workers=3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
+
+  # The one check `main` requires, so the number of parts can change without
+  # touching branch protection. `always()` matters: a skipped check counts as
+  # passed, so without it a failed part would let the PR merge.
+  e2e:
+    if: always()
+    needs: e2e-part
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULT: ${{ needs.e2e-part.result }}
+        run: |
+          echo "Browser test parts: $RESULT"
+          test "$RESULT" = success
