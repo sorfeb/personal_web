@@ -57,6 +57,10 @@ const nextConfig = {
     deviceSizes: [640, 768, 1024, 1280, 1536],
     imageSizes: [16, 32, 40, 48, 64, 96, 128, 256],
   },
+  async redirects() {
+    // LeetCode is a section of the Gamercard now.
+    return [{ source: '/leetcode', destination: '/card', permanent: false }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

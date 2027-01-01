@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo } from 'react';
-import { credentials, education, skillGroups } from '../../../data/card';
+import { credentials, education, leetcode, skillGroups } from '../../../data/card';
 import Icon from '@/components/ui/Icon';
 import styles from './panes.module.css';
 
@@ -46,6 +46,20 @@ const SkillsPane = memo(() => {
           </li>
         ))}
       </ul>
+
+      <div className={styles.skillGroup}>
+        <h3 className={styles.skillGroupLabel}>LeetCode</h3>
+        <a
+          href={leetcode.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.leetcode}
+        >
+          {/* oxlint-disable-next-line next/no-img-element -- an SVG drawn by another site, which next/image does not resize */}
+          <img src={leetcode.statsSrc} alt="Problems solved, by difficulty" loading="lazy" />
+          <span>Open my LeetCode profile</span>
+        </a>
+      </div>
     </div>
   );
 });

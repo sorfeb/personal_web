@@ -245,6 +245,35 @@
   gap: var(--spacing-2);
 }
 
+.leetcode {
+  display: block;
+  max-width: 32rem;
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--color-border-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.leetcode img {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  /* The picture is drawn by another site: hold its place until it arrives. */
+  aspect-ratio: 500 / 200;
+}
+
+.leetcode span {
+  display: block;
+  padding: var(--spacing-3);
+  border-top: var(--border-width-thin) solid var(--color-border-primary);
+}
+
+.leetcode:hover {
+  border-color: var(--color-brand-primary);
+}
+
 .credTile {
   display: flex;
   align-items: center;

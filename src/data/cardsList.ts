@@ -3,14 +3,14 @@ import type { DashboardData } from '@/types/dashboard';
 const data: DashboardData = {
   home: [
     {
+      title: 'Gamercard',
+      iconUrl: '/assets/icons/dashboard/home/myface.webp',
+      route: '/card',
+    },
+    {
       title: 'About',
       iconUrl: '/assets/icons/dashboard/home/about.svg',
       route: '/about',
-    },
-    {
-      title: 'Profile',
-      iconUrl: '/assets/icons/dashboard/home/myface.webp',
-      route: '/profile',
     },
     {
       title: 'Certifications',
@@ -110,11 +110,6 @@ const data: DashboardData = {
       title: 'Github',
       iconUrl: '/assets/icons/dashboard/misc/github.svg',
       route: 'https://github.com/sorfeb',
-    },
-    {
-      title: 'Leetcode',
-      iconUrl: '/assets/icons/dashboard/misc/leetcode.svg',
-      route: '/leetcode',
     },
     {
       title: 'Letterboxd',

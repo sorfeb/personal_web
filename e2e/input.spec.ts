@@ -180,7 +180,7 @@ test.beforeEach(({ isMobile }) => {
 });
 
 const BLADES = [
-  { title: 'About', route: '/about' },
+  { title: 'Gamercard', route: '/card' },
   { title: 'DOOM', route: '/games/doom' },
   { title: 'My Playlists', route: '/my-playlists' },
   { title: 'Blog', route: '/blog' },
@@ -206,14 +206,14 @@ for (const [name, device] of Object.entries(DEVICES)) {
     test('moving through the cards moves focus with them', async ({ page }) => {
       await open(page, '/');
       await device.send(page, device.right);
-      expect(await focusedText(page)).toBe('Profile');
+      expect(await focusedText(page)).toBe('About');
       await device.send(page, device.right);
       expect(await focusedText(page)).toBe('Certifications');
       await device.send(page, device.left);
-      expect(await focusedText(page)).toBe('Profile');
+      expect(await focusedText(page)).toBe('About');
 
       await device.send(page, device.confirm);
-      await expect.poll(() => path(page)).toBe('/profile');
+      await expect.poll(() => path(page)).toBe('/about');
     });
 
     test('changing blade focuses its front card', async ({ page }) => {
@@ -222,7 +222,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
       await device.send(page, device.down);
       expect(await focusedText(page)).toBe('DOOM');
       await device.send(page, device.up);
-      expect(await focusedText(page)).toBe('About');
+      expect(await focusedText(page)).toBe('Gamercard');
     });
 
     // A game goes back to the list of games; it has its own tests below.

@@ -84,7 +84,6 @@ for (const route of [
   '/profile',
   '/chatroom',
   '/digital-gems',
-  '/leetcode',
   '/blog',
   '/changelog',
   '/design-system',
