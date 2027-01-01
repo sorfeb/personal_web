@@ -215,7 +215,7 @@ test('crossing the breakpoint rearranges the cards without rebuilding them', asy
   const first = await panel.locator('a').first().elementHandle();
   await page.setViewportSize({ width: 390, height: 844 });
   // The grid shows every card, including the two the stack had moved past.
-  for (const name of ['About', 'Profile', 'Certifications', 'Projects', 'Music'])
+  for (const name of ['Gamercard', 'About', 'Certifications', 'Projects', 'Music'])
     await expect(panel.getByRole('link', { name })).toBeVisible();
   expect(await first!.evaluate((el) => el.isConnected)).toBe(true);
 

@@ -588,3 +588,30 @@ test('seeing every page is counted without the empty one', async ({ page }) => {
   expect(await visit(['/books', ...others.slice(1)])).toBe(false);
   expect(await visit([...others])).toBe(true);
 });
+
+test('the recruiter shortcut is coming straight to the card, not through the dashboard', async ({
+  page,
+}) => {
+  await mockApi(page);
+  const saved = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('sorosfebria-achievements-v1') ?? '{}'));
+
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Gamercard' }).click();
+  await expect(page).toHaveURL('/card');
+  // Saved when the card opens, which is when the shortcut would be too.
+  await expect.poll(async () => (await saved()).progress?.gamercardSections).toContain('profile');
+  expect((await saved()).unlocked).not.toHaveProperty('headhunter');
+
+  await page.goto('/card');
+  await expect.poll(async () => (await saved()).unlocked).toHaveProperty('headhunter');
+});
+
+test('the old LeetCode address leads to the card that holds it now', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/leetcode');
+  await expect(page).toHaveURL('/card');
+  await expect(
+    page.getByRole('link', { name: /LeetCode profile/, includeHidden: true }),
+  ).toHaveCount(1);
+});

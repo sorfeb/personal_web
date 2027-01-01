@@ -111,8 +111,8 @@ export function computeGamerscore(ids: Iterable<string>): number {
 
 /**
  * Routes that count toward exploration achievements.
- * The /design-system page and the credits rolls are excluded, and so is /books: it is
- * empty, so no card leads to it.
+ * The /design-system page and the credits rolls are excluded, and so are /books and
+ * /profile, which no card leads to.
  */
 export const TRACKED_ROUTES = [
   '/',
@@ -124,12 +124,10 @@ export const TRACKED_ROUTES = [
   '/chatroom',
   '/digital-gems',
   '/games',
-  '/leetcode',
   '/media',
   '/music',
   '/my-playlists',
   '/photos',
-  '/profile',
   '/projects',
 ] as const;
 

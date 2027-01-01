@@ -146,6 +146,11 @@ export const credentials: CardCredential[] = [
   { title: 'Top 3 of 24 — SiNgawas', issuer: 'Competition award' },
 ];
 
+export const leetcode = {
+  href: 'https://leetcode.com/u/sorfebyorke/',
+  statsSrc: 'https://leetcard.jacoblin.cool/sorfebyorke?theme=dark&font=Roboto',
+};
+
 export const contacts: CardContact[] = [
   { label: 'GitHub', href: 'https://github.com/sorfeb', display: 'github.com/sorfeb' },
   {
