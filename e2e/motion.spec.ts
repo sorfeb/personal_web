@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 
 import { ROUTES } from './routes';
 import { byClass } from './byClass';
+import { connectPad, press } from './pad';
 
 const STORAGE_KEY = 'sorosfebria-motion';
 const CHOICES = ['System', 'Full', 'Reduced'] as const;
@@ -355,48 +356,16 @@ test('the choices work by keyboard', async ({ page }) => {
 
 test('the choices work by controller', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Controllers work in the desktop layout only');
-  await page.addInitScript(() => {
-    const held = new Set<number>();
-    Object.assign(window, { __held: held });
-    navigator.getGamepads = () => [
-      {
-        id: 'Test pad',
-        index: 0,
-        connected: true,
-        mapping: 'standard',
-        timestamp: performance.now(),
-        axes: [0, 0, 0, 0],
-        buttons: Array.from({ length: 17 }, (_, i) => ({
-          pressed: held.has(i),
-          touched: held.has(i),
-          value: held.has(i) ? 1 : 0,
-        })),
-      } as unknown as Gamepad,
-    ];
-  });
-  /** Held for whole frames, because the pad is polled once per frame. */
-  const press = (button: 'A' | 'down' | 'right') =>
-    page.evaluate(async (b) => {
-      const { __held: held } = window as unknown as { __held: Set<number> };
-      const frames = async () => {
-        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
-      };
-      held.add(b);
-      await frames();
-      held.delete(b);
-      await frames();
-    }, { A: 0, down: 13, right: 15 }[button]);
-
+  await connectPad(page);
   await openSettings(page);
   await page.waitForTimeout(500);
-  await page.evaluate(() => window.dispatchEvent(new Event('gamepadconnected')));
   await guide(page).getByRole('switch', { name: 'Toggle CRT filter' }).focus();
-  await press('down');
+  await press(page, 'DOWN');
   const options = guide(page).getByRole('group', { name: 'Motion' });
   await expect(options.locator(':focus')).toHaveCount(1);
-  for (let i = 0; i < 2; i++) if (!(await isFocused(page, 'Reduced'))) await press('right');
+  for (let i = 0; i < 2; i++) if (!(await isFocused(page, 'Reduced'))) await press(page, 'RIGHT');
   await expect(choice(page, 'Reduced')).toBeFocused();
-  await press('A');
+  await press(page, 'A');
   await expect(root(page)).toHaveAttribute('data-motion', 'reduced');
 });
 
