@@ -17,6 +17,7 @@ import CRTOverlay from '../components/CRTOverlay/CRTOverlay';
 import ToastContainer from '../components/ToastNotification/ToastContainer';
 import WMPPlayerHost from '../components/WMPPlayer/WMPPlayerHost';
 import GamepadDebugOverlay from '../components/GamepadDebugOverlay/GamepadDebugOverlay';
+import { identity, roles } from '../data/card';
 import { getDefaultBackground } from '../data/backgrounds';
 import { MOTION_SCRIPT } from '../lib/motion';
 import './globals.css';
@@ -104,13 +105,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               name: 'Soros Febriano',
               url: 'https://www.sorosfebria.co',
               sameAs: ['https://www.linkedin.com/in/soros-febriano/', 'https://github.com/sorfeb'],
-              jobTitle: 'Computer Science Student',
-              worksFor: {
-                '@type': 'Organization',
-                name: 'Universitas Indonesia',
-              },
-              description:
-                'Computer Science student passionate about the fusion of technology and art.',
+              jobTitle: roles[0].title,
+              worksFor: { '@type': 'Organization', name: roles[0].company },
+              alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universitas Indonesia' },
+              description: identity.tagline,
             }),
           }}
         />

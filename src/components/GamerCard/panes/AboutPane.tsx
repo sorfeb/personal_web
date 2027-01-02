@@ -9,6 +9,7 @@ import {
   CARD_INTERESTS,
   CARD_LIKES,
 } from '../../../data/concepts';
+import { bio } from '../../../data/card';
 import { useAudioManager } from '@/hooks/useAudioManager';
 import { useNavigationSound } from '@/hooks/useNavigationSound';
 import { ChipGroup, Passage } from '../../Concept';
@@ -32,6 +33,12 @@ const AboutPane = memo(() => {
       </div>
 
       <div className={styles.skillGroups}>
+        <div className={styles.bio}>
+          {bio.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+
         <div className={styles.skillGroup}>
           <h3 className={styles.skillGroupLabel}>Current interests</h3>
           <Passage section={CARD_INTERESTS} />

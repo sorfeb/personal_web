@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { FRONT_CARDS, HOME, homePosition } from './menu-data';
 import { ROUTES } from './routes';
 import { byClass } from './byClass';
 
@@ -179,14 +180,6 @@ test.beforeEach(({ isMobile }) => {
   test.skip(isMobile, 'controller and arrow keys belong to the desktop layout');
 });
 
-const BLADES = [
-  { title: 'Gamercard', route: '/card' },
-  { title: 'DOOM', route: '/games/doom' },
-  { title: 'My Playlists', route: '/my-playlists' },
-  { title: 'Blog', route: '/blog' },
-  { title: 'Technologies', route: '/credits-tech' },
-];
-
 for (const [name, device] of Object.entries(DEVICES)) {
   test.describe(name, () => {
     test.beforeEach(async ({ page }) => {
@@ -194,7 +187,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
       await mockApi(page, GUEST);
     });
 
-    for (const [index, { title, route }] of BLADES.entries()) {
+    for (const [index, { title, route }] of FRONT_CARDS.entries()) {
       test(`opens ${title}, the front card of blade ${index + 1}`, async ({ page }) => {
         await open(page, '/');
         for (let i = 0; i < index; i++) await device.send(page, device.down);
@@ -206,23 +199,23 @@ for (const [name, device] of Object.entries(DEVICES)) {
     test('moving through the cards moves focus with them', async ({ page }) => {
       await open(page, '/');
       await device.send(page, device.right);
-      expect(await focusedText(page)).toBe('About');
+      expect(await focusedText(page)).toBe(HOME[1].title);
       await device.send(page, device.right);
-      expect(await focusedText(page)).toBe('Certifications');
+      expect(await focusedText(page)).toBe(HOME[2].title);
       await device.send(page, device.left);
-      expect(await focusedText(page)).toBe('About');
+      expect(await focusedText(page)).toBe(HOME[1].title);
 
       await device.send(page, device.confirm);
-      await expect.poll(() => path(page)).toBe('/about');
+      await expect.poll(() => path(page)).toBe(HOME[1].route);
     });
 
     test('changing blade focuses its front card', async ({ page }) => {
       await open(page, '/');
       await device.send(page, device.right);
       await device.send(page, device.down);
-      expect(await focusedText(page)).toBe('DOOM');
+      expect(await focusedText(page)).toBe(FRONT_CARDS[1].title);
       await device.send(page, device.up);
-      expect(await focusedText(page)).toBe('Gamercard');
+      expect(await focusedText(page)).toBe(HOME[0].title);
     });
 
     // A game goes back to the list of games; it has its own tests below.
@@ -380,7 +373,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
       const position = page.getByRole('tabpanel');
 
       await device.send(page, device.right);
-      await expect(position).toContainText('1 of 5');
+      await expect(position).toContainText(homePosition(1));
 
       await page.evaluate(() => localStorage.setItem('sorosfebria-wmp-minimized', 'true'));
       await open(page, '/');
@@ -390,9 +383,9 @@ for (const [name, device] of Object.entries(DEVICES)) {
       });
 
       await device.send(page, device.right);
-      await expect(position).toContainText('2 of 5');
+      await expect(position).toContainText(homePosition(2));
       await device.send(page, device.confirm);
-      await expect(page.getByRole('dialog', { name: 'About' })).toBeVisible();
+      await expect.poll(() => path(page)).toBe(HOME[1].route);
       await page.waitForTimeout(300);
       await device.send(page, device.back);
       await expect.poll(() => path(page)).toBe('/');
@@ -540,7 +533,7 @@ test.describe('keyboard only', () => {
     const panel = page.getByRole('tabpanel');
     for (const chord of ['Shift+ArrowRight', 'Control+ArrowRight', 'Meta+ArrowRight'])
       await page.keyboard.press(chord);
-    await expect(panel).toContainText('1 of 5');
+    await expect(panel).toContainText(homePosition(1));
 
     await open(page, '/about');
     await page.getByRole('tab', { name: 'About' }).focus();
@@ -553,12 +546,12 @@ test.describe('keyboard only', () => {
   test('Enter and Space activate a focused button once', async ({ page }) => {
     await open(page, '/');
     const position = page.getByRole('tabpanel');
-    await expect(position).toContainText('1 of 5');
+    await expect(position).toContainText(homePosition(1));
     await page.getByRole('button', { name: 'Navigate right' }).focus();
     await page.keyboard.press('Enter');
-    await expect(position).toContainText('2 of 5');
+    await expect(position).toContainText(homePosition(2));
     await page.keyboard.press('Space');
-    await expect(position).toContainText('3 of 5');
+    await expect(position).toContainText(homePosition(3));
   });
 
   test('the wheel and the mouse never move focus onto a card', async ({ page }) => {
@@ -575,7 +568,7 @@ test.describe('keyboard only', () => {
     // Playwright marks every further down() without an up() as a repeat.
     for (let i = 0; i < 5; i++) await page.keyboard.down('ArrowRight');
     await page.keyboard.up('ArrowRight');
-    await expect(page.getByRole('tabpanel')).not.toContainText('5 of 5');
+    await expect(page.getByRole('tabpanel')).not.toContainText(homePosition(HOME.length));
   });
 
   test('Escape closes a page on a narrow window too', async ({ page }) => {

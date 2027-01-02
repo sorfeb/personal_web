@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { homePosition } from './menu-data';
 
 const GUEST = {
   id: null,
@@ -225,7 +226,7 @@ test.describe('the blade menu on a phone', () => {
   test('beside a card stack, sideways moves the cards', async ({ page }) => {
     await openHome(page, { width: 844, height: 390 });
     await swipe(page, [500, 200], [300, 205]);
-    await expect(page.getByRole('tabpanel')).toContainText('2 of 5');
+    await expect(page.getByRole('tabpanel')).toContainText(homePosition(2));
     await expectOpen(page, 'Home');
     await swipe(page, [400, 250], [405, 120]);
     await expectOpen(page, 'Games');

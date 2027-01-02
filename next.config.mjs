@@ -58,8 +58,12 @@ const nextConfig = {
     imageSizes: [16, 32, 40, 48, 64, 96, 128, 256],
   },
   async redirects() {
-    // LeetCode is a section of the Gamercard now.
-    return [{ source: '/leetcode', destination: '/card', permanent: false }];
+    // These are sections of the Gamercard now.
+    return ['/leetcode', '/profile', '/certifications'].map((source) => ({
+      source,
+      destination: '/card',
+      permanent: false,
+    }));
   },
   async headers() {
     return [

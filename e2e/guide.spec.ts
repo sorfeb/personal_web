@@ -610,11 +610,14 @@ test('the recruiter shortcut is coming straight to the card, not through the das
   await expect.poll(async () => (await saved()).unlocked).toHaveProperty('headhunter');
 });
 
-test('the old LeetCode address leads to the card that holds it now', async ({ page }) => {
-  await mockApi(page);
-  await page.goto('/leetcode');
-  await expect(page).toHaveURL('/card');
-  await expect(
-    page.getByRole('link', { name: /LeetCode profile/, includeHidden: true }),
-  ).toHaveCount(1);
-});
+for (const [old, section] of [
+  ['/leetcode', '#gc-skills'],
+  ['/certifications', '#gc-skills'],
+  ['/profile', '#gc-about'],
+])
+  test(`${old} leads to the card that holds it now`, async ({ page }) => {
+    await mockApi(page);
+    await page.goto(old);
+    await expect(page).toHaveURL('/card');
+    await expect(page.locator(section)).toBeAttached();
+  });
