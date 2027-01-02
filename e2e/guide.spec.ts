@@ -30,7 +30,7 @@ const mockApi = async (
     'user.getAvailableAvatars': AVATARS,
     ...more,
   };
-  const api = { down: false };
+  const api = { down: false, answers };
   await page.route('**/api/trpc/**', (route) => {
     const procedures = new URL(route.request().url()).pathname.split('/').pop()!.split(',');
     const failure = {
@@ -354,14 +354,16 @@ test.describe('a button prompt does what it says', () => {
   /** Signed in, with the two requests the prompts make recorded. */
   const openAccount = async (page: Page) => {
     await connectPad(page);
-    await mockApi(page, ACCOUNT);
+    const api = await mockApi(page, ACCOUNT);
     const sent: string[] = [];
     page.on('request', (request) => {
       if (request.method() === 'POST') sent.push(new URL(request.url()).pathname);
     });
     await page.route('**/api/auth/**', (route) => {
-      if (route.request().url().includes('sign-out'))
+      if (route.request().url().includes('sign-out')) {
+        api.answers['user.getProfile'] = GUEST;
         return route.fulfill({ json: { success: true } });
+      }
       return route.fulfill({
         json: {
           user: { id: 'u1', name: 'Player One', email: 'p@example.com' },
@@ -407,6 +409,7 @@ test.describe('a button prompt does what it says', () => {
       await use(page, by, 'X');
       await expect.poll(() => sent.join()).toContain('sign-out');
       await expect(guide(page)).toBeHidden();
+      await expect(opener(page)).toHaveAccessibleName('Open profile for Guest');
     });
   }
 
