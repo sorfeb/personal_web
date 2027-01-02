@@ -136,7 +136,7 @@ export const skillGroups: CardSkillGroup[] = [
   { label: 'AI & Design', items: ['LangGraph', 'PyTorch', 'Figma', 'Storybook'] },
 ];
 
-export const education = 'B.Sc. Computer Science — Universitas Indonesia (2022–2026, expected)';
+export const education = 'B.Sc. Computer Science — Universitas Indonesia (2022–2026)';
 
 export const credentials: CardCredential[] = [
   { title: 'Associate AI Engineer', issuer: 'DataCamp' },
@@ -144,6 +144,13 @@ export const credentials: CardCredential[] = [
   { title: 'Security Skill Badge', issuer: 'Google Cloud' },
   { title: 'Gemini Pro Skill Badge', issuer: 'Google Cloud' },
   { title: 'Top 3 of 24 — SiNgawas', issuer: 'Competition award' },
+];
+
+/** In the owner's own words, moved here from the old /profile page. */
+export const bio: string[] = [
+  'I am captivated by the vibrant fusion of technology and art that defines our era. In a world where artificial intelligence, cloud computing, and immersive technologies continually reshape our future, I find beauty in weaving lines of code with creative expression.',
+  'My ambition is to build purposeful, meticulously engineered software that resonates with people on a profound level—software that isn’t just functional, but inspires a sense of wonder. I believe that integrating design, artistry, and technical prowess can spark new forms of connection and empathy, transforming routine digital tools into experiences that enrich our global community, further accelerating humanity’s progress to be all connected in The Wired.',
+  'Drawn to art and innovation from every corner of the world, I strive to craft solutions that reflect diverse perspectives, uplifting individuals and bridging cultures. Each endeavor is an opportunity to push the boundaries between logic and creativity, as I work to leave a positive mark on the ever-evolving tapestry of modern technology.',
 ];
 
 export const leetcode = {

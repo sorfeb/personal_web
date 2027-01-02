@@ -6,7 +6,6 @@ export const ROUTES = [
   '/blog/busy-at-work-empty-on-github',
   '/books',
   '/card',
-  '/certifications',
   '/changelog',
   '/chatroom',
   '/credits-assets',
@@ -20,6 +19,5 @@ export const ROUTES = [
   '/music',
   '/my-playlists',
   '/photos',
-  '/profile',
   '/projects',
 ] as const;

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { HOME, homePosition } from './menu-data';
 import { ROUTES } from './routes';
 import { byClass } from './byClass';
 
@@ -208,19 +209,19 @@ test('crossing the breakpoint rearranges the cards without rebuilding them', asy
   const panel = page.getByRole('tabpanel');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(panel).toContainText('3 of 5');
+  await expect(panel).toContainText(homePosition(3));
   // Passed cards leave the tab order.
-  await expect(panel.getByRole('link', { name: 'About' })).toBeHidden();
+  await expect(panel.getByRole('link', { name: HOME[1].title })).toBeHidden();
 
   const first = await panel.locator('a').first().elementHandle();
   await page.setViewportSize({ width: 390, height: 844 });
   // The grid shows every card, including the two the stack had moved past.
-  for (const name of ['Gamercard', 'About', 'Certifications', 'Projects', 'Music'])
-    await expect(panel.getByRole('link', { name })).toBeVisible();
+  for (const { title } of HOME)
+    await expect(panel.getByRole('link', { name: title })).toBeVisible();
   expect(await first!.evaluate((el) => el.isConnected)).toBe(true);
 
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(panel).toContainText('3 of 5');
+  await expect(panel).toContainText(homePosition(3));
 });
 
 test('a game downloads nothing until it is started', async ({ page }) => {

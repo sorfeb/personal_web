@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { HOME, homePosition } from './menu-data';
 
 const FIRST = 'Xbox 360 Initial Setup.mp3';
 /** The same recording: every other sound in the repo ends within a second. */
@@ -636,7 +637,7 @@ test.describe('without a pointer', () => {
     await page.goto('/');
     await page.waitForSelector('html[data-input]');
     await pressPad(page, 'ArrowRight');
-    const card = page.getByRole('link', { name: 'About' });
+    const card = page.getByRole('link', { name: HOME[1].title });
     await expect(card).toBeFocused();
 
     await pressPad(page, 'X');
@@ -655,7 +656,7 @@ test.describe('without a pointer', () => {
 
     // The D-pad still belongs to the cards and blades.
     await pressPad(page, 'ArrowRight');
-    await expect(page.getByRole('tabpanel')).toContainText('3 of 5');
+    await expect(page.getByRole('tabpanel')).toContainText(homePosition(3));
     await pressPad(page, 'ArrowDown');
     await expect(page.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
 

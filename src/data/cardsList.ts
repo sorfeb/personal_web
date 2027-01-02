@@ -13,11 +13,6 @@ const data: DashboardData = {
       route: '/about',
     },
     {
-      title: 'Certifications',
-      iconUrl: '/assets/icons/dashboard/home/certificate.svg',
-      route: '/certifications',
-    },
-    {
       title: 'Projects',
       iconUrl: '/assets/icons/dashboard/home/project.svg',
       route: '/projects',
@@ -105,16 +100,6 @@ const data: DashboardData = {
       title: 'Chat',
       iconUrl: '/assets/icons/dashboard/misc/chat.svg',
       route: '/chatroom',
-    },
-    {
-      title: 'Github',
-      iconUrl: '/assets/icons/dashboard/misc/github.svg',
-      route: 'https://github.com/sorfeb',
-    },
-    {
-      title: 'Letterboxd',
-      iconUrl: '/assets/icons/dashboard/misc/letterboxd.svg',
-      route: 'https://letterboxd.com/21watchingeyes/',
     },
   ],
   credits: [

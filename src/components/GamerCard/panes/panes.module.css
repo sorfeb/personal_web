@@ -245,6 +245,53 @@
   gap: var(--spacing-2);
 }
 
+.bio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  max-width: 65ch;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.bio p {
+  margin: 0;
+}
+
+.certList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.certRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--spacing-4);
+  box-sizing: border-box;
+  min-height: var(--touch-target);
+  padding: var(--spacing-2) 0;
+  border-bottom: var(--border-width-thin) solid var(--color-border-primary);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.certRow:hover .certName {
+  color: var(--color-brand-primary-light);
+}
+
+.certName {
+  font-size: var(--font-size-small);
+}
+
+.certMeta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+}
+
 .leetcode {
   display: block;
   max-width: 32rem;

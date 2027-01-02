@@ -79,9 +79,7 @@ test('/projects: a row opens its project and closes the other', async ({ page })
 for (const route of [
   '/photos',
   '/media',
-  '/certifications',
   '/about',
-  '/profile',
   '/chatroom',
   '/digital-gems',
   '/blog',
@@ -99,12 +97,34 @@ for (const route of [
     }).toPass({ timeout: 20_000 });
   });
 
-test('/certifications: a row opens the certificate itself', async ({ page }) => {
-  await page.goto('/certifications');
-  await expect(page.getByRole('link', { name: /^Belajar Dasar AI/ })).toHaveAttribute(
-    'href',
-    /^https:\/\/www\.dicoding\.com\/certificates\//,
-  );
+test('/card: a certificate opens on its issuer’s site', async ({ page }) => {
+  await page.goto('/card');
+  await expect(
+    page.getByRole('link', { name: /^Belajar Dasar AI/, includeHidden: true }),
+  ).toHaveAttribute('href', /^https:\/\/www\.dicoding\.com\/certificates\//);
+});
+
+test('/card: a popover outlives a late scroll event, and closes when its word moves', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/card');
+  if (!isMobile) await page.getByRole('menuitem', { name: 'About Me' }).click();
+  const word = page.locator('#gc-about button[data-concept-ui]').first();
+  const popover = page.getByRole('dialog');
+  await expect(async () => {
+    await word.click();
+    await expect(popover).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+
+  await page.evaluate(() => document.dispatchEvent(new Event('scroll')));
+  await page.waitForTimeout(300);
+  await expect(popover).toBeVisible();
+
+  await word.evaluate((element) => {
+    for (let box = element.parentElement; box; box = box.parentElement) box.scrollTop += 60;
+  });
+  await expect(popover).toBeHidden();
 });
 
 test('/music: the player is put away and brought back, and Back leaves', async ({ page }) => {

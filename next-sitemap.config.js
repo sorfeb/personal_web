@@ -21,7 +21,7 @@ module.exports = {
   additionalPaths: async () => {
     return [
       { loc: '/about', priority: 0.8, changefreq: 'monthly' },
-      { loc: '/profile', priority: 0.8, changefreq: 'monthly' },
+      { loc: '/card', priority: 0.8, changefreq: 'monthly' },
       { loc: '/projects', priority: 0.7, changefreq: 'monthly' },
       { loc: '/photos', priority: 0.7, changefreq: 'monthly' },
       { loc: '/media', priority: 0.7, changefreq: 'monthly' },
