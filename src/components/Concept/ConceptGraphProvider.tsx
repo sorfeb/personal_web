@@ -17,6 +17,9 @@ interface PopoverState {
   top: number;
   left: number;
   placement: 'below' | 'above';
+  /** What it hangs from, and where that was. */
+  anchor: HTMLElement;
+  anchorTop: number;
 }
 
 interface ConceptGraphContextValue {
@@ -69,7 +72,7 @@ const ConceptGraphProvider: React.FC<ConceptGraphProviderProps> = ({ sources, ch
       );
       const top = placement === 'below' ? rect.bottom + POPOVER_GAP : rect.top - POPOVER_GAP;
       playSound('unfold');
-      setPopover({ conceptId, top, left, placement });
+      setPopover({ conceptId, top, left, placement, anchor, anchorTop: rect.top });
     },
     [playSound],
   );
@@ -99,7 +102,16 @@ const ConceptGraphProvider: React.FC<ConceptGraphProviderProps> = ({ sources, ch
   });
 
   useEventListener(popover ? win : null, 'resize', closeConcept);
-  useEventListener(popover ? win : null, 'scroll', closeConcept, true);
+  // Moving focus here may have scrolled the page, and that event can arrive after the popover
+  // opened. Only a scroll that carries the anchor away leaves the popover in the wrong place.
+  useEventListener(
+    popover ? win : null,
+    'scroll',
+    () => {
+      if (popover?.anchor.getBoundingClientRect().top !== popover?.anchorTop) closeConcept();
+    },
+    true,
+  );
 
   const value = useMemo<ConceptGraphContextValue>(
     () => ({

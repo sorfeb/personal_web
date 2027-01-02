@@ -104,6 +104,29 @@ test('/card: a certificate opens on its issuer’s site', async ({ page }) => {
   ).toHaveAttribute('href', /^https:\/\/www\.dicoding\.com\/certificates\//);
 });
 
+test('/card: a popover outlives a late scroll event, and closes when its word moves', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/card');
+  if (!isMobile) await page.getByRole('menuitem', { name: 'About Me' }).click();
+  const word = page.locator('#gc-about button[data-concept-ui]').first();
+  const popover = page.getByRole('dialog');
+  await expect(async () => {
+    await word.click();
+    await expect(popover).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+
+  await page.evaluate(() => document.dispatchEvent(new Event('scroll')));
+  await page.waitForTimeout(300);
+  await expect(popover).toBeVisible();
+
+  await word.evaluate((element) => {
+    for (let box = element.parentElement; box; box = box.parentElement) box.scrollTop += 60;
+  });
+  await expect(popover).toBeHidden();
+});
+
 test('/music: the player is put away and brought back, and Back leaves', async ({ page }) => {
   await page.goto('/music');
   const player = page.locator('#wmp-player-portal').getByRole('button').first();
