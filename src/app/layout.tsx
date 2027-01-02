@@ -73,14 +73,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
         {process.env.NODE_ENV === 'development' && (
           <Script
-            src="https://unpkg.com/react-grab@0.1.26/dist/index.global.js"
+            src="https://unpkg.com/react-grab@0.1.37/dist/index.global.js"
             crossOrigin="anonymous"
             strategy="beforeInteractive"
           />
         )}
         {process.env.NODE_ENV === 'development' && (
           <Script
-            src="https://unpkg.com/@react-grab/mcp@0.1.26/dist/client.global.js"
+            src="https://unpkg.com/@react-grab/mcp@0.1.37/dist/client.global.js"
             strategy="lazyOnload"
           />
         )}
