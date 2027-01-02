@@ -15,6 +15,12 @@ verifyDepsBeforeRun: warn
 overrides:
   '@types/react': 19.1.8
   '@types/react-dom': 19.1.6
+  # Prisma's CLI pins versions of these with known flaws. Prisma itself stays on
+  # 7.9.1: the `prisma` package lost its npm provenance in 7.10, which
+  # `trustPolicy` below refuses. Drop these lines once Prisma asks for newer ones.
+  deepmerge-ts: 8.0.2
+  effect: 3.22.1
+  mysql2: 3.25.0
 
 # Refuse a release that lost the npm provenance its predecessors had (possible
 # account takeover). Set here so CI and Vercel enforce it, not just one laptop.
