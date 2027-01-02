@@ -7,8 +7,6 @@ allowBuilds:
   sharp: true
   # Postinstall only validates peer versions; `prisma generate` runs in `build`.
   '@prisma/client': false
-  # Postinstall only prints a framework notice.
-  '@vercel/speed-insights': false
 
 # Default `install` makes lefthook's `pnpm exec` silently reinstall and rewrite
 # the lockfile mid-commit; warn instead.

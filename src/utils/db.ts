@@ -39,10 +39,10 @@ function createPrismaClient(): PrismaClient {
     connectionString: env.DATABASE_URL,
     max: 10,
     idleTimeoutMillis: 30000,
-    // Must stay below the function's own ceiling. Vercel's Hobby default is
-    // 10s, so a 10s connect timeout can never fire first: the function is
-    // killed and the caller gets an opaque FUNCTION_INVOCATION_TIMEOUT rather
-    // than a connection error naming the cause.
+    // Must stay below the function's max duration, a Vercel project setting.
+    // Otherwise the function is killed first and the caller gets an opaque
+    // FUNCTION_INVOCATION_TIMEOUT rather than a connection error naming the
+    // cause.
     connectionTimeoutMillis: 5000,
   };
 

@@ -9,7 +9,6 @@ import { ToastProvider } from '../context/ToastContext';
 import { AchievementProvider } from '../context/AchievementContext';
 import { WMPPlayerProvider } from '../context/WMPPlayerContext';
 import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import { BackgroundComposer } from '../components/Background';
 import ConsoleEasterEgg from '../components/ConsoleEasterEgg/ConsoleEasterEgg';
 import ImageDragGuard from '../components/ImageDragGuard';
@@ -160,7 +159,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </BackgroundProvider>
       </body>
       <Analytics />
-      <SpeedInsights />
     </html>
   );
 }
