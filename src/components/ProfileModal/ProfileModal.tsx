@@ -111,6 +111,8 @@ const Guide: React.FC<GuideProps> = ({ onClose }) => {
   const handleLogout = async () => {
     if (!session?.user) return;
     await authClient.signOut();
+    // Everything fetched so far was answered for the account that just left.
+    void utils.invalidate();
     playSound('back');
     onClose();
   };
