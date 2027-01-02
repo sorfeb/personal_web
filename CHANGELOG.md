@@ -1,5 +1,77 @@
 # Changelog
 
+## [1.13.0](https://github.com/sorfeb/personal_web/compare/v1.12.0...v1.13.0) (2027-01-02)
+
+
+### Features
+
+* **card:** move the certificates and bio into the Gamercard ([a529c56](https://github.com/sorfeb/personal_web/commit/a529c56a8d6290be185249d909c4d5c422f88e2e))
+* **card:** move the certificates and bio into the Gamercard ([6f813d1](https://github.com/sorfeb/personal_web/commit/6f813d14e4bcf0105c8351b12365e21cc967a335))
+* **card:** open the Gamercard from Home and make LeetCode a section of it ([2b4199a](https://github.com/sorfeb/personal_web/commit/2b4199a3adbb330be506f87b5389383b10316361))
+* **card:** open the Gamercard from Home and make LeetCode a section of it ([cfa0391](https://github.com/sorfeb/personal_web/commit/cfa0391e6cbe305de2623029e0299975742680bc))
+* **games:** add the Game Boy, Game Boy Color and Game Boy Advance ([3062e1a](https://github.com/sorfeb/personal_web/commit/3062e1a11b1b049855b56733eeef3dfa72709f37))
+* **games:** add the Game Boy, Game Boy Color and Game Boy Advance ([5dac46d](https://github.com/sorfeb/personal_web/commit/5dac46d846098f44bef71ec74156f81de2c402a3))
+* **games:** add the NES, with twelve homebrew games ([73e8ee5](https://github.com/sorfeb/personal_web/commit/73e8ee5e4b56a680857c1ce0ec99b75692dab47c))
+* **games:** add the NES, with twelve homebrew games ([281267a](https://github.com/sorfeb/personal_web/commit/281267a805b39fba38968901cacbc7a881f3f3a8))
+* **games:** fill the shelves with 26 more games ([5bbd86a](https://github.com/sorfeb/personal_web/commit/5bbd86a35e5e71007c94f323bead251c346681e4))
+* **games:** fill the shelves with 26 more games ([0a2fac4](https://github.com/sorfeb/personal_web/commit/0a2fac47236e48e636ea3afd8515d99840edc565))
+* **games:** play on a phone, and wait for Start ([9f128d7](https://github.com/sorfeb/personal_web/commit/9f128d7ae85339efd90834ffb0acba0ed68ed277))
+* **games:** play on a phone, and wait for Start ([11b8364](https://github.com/sorfeb/personal_web/commit/11b83645ec0abc6d864bf87f89e8f0ebd24a91bb))
+* **home:** give the menu the depth of the 2008 dashboard ([a9dfaee](https://github.com/sorfeb/personal_web/commit/a9dfaee6d1dd000008c6e526afff4d47b405521a))
+* **home:** give the menu the depth of the 2008 dashboard ([4779302](https://github.com/sorfeb/personal_web/commit/47793021afd9ebf36a64bd53547933577d79d831))
+* **home:** show the dot on phones, and blades coming round the end ([7ded5c9](https://github.com/sorfeb/personal_web/commit/7ded5c9bf1cdc5773f8a237550620276a103cfbd))
+* **layout:** let /games and /projects stand on the wallpaper ([1c2ae8b](https://github.com/sorfeb/personal_web/commit/1c2ae8bc58fd03d0ed656648f109b241df840da1))
+* **layout:** let /games and /projects stand on the wallpaper ([94f94f7](https://github.com/sorfeb/personal_web/commit/94f94f7e1f5abb1d82b931986a1f30fc0d4a4d79))
+* **layout:** open up /about, /profile and /music ([25242fc](https://github.com/sorfeb/personal_web/commit/25242fce499ed534463fad4422b7a926adbf50f9))
+* **layout:** open up /about, /profile and /music ([cb49975](https://github.com/sorfeb/personal_web/commit/cb49975b721ac818629b8342e2528f5aa811d370))
+* **layout:** open up /photos, /media and /certifications ([e57172c](https://github.com/sorfeb/personal_web/commit/e57172cea43786349e30778e022d6bd0e3af0528))
+* **layout:** open up /photos, /media and /certifications ([842fb4b](https://github.com/sorfeb/personal_web/commit/842fb4bb4d2fd98f69d521b08694eb00e5f2953d))
+* **layout:** open up the blog, system update and error pages ([d77897b](https://github.com/sorfeb/personal_web/commit/d77897bfbb202ccb82ce4fa48b7debc52141bbce))
+* **layout:** open up the blog, system update and error pages ([95d58bb](https://github.com/sorfeb/personal_web/commit/95d58bba0bdc1856632203f897043fc3ae30f1b2))
+* **layout:** open up the last pages and hide the empty one ([a0924a5](https://github.com/sorfeb/personal_web/commit/a0924a5ad1f50c117c65d08c3b798a2d42ee46cc))
+* **layout:** open up the last pages and hide the empty one ([40bbf9c](https://github.com/sorfeb/personal_web/commit/40bbf9c79cef00174cfffbd0d4afe4b7f752e9f4))
+* **profile:** show the game an account played last ([3132f3f](https://github.com/sorfeb/personal_web/commit/3132f3f617ac398476d89cfaab15211e2301aa3d))
+* **profile:** show the game an account played last ([b1dfc33](https://github.com/sorfeb/personal_web/commit/b1dfc33a0ce3a1da648ccb512919dbba45dceb6e))
+* **sound:** add the original Xbox sounds to the collection ([29e94fa](https://github.com/sorfeb/personal_web/commit/29e94fa7f1097b1cc4af51e645c0b4514b03f733))
+* **sound:** add the original Xbox sounds to the collection ([782c5e1](https://github.com/sorfeb/personal_web/commit/782c5e145b18d9f858f59e9b9229dde587f1dd34))
+* **wmp:** hang the skins in the wardrobe without a box around them ([8edd289](https://github.com/sorfeb/personal_web/commit/8edd2898c367d4ca52c2300c6597f2bac0f3fc4a))
+* **wmp:** play the real songs from the dashboard, with their covers ([bedd587](https://github.com/sorfeb/personal_web/commit/bedd58793a4d3829d8a1ad8d968239c1a780380c))
+* **wmp:** play the real songs from the dashboard, with their covers ([4734dde](https://github.com/sorfeb/personal_web/commit/4734dde9573950a794b8d4e0da922d14d5992b65))
+* **wmp:** try skins on in a wardrobe like the 2008 avatar editor ([5c13e25](https://github.com/sorfeb/personal_web/commit/5c13e25835608cdaac964af69781468dc09bc9c0))
+* **wmp:** try skins on in a wardrobe like the 2008 avatar editor ([b4cc44c](https://github.com/sorfeb/personal_web/commit/b4cc44c537a4133117ab0d3c138158b04d1df41a))
+
+
+### Bug Fixes
+
+* **card:** keep a popover open when a late scroll event arrives ([cabb42f](https://github.com/sorfeb/personal_web/commit/cabb42fabb17bb1414e62a22097c7313a4d1ac12))
+* give the 404 page, broken pages and failed loads a way on ([8fc9599](https://github.com/sorfeb/personal_web/commit/8fc95996eea9ff2d33a9e69c409380470cf616c6))
+* give the 404 page, broken pages and failed loads a way on ([eb1b6a0](https://github.com/sorfeb/personal_web/commit/eb1b6a09bad9e6d234aa9933899a039ee4b1ad5d))
+* **guide:** let Apply answer while its page is still sliding in ([55d9853](https://github.com/sorfeb/personal_web/commit/55d98536a40a9c1ba5a7a9807be4f2348049e78a))
+* **guide:** let the volume fill its row on a narrow screen ([e0986cf](https://github.com/sorfeb/personal_web/commit/e0986cf6bf5ed68a0d6e52fd0023343696140c61))
+* **guide:** make every button prompt do what it says ([7931c32](https://github.com/sorfeb/personal_web/commit/7931c32564aabf0327501d93d738dead4e31c9e1))
+* **guide:** make every button prompt do what it says ([f80fb67](https://github.com/sorfeb/personal_web/commit/f80fb67e0ee39ff4b50471695a8268b3148ec7c5))
+* **guide:** show Guest straight after logging out ([3664086](https://github.com/sorfeb/personal_web/commit/36640861dedb358f05c74fa32eb96cd95f281ed9))
+* **guide:** show Guest straight after logging out ([3eac9a7](https://github.com/sorfeb/personal_web/commit/3eac9a760b3301207fb5bc595c7d12cf5564ce03))
+* **home:** keep the menu usable in browsers without pow() ([0fdf8ee](https://github.com/sorfeb/personal_web/commit/0fdf8eec04b70cac639c76b23d4aeebe5a5d4a7c))
+* **layout:** stop phones from scrolling the page sideways ([143490c](https://github.com/sorfeb/personal_web/commit/143490cd5048dd344aba39a552591cdcfbfc238b))
+* **music:** play at the site volume, not a hundredth of it ([e371f2c](https://github.com/sorfeb/personal_web/commit/e371f2ce4d8915510c0a94e49904bcf972485eb6))
+* **sound:** remember the volume, and keep the chime for achievements ([8ce8485](https://github.com/sorfeb/personal_web/commit/8ce8485b26e744ec3521e89e923266007cfec908))
+* **sound:** remember the volume, make music audible, keep the chime for achievements ([2fb5558](https://github.com/sorfeb/personal_web/commit/2fb55586ec3f77b417e16e3c935ee6b438727fec))
+* **type:** load every weight of Roboto ([5d5893e](https://github.com/sorfeb/personal_web/commit/5d5893efa2ecfc618641eece04879f97a110eaf9))
+* **wmp:** keep the keyboard out of the hidden YouTube player ([d62d583](https://github.com/sorfeb/personal_web/commit/d62d5833b28ca53658be637f0def5e54cf434204))
+
+
+### Refactoring
+
+* **games:** put every emulator behind one contract ([1a93321](https://github.com/sorfeb/personal_web/commit/1a93321dbeff0a68446080479e1ba6d577fe58af))
+* **games:** put every emulator behind one contract ([579d6fd](https://github.com/sorfeb/personal_web/commit/579d6fde3c9e1aa89950ea4e005cd3a54269f247))
+
+
+### Styling
+
+* one look for every button prompt, and playlist rows that can be read ([190d681](https://github.com/sorfeb/personal_web/commit/190d6810f519fe9f03882e07e29f366c13694d3c))
+* one look for every button prompt, and playlist rows that can be read ([3fae5f2](https://github.com/sorfeb/personal_web/commit/3fae5f21cc50701f89288ee5ce1fbbef8712bb13))
+
 ## [1.12.0](https://github.com/sorfeb/personal_web/compare/v1.11.0...v1.12.0) (2026-12-25)
 
 
